@@ -706,6 +706,101 @@
         <div id="admListaComprovantes" class="space-y-3"></div>
       </div>
 
+      <!-- ABA INADIMPLÊNCIA -->
+      <div id="adm-sec-inadimplencia" class="hidden space-y-5">
+        <!-- Cabeçalho + Ações -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div>
+            <h3 class="font-display text-base font-semibold text-soft-ink">Resumo Geral de Inadimplência</h3>
+            <p id="inadGeradoEm" class="text-[11px] font-semibold text-soft-faint"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-ripple onclick="AdminInadimplencia.abrirModalNovaCobranca()" class="btn-interactive btn-sheen text-xs font-bold bg-soft-pink hover:bg-soft-pink-hover text-white px-3.5 py-2 rounded-full shadow-soft-btn cursor-pointer">
+              + Nova Cobrança / Lote
+            </button>
+            <button type="button" data-ripple onclick="AdminInadimplencia.sincronizarCoresPlanilhas()" class="btn-interactive text-xs font-bold inad-badge-multa border px-3.5 py-2 rounded-full cursor-pointer">
+              Sincronizar cores (#ce1614)
+            </button>
+            <button type="button" data-ripple id="btnInadAtualizar" onclick="AdminInadimplencia.carregar(true)" class="btn-interactive text-xs font-bold text-soft-blue-deep bg-soft-blue-soft border border-soft-blue-border px-3.5 py-2 rounded-full cursor-pointer">
+              Atualizar
+            </button>
+          </div>
+        </div>
+
+        <!-- 6 Cards do Resumo Geral -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div class="bg-white rounded-2xl border border-soft-border p-3.5 shadow-card">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-soft-muted">Joiners inadimplentes</p>
+            <p id="inadStatJoiners" class="font-display text-2xl font-semibold text-soft-ink tabular-nums mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-soft-border p-3.5 shadow-card">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-soft-blue-deep">Itens</p>
+            <p id="inadStatItens" class="font-display text-lg font-semibold text-soft-ink tabular-nums mt-1.5">R$ 0,00</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-soft-border p-3.5 shadow-card">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-soft-lilac-deep">Fretes</p>
+            <p id="inadStatFretes" class="font-display text-lg font-semibold text-soft-ink tabular-nums mt-1.5">R$ 0,00</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-[#F3B8B7] p-3.5 shadow-card">
+            <p class="text-[10px] font-bold uppercase tracking-wider inad-valor-multa">Multas</p>
+            <p id="inadStatMultas" class="font-display text-lg font-semibold inad-valor-multa tabular-nums mt-1.5">R$ 0,00</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-soft-border p-3.5 shadow-card">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-soft-yellow-deep">Taxas da RF</p>
+            <p id="inadStatTaxas" class="font-display text-lg font-semibold text-soft-ink tabular-nums mt-1.5">R$ 0,00</p>
+          </div>
+          <div class="bg-gradient-to-br from-white to-[#FFF3F3] rounded-2xl border border-[#F3B8B7] p-3.5 shadow-card">
+            <p class="text-[10px] font-bold uppercase tracking-wider inad-valor-multa">Total geral</p>
+            <p id="inadStatTotal" class="font-display text-lg font-semibold inad-valor-multa tabular-nums mt-1.5">R$ 0,00</p>
+          </div>
+        </div>
+
+        <!-- Sub-navegação da aba Inadimplência -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="inad-sub-inadimplentes" onclick="AdminInadimplencia.trocarSubAba('inadimplentes')">
+            <span>Joiners inadimplentes</span>
+            <span id="inadCountTabInad" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/25 tabular-nums">0</span>
+          </button>
+          <button type="button" id="inad-sub-lotes" onclick="AdminInadimplencia.trocarSubAba('lotes')">
+            <span>Lotes &amp; Cobranças Admin</span>
+            <span id="inadCountTabLotes" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white text-soft-muted border border-soft-border tabular-nums">0</span>
+          </button>
+          <button type="button" id="inad-sub-extensoes" onclick="AdminInadimplencia.trocarSubAba('extensoes')">
+            <span>Extensões ativas</span>
+            <span id="inadCountTabExt" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white text-soft-muted border border-soft-border tabular-nums">0</span>
+          </button>
+          <button type="button" id="inad-sub-avisos" onclick="AdminInadimplencia.trocarSubAba('avisos')">
+            <span>Sem data / Avisos</span>
+            <span id="inadCountTabAvisos" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white text-soft-muted border border-soft-border tabular-nums">0</span>
+          </button>
+          <button type="button" id="inad-sub-historico" onclick="AdminInadimplencia.trocarSubAba('historico')">
+            <span>Histórico</span>
+          </button>
+        </div>
+
+        <!-- Filtros e Ordenação (Joiners inadimplentes) -->
+        <div id="inadBarraFiltros" class="bg-white rounded-3xl border border-soft-border p-3 shadow-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <input type="text" oninput="AdminInadimplencia.setFiltroBusca(this.value)" placeholder="Pesquisar por nome ou @..." class="rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2 text-xs font-semibold text-soft-ink">
+          <select id="inadFiltroCeg" onchange="AdminInadimplencia.setFiltroCeg(this.value)" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2 text-xs font-bold text-soft-ink">
+            <option value="todas">Todas as CEGs</option>
+          </select>
+          <select onchange="AdminInadimplencia.setFiltroCategoria(this.value)" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2 text-xs font-bold text-soft-ink">
+            <option value="todas">Todas as categorias</option>
+            <option value="itens">Somente Itens</option>
+            <option value="fretes">Somente Fretes</option>
+            <option value="multas">Com Multas</option>
+            <option value="taxas_rf">Somente Taxas da RF</option>
+          </select>
+          <select onchange="AdminInadimplencia.setOrdenacao(this.value)" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2 text-xs font-bold text-soft-ink">
+            <option value="maior_valor">Ordenar: Maior valor devido</option>
+            <option value="maior_atraso">Ordenar: Maior tempo de atraso</option>
+          </select>
+        </div>
+
+        <!-- Conteúdo Dinâmico da Sub-aba -->
+        <div id="inadConteudoPrincipal"></div>
+      </div>
+
       <!-- ABA FOTOS CEGS -->
       <div id="adm-sec-fotos" class="hidden space-y-4">
         <div class="bg-white rounded-3xl border border-soft-border p-5 shadow-card space-y-3">
