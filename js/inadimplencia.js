@@ -18,7 +18,7 @@ const AdminInadimplencia = (() => {
 
   /* Estado do modal de nova cobrança / lote */
   let novaParticipantesCeg = [];
-  let novaModo = "igual"; // 'igual' | 'manual' | 'selecionadas_igual' | 'selecionadas_manual' | 'avulsa'
+  let novaModo = "igual"; // 'igual' | 'fixo_todas' | 'fixo_selecionadas' | 'manual' | 'selecionadas_igual' | 'selecionadas_manual' | 'avulsa'
   let novaBuscaPart = "";
   let novaConflitosPendentes = false;
 
@@ -932,6 +932,18 @@ const AdminInadimplencia = (() => {
   /* ==========================================
      MODAL: NOVA COBRANÇA / LOTE COMPARTILHADO
      ========================================== */
+  function ehModoFixoNova(modo) {
+    return modo === "fixo_todas" || modo === "fixo_selecionadas";
+  }
+
+  function atualizarRotuloValorNova() {
+    const lbl = document.getElementById("inadNovaValorLabel");
+    const inp = document.getElementById("inadNovaValorTotal");
+    const fixo = ehModoFixoNova(novaModo);
+    if (lbl) lbl.textContent = fixo ? "Valor por joiner (R$) *" : "Valor total (R$) *";
+    if (inp) inp.placeholder = fixo ? "Ex: 3,00" : "Ex: 150,00";
+  }
+
   function abrirModalNovaCobranca() {
     SoundFX.play("click");
     novaParticipantesCeg = [];
@@ -955,6 +967,7 @@ const AdminInadimplencia = (() => {
     document.getElementById("inadNovaConflitoBox").classList.add("hidden");
     document.getElementById("inadNovaErro").classList.add("hidden");
 
+    atualizarRotuloValorNova();
     renderizarListaParticipantesNova();
     abrirModalSuave("modalAdminNovaCobranca");
   }
@@ -990,19 +1003,25 @@ const AdminInadimplencia = (() => {
 
   function aoMudarModoNova() {
     novaModo = document.getElementById("inadNovaModo").value;
-    if (novaModo === "igual" || novaModo === "manual") {
+    if (novaModo === "igual" || novaModo === "manual" || novaModo === "fixo_todas") {
       novaParticipantesCeg.forEach(p => { p.selecionada = true; });
     }
+    atualizarRotuloValorNova();
     recalcularDistribuicaoNova();
   }
 
   function recalcularDistribuicaoNova() {
-    const totalC = parseInputCentavos(document.getElementById("inadNovaValorTotal")?.value || "");
+    const valorDigitadoC = parseInputCentavos(document.getElementById("inadNovaValorTotal")?.value || "");
     if (novaModo === "igual" || novaModo === "selecionadas_igual") {
       const alvo = novaParticipantesCeg.filter(p => novaModo === "igual" || p.selecionada);
-      const partes = dividirIgualEmCentavos(totalC, alvo.length);
+      const partes = dividirIgualEmCentavos(valorDigitadoC, alvo.length);
       alvo.forEach((p, idx) => { p.valorCentavos = partes[idx] || 0; });
       novaParticipantesCeg.forEach(p => { if (novaModo === "selecionadas_igual" && !p.selecionada) p.valorCentavos = 0; });
+    } else if (ehModoFixoNova(novaModo)) {
+      novaParticipantesCeg.forEach(p => {
+        if (novaModo === "fixo_todas" || p.selecionada) p.valorCentavos = valorDigitadoC;
+        else p.valorCentavos = 0;
+      });
     }
     renderizarListaParticipantesNova();
   }
@@ -1036,22 +1055,37 @@ const AdminInadimplencia = (() => {
   function atualizarConferenciaSomaNova() {
     const elConf = document.getElementById("inadNovaConferenciaSoma");
     if (!elConf) return;
-    const totalC = parseInputCentavos(document.getElementById("inadNovaValorTotal")?.value || "");
+    const valorDigitadoC = parseInputCentavos(document.getElementById("inadNovaValorTotal")?.value || "");
     if (novaModo === "avulsa") {
-      elConf.innerHTML = `<span class="text-soft-mint-deep font-bold">Cobrança individual no valor de ${formatarBRL(totalC)}</span>`;
+      elConf.innerHTML = `<span class="text-soft-mint-deep font-bold">Cobrança individual no valor de ${formatarBRL(valorDigitadoC)}</span>`;
       return;
     }
 
     const ativas = novaParticipantesCeg.filter(p => p.selecionada);
     const soma = ativas.reduce((acc, p) => acc + (p.valorCentavos || 0), 0);
-    const diff = totalC - soma;
 
     if (ativas.length === 0) {
       elConf.innerHTML = `<span class="text-soft-yellow-deep font-bold">Selecione pelo menos 1 participante.</span>`;
-    } else if (diff === 0 && totalC > 0) {
-      elConf.innerHTML = `<span class="text-soft-mint-deep font-bold">✓ Soma exata (${ativas.length} participantes): ${formatarBRL(soma)} = ${formatarBRL(totalC)}</span>`;
+      return;
+    }
+
+    if (ehModoFixoNova(novaModo)) {
+      if (soma <= 0 || ativas.some(p => (p.valorCentavos || 0) <= 0)) {
+        elConf.innerHTML = `<span class="text-soft-yellow-deep font-bold">Informe um valor por joiner maior que R$ 0,00.</span>`;
+      } else {
+        const todosIguais = ativas.every(p => p.valorCentavos === valorDigitadoC);
+        elConf.innerHTML = todosIguais
+          ? `<span class="text-soft-mint-deep font-bold">✓ ${ativas.length} joiners × ${formatarBRL(valorDigitadoC)} = Total do lote: ${formatarBRL(soma)}</span>`
+          : `<span class="text-soft-mint-deep font-bold">✓ Total do lote (${ativas.length} participantes, com ajustes manuais): ${formatarBRL(soma)}</span>`;
+      }
+      return;
+    }
+
+    const diff = valorDigitadoC - soma;
+    if (diff === 0 && valorDigitadoC > 0) {
+      elConf.innerHTML = `<span class="text-soft-mint-deep font-bold">✓ Soma exata (${ativas.length} participantes): ${formatarBRL(soma)} = ${formatarBRL(valorDigitadoC)}</span>`;
     } else {
-      elConf.innerHTML = `<span class="inad-valor-multa font-bold">Divergência: soma das partes ${formatarBRL(soma)} vs total ${formatarBRL(totalC)} (diferença: ${formatarBRL(diff)})</span>`;
+      elConf.innerHTML = `<span class="inad-valor-multa font-bold">Divergência: soma das partes ${formatarBRL(soma)} vs total ${formatarBRL(valorDigitadoC)} (diferença: ${formatarBRL(diff)})</span>`;
     }
   }
 
@@ -1076,7 +1110,7 @@ const AdminInadimplencia = (() => {
       return;
     }
 
-    const ehSelecao = novaModo === "selecionadas_igual" || novaModo === "selecionadas_manual";
+    const ehSelecao = novaModo === "selecionadas_igual" || novaModo === "selecionadas_manual" || novaModo === "fixo_selecionadas";
     const termo = normTexto(novaBuscaPart);
 
     const linhas = novaParticipantesCeg.map((p, idx) => {
@@ -1124,7 +1158,7 @@ const AdminInadimplencia = (() => {
     const [cegTipo, cegNome] = cegVal.split("||");
     const categoria = document.getElementById("inadNovaCategoria").value;
     const tituloCaixa = (document.getElementById("inadNovaTitulo").value || "").trim();
-    const valorTotalCentavos = parseInputCentavos(document.getElementById("inadNovaValorTotal").value);
+    const valorDigitadoCentavos = parseInputCentavos(document.getElementById("inadNovaValorTotal").value);
     const vencimentoData = document.getElementById("inadNovaData").value;
     const vencimentoHora = document.getElementById("inadNovaHora").value || "19:00";
     const observacao = (document.getElementById("inadNovaObs").value || "").trim();
@@ -1137,7 +1171,7 @@ const AdminInadimplencia = (() => {
         errEl.classList.remove("hidden");
         return;
       }
-      participantes = [{ joinerOriginal: avNome, joinerNome: avNome, valorCentavos: valorTotalCentavos }];
+      participantes = [{ joinerOriginal: avNome, joinerNome: avNome, valorCentavos: valorDigitadoCentavos }];
     } else {
       participantes = novaParticipantesCeg
         .filter(p => p.selecionada)
@@ -1145,8 +1179,12 @@ const AdminInadimplencia = (() => {
     }
 
     const soma = participantes.reduce((acc, p) => acc + (p.valorCentavos || 0), 0);
-    if (participantes.length === 0 || valorTotalCentavos <= 0 || soma !== valorTotalCentavos) {
-      errEl.textContent = `A soma das parcelas (${formatarBRL(soma)}) precisa ser exatamente igual ao valor total (${formatarBRL(valorTotalCentavos)}).`;
+    const valorTotalCentavos = ehModoFixoNova(novaModo) ? soma : valorDigitadoCentavos;
+
+    if (participantes.length === 0 || valorTotalCentavos <= 0 || participantes.some(p => (p.valorCentavos || 0) <= 0) || soma !== valorTotalCentavos) {
+      errEl.textContent = ehModoFixoNova(novaModo)
+        ? "Selecione pelo menos uma joiner e informe um valor maior que R$ 0,00."
+        : `A soma das parcelas (${formatarBRL(soma)}) precisa ser exatamente igual ao valor total (${formatarBRL(valorTotalCentavos)}).`;
       errEl.classList.remove("hidden");
       return;
     }
