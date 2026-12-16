@@ -2276,6 +2276,111 @@
     </div>
   </div>
 
+  <!-- MODAL: EDITAR COBRANÇA INDIVIDUAL -->
+  <div id="modalAdminEditarCobranca" onclick="if(event.target === this) fecharModalSuave('modalAdminEditarCobranca')" class="modal-backdrop hidden fixed inset-0 bg-[#3B2632]/40 backdrop-blur-[3px] z-[88] flex items-center justify-center p-4">
+    <div class="modal-panel bg-white rounded-[32px] max-w-lg w-full max-h-[90vh] flex flex-col shadow-soft-lg border border-soft-border overflow-hidden">
+      <div class="px-6 py-4 bg-soft-blush border-b border-soft-divider flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-display text-lg font-semibold text-soft-ink">Editar Cobrança Manual</h3>
+          <p id="inadEditCobSub" class="text-[11px] font-semibold text-soft-muted"></p>
+        </div>
+        <button type="button" onclick="fecharModalSuave('modalAdminEditarCobranca')" class="w-8 h-8 rounded-full bg-white hover:bg-soft-pink-soft text-soft-muted border border-soft-border flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <form onsubmit="AdminInadimplencia.salvarEdicaoCobranca(event)" class="p-6 space-y-4 overflow-y-auto custom-scroll">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inadEditCobCategoria" class="block text-[11px] font-bold text-soft-ink mb-1">Categoria</label>
+            <select id="inadEditCobCategoria" class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-bold text-soft-ink">
+              <option value="item">Item</option>
+              <option value="frete_nacional">Frete Nacional</option>
+              <option value="frete_inter">Frete Internacional</option>
+              <option value="taxa_rf">Taxa da RF</option>
+            </select>
+          </div>
+          <div>
+            <label for="inadEditCobValor" class="block text-[11px] font-bold text-soft-ink mb-1">Valor original (R$) *</label>
+            <input type="text" id="inadEditCobValor" required class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2 text-xs font-bold text-soft-ink tabular-nums">
+          </div>
+        </div>
+
+        <div>
+          <label for="inadEditCobDesc" class="block text-[11px] font-bold text-soft-ink mb-1">Descrição</label>
+          <input type="text" id="inadEditCobDesc" class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2 text-xs font-semibold text-soft-ink">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inadEditCobData" class="block text-[11px] font-bold text-soft-ink mb-1">Data de vencimento *</label>
+            <input type="date" id="inadEditCobData" required class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2 text-xs font-bold text-soft-ink">
+          </div>
+          <div>
+            <label for="inadEditCobHora" class="block text-[11px] font-bold text-soft-ink mb-1">Horário limite *</label>
+            <input type="time" id="inadEditCobHora" required class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2 text-xs font-bold text-soft-ink">
+          </div>
+        </div>
+
+        <div>
+          <label for="inadEditCobObs" class="block text-[11px] font-bold text-soft-ink mb-1">Observações internas</label>
+          <input type="text" id="inadEditCobObs" class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2 text-xs font-semibold text-soft-ink">
+        </div>
+
+        <p id="inadEditCobErro" class="hidden text-xs font-bold inad-valor-multa bg-soft-pink-soft border border-soft-pink-border rounded-xl px-3.5 py-2"></p>
+
+        <div class="flex gap-2.5 pt-2 border-t border-soft-divider">
+          <button type="button" onclick="fecharModalSuave('modalAdminEditarCobranca')" class="flex-1 bg-soft-bg hover:bg-soft-border/40 text-soft-muted font-display font-medium py-2.5 rounded-2xl cursor-pointer text-sm">Cancelar</button>
+          <button type="submit" id="btnInadEditCobSalvar" data-ripple class="btn-interactive btn-sheen flex-1 bg-soft-pink hover:bg-soft-pink-hover text-white font-display font-medium py-2.5 rounded-2xl shadow-soft-btn cursor-pointer text-sm">Salvar alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DEFINIR PRAZO EM LOTE (PLANILHAS SEM DATA / CAIXAS) -->
+  <div id="modalAdminDefinirPrazoLote" onclick="if(event.target === this) fecharModalSuave('modalAdminDefinirPrazoLote')" class="modal-backdrop hidden fixed inset-0 bg-[#3B2632]/40 backdrop-blur-[3px] z-[88] flex items-center justify-center p-4">
+    <div class="modal-panel bg-white rounded-[32px] max-w-lg w-full max-h-[90vh] flex flex-col shadow-soft-lg border border-soft-border overflow-hidden">
+      <div class="px-6 py-4 bg-soft-blush border-b border-soft-divider flex items-center justify-between gap-2">
+        <div>
+          <h3 id="inadPrazoLoteTitulo" class="font-display text-lg font-semibold text-soft-ink">Definir Prazo em Lote</h3>
+          <p id="inadPrazoLoteSub" class="text-[11px] font-semibold text-soft-muted">Vincula o vencimento diretamente às cobranças selecionadas (sem duplicar).</p>
+        </div>
+        <button type="button" onclick="fecharModalSuave('modalAdminDefinirPrazoLote')" class="w-8 h-8 rounded-full bg-white hover:bg-soft-pink-soft text-soft-muted border border-soft-border flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <form onsubmit="AdminInadimplencia.salvarPrazosPlanilhaLote(event)" class="p-6 space-y-4 overflow-y-auto custom-scroll">
+        <div id="inadPrazoLoteResumo" class="bg-soft-bg border border-soft-divider rounded-2xl p-3.5 text-xs space-y-1"></div>
+
+        <div>
+          <label for="inadPrazoLoteCaixa" class="block text-[11px] font-bold text-soft-ink mb-1">Identificação da Caixa / Cobrança (opcional)</label>
+          <input type="text" id="inadPrazoLoteCaixa" placeholder="Ex: Frete Inter — Caixa 1, Taxa RF — Caixa 2..." class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2 text-xs font-semibold text-soft-ink">
+          <p class="text-[10px] text-soft-faint mt-1">Se preenchido, aparece como etiqueta no Admin e na consulta pública da joiner.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inadPrazoLoteData" class="block text-[11px] font-bold text-soft-ink mb-1">Data de vencimento *</label>
+            <input type="date" id="inadPrazoLoteData" required class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2 text-xs font-bold text-soft-ink">
+          </div>
+          <div>
+            <label for="inadPrazoLoteHora" class="block text-[11px] font-bold text-soft-ink mb-1">Horário limite *</label>
+            <input type="time" id="inadPrazoLoteHora" value="19:00" required class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2 text-xs font-bold text-soft-ink">
+          </div>
+        </div>
+
+        <div>
+          <label for="inadPrazoLoteObs" class="block text-[11px] font-bold text-soft-ink mb-1">Observação interna (opcional)</label>
+          <input type="text" id="inadPrazoLoteObs" placeholder="Ex: Caixa 1 enviada para o Brasil..." class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2 text-xs font-semibold text-soft-ink">
+        </div>
+
+        <p id="inadPrazoLoteErro" class="hidden text-xs font-bold inad-valor-multa bg-soft-pink-soft border border-soft-pink-border rounded-xl px-3.5 py-2"></p>
+
+        <div class="flex gap-2.5 pt-2 border-t border-soft-divider">
+          <button type="button" onclick="fecharModalSuave('modalAdminDefinirPrazoLote')" class="flex-1 bg-soft-bg hover:bg-soft-border/40 text-soft-muted font-display font-medium py-2.5 rounded-2xl cursor-pointer text-sm">Cancelar</button>
+          <button type="submit" id="btnInadPrazoLoteSalvar" data-ripple class="btn-interactive btn-sheen flex-1 bg-soft-pink hover:bg-soft-pink-hover text-white font-display font-medium py-2.5 rounded-2xl shadow-soft-btn cursor-pointer text-sm">Salvar prazos</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Edição de Cobrança Manual Individual -->
   <div id="modalAdminEditarCobranca" onclick="if(event.target === this) fecharModalSuave('modalAdminEditarCobranca')" class="modal-backdrop hidden fixed inset-0 bg-[#432D3A]/55 z-[70] flex items-center justify-center p-4">
     <form onsubmit="AdminInadimplencia.salvarEdicaoCobranca(event)" class="modal-panel bg-white rounded-[28px] max-w-md w-full border border-soft-border shadow-modal overflow-hidden">
