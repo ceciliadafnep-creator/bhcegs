@@ -1,4 +1,4 @@
-/* Módulo Administrativo: Inadimplência, Lotes/Caixas, Extensões, Histórico e Cores (#ce1614) */
+/* Módulo Administrativo: Inadimplência, Lotes/Caixas, Extensões, Prazos em Lote, Histórico e Cores (#ce1614) */
 const AdminInadimplencia = (() => {
   let dados = null;
   let carregando = false;
@@ -9,6 +9,14 @@ const AdminInadimplencia = (() => {
   let filtroCeg = "todas";
   let filtroCategoria = "todas";
   let ordenacaoAtual = "maior_valor"; // 'maior_valor' | 'maior_atraso'
+
+  /* Filtros e seleção em lote na sub-aba Sem data / Avisos */
+  let avisoBusca = "";
+  let avisoCeg = "todas";
+  let avisoCategoria = "todas";
+  let avisoSelecionadosIds = new Set();
+  let prazoLoteItensAlvo = [];
+  let prazoLoteEdicaoItem = null;
 
   /* Estado do modal de detalhamento individual */
   let joinerDetalheChave = "";
@@ -154,6 +162,7 @@ const AdminInadimplencia = (() => {
       const res = await apiHub("adminListarInadimplencia", { forcarAtualizacao: forcar });
       if (!res || !res.sucesso) throw new Error(res?.erro || "Falha ao carregar inadimplência.");
       dados = res;
+      sincronizarSelecaoAvisos();
       atualizarSelectFiltroCegs();
       renderizarTudo();
 
@@ -179,9 +188,17 @@ const AdminInadimplencia = (() => {
     }
   }
 
+  function sincronizarSelecaoAvisos() {
+    const validos = new Set((dados?.pendenciasSemData || []).map(x => x.cobrancaId));
+    Array.from(avisoSelecionadosIds).forEach(id => {
+      if (!validos.has(id)) avisoSelecionadosIds.delete(id);
+    });
+  }
+
   function atualizarDadosERenderizar(novoRelatorio) {
     if (novoRelatorio && novoRelatorio.sucesso) {
       dados = novoRelatorio;
+      sincronizarSelecaoAvisos();
       atualizarSelectFiltroCegs();
       renderizarTudo();
       if (joinerDetalheChave && !document.getElementById("modalAdminDetalheInadimplencia")?.classList.contains("hidden")) {
@@ -721,16 +738,270 @@ const AdminInadimplencia = (() => {
   }
 
   /* ==========================================
-     SUB-ABA: PENDÊNCIAS SEM DATA & INCONSISTÊNCIAS
+     SUB-ABA: PENDÊNCIAS SEM DATA, PRAZOS EM LOTE & INCONSISTÊNCIAS
      ========================================== */
-  function renderizarSubAbaAvisos(area) {
-    const semData = dados.pendenciasSemData || [];
-    const incon = dados.inconsistencias || [];
+  function setAvisoBusca(v) { avisoBusca = String(v || ""); renderizarConteudoSubAba(); }
+  function setAvisoCeg(v) { SoundFX.play("filter"); avisoCeg = String(v || "todas"); renderizarConteudoSubAba(); }
+  function setAvisoCategoria(v) { SoundFX.play("filter"); avisoCategoria = String(v || "todas"); renderizarConteudoSubAba(); }
 
-    if (semData.length === 0 && incon.length === 0) {
-      area.innerHTML = `<div class="bg-white rounded-3xl border border-soft-mint-border p-10 text-center text-xs font-semibold text-soft-mint-deep shadow-card">Nenhuma pendência sem data ou inconsistência detectada nas planilhas!</div>`;
+  function obterPendenciasSemDataFiltradas() {
+    const lista = (dados && Array.isArray(dados.pendenciasSemData)) ? dados.pendenciasSemData : [];
+    const termo = normTexto(avisoBusca);
+
+    return lista.filter(sd => {
+      if (avisoCeg !== "todas" && sd.cegNome !== avisoCeg) return false;
+      if (avisoCategoria !== "todas" && sd.categoria !== avisoCategoria) return false;
+      if (termo) {
+        const valorFmt = formatarBRL(sd.valorOriginalCentavos || 0);
+        const blob = normTexto(`${sd.joinerNome} @${sd.handle} ${sd.cegNome} ${sd.item} ${sd.colunaTitulo} ${valorFmt} ${centavosParaInput(sd.valorOriginalCentavos)}`);
+        if (!blob.includes(termo)) return false;
+      }
+      return true;
+    });
+  }
+
+  function alternarSelecaoAviso(cobId) {
+    if (!cobId) return;
+    if (avisoSelecionadosIds.has(cobId)) avisoSelecionadosIds.delete(cobId);
+    else avisoSelecionadosIds.add(cobId);
+    renderizarConteudoSubAba();
+  }
+
+  function selecionarVisiveisAvisos(marcar) {
+    SoundFX.play("filter");
+    const visiveis = obterPendenciasSemDataFiltradas();
+    visiveis.forEach(sd => {
+      if (marcar) avisoSelecionadosIds.add(sd.cobrancaId);
+      else avisoSelecionadosIds.delete(sd.cobrancaId);
+    });
+    renderizarConteudoSubAba();
+  }
+
+  function abrirModalPrazoLoteSelecionados() {
+    const todasSemData = (dados && Array.isArray(dados.pendenciasSemData)) ? dados.pendenciasSemData : [];
+    const selecionadas = todasSemData.filter(sd => avisoSelecionadosIds.has(sd.cobrancaId));
+    if (selecionadas.length === 0) {
+      mostrarToast("Marque pelo menos uma cobrança para definir o prazo.", "aviso");
       return;
     }
+
+    SoundFX.play("click");
+    prazoLoteEdicaoItem = null;
+    prazoLoteItensAlvo = selecionadas.map(sd => ({
+      cobrancaId: sd.cobrancaId,
+      handle: sd.handle || "",
+      chaveJoiner: sd.chaveJoiner || "",
+      joinerNome: sd.joinerNome || "",
+      cegTipo: sd.cegTipo || "nacional",
+      cegNome: sd.cegNome || "",
+      categoria: sd.categoria || "item",
+      item: sd.item || "",
+      colunaTitulo: sd.colunaTitulo || ""
+    }));
+
+    const somaOrig = selecionadas.reduce((acc, sd) => acc + (Number(sd.valorOriginalCentavos) || 0), 0);
+    const cegsUnicas = Array.from(new Set(selecionadas.map(sd => sd.cegNome)));
+
+    document.getElementById("inadPrazoLoteTitulo").textContent = "Definir Prazo em Lote";
+    document.getElementById("inadPrazoLoteSub").textContent = "Vincula o vencimento diretamente às cobranças selecionadas (sem duplicar).";
+    document.getElementById("inadPrazoLoteResumo").innerHTML = `
+      <p><strong class="text-soft-ink">Selecionadas:</strong> ${selecionadas.length} ${selecionadas.length === 1 ? "cobrança" : "cobranças"} (${formatarBRL(somaOrig)} somados)</p>
+      <p><strong class="text-soft-ink">CEGs:</strong> ${escaparHtml(cegsUnicas.slice(0, 3).join(", "))}${cegsUnicas.length > 3 ? ` +${cegsUnicas.length - 3}` : ""}</p>`;
+    document.getElementById("inadPrazoLoteCaixa").value = "";
+    document.getElementById("inadPrazoLoteData").value = hojeInputSP();
+    document.getElementById("inadPrazoLoteHora").value = "19:00";
+    document.getElementById("inadPrazoLoteObs").value = "";
+    document.getElementById("inadPrazoLoteErro").classList.add("hidden");
+    document.getElementById("btnInadPrazoLoteSalvar").textContent = "Salvar prazos";
+
+    abrirModalSuave("modalAdminDefinirPrazoLote");
+  }
+
+  function abrirModalEditarPrazoPlanilha(prazoId) {
+    const p = (dados?.prazosPlanilhaAtivos || []).find(x => x.prazoId === prazoId);
+    if (!p) return;
+
+    SoundFX.play("click");
+    prazoLoteEdicaoItem = p;
+    prazoLoteItensAlvo = [{
+      cobrancaId: p.cobrancaId,
+      handle: p.handle || "",
+      chaveJoiner: p.chaveJoiner || "",
+      joinerNome: p.joinerNome || "",
+      cegTipo: p.cegTipo || "nacional",
+      cegNome: p.cegNome || "",
+      categoria: p.categoria || "item",
+      item: p.item || "",
+      colunaTitulo: p.colunaTitulo || ""
+    }];
+
+    document.getElementById("inadPrazoLoteTitulo").textContent = "Editar Prazo da Cobrança";
+    document.getElementById("inadPrazoLoteSub").textContent = "Atualiza a identificação da caixa ou a data limite sem alterar a planilha.";
+    document.getElementById("inadPrazoLoteResumo").innerHTML = `
+      <p><strong class="text-soft-ink">Joiner:</strong> ${escaparHtml(p.joinerNome)} ${p.handle ? `(@${escaparHtml(p.handle)})` : ""}</p>
+      <p><strong class="text-soft-ink">CEG &amp; Item:</strong> ${escaparHtml(p.cegNome)} • ${escaparHtml(p.item)} (${formatarBRL(p.valorOriginalCentavos)})</p>`;
+    document.getElementById("inadPrazoLoteCaixa").value = p.rotuloCaixa || "";
+    document.getElementById("inadPrazoLoteData").value = isoParaDataInput(p.vencimentoIso) || hojeInputSP();
+    document.getElementById("inadPrazoLoteHora").value = isoParaHoraInput(p.vencimentoIso) || "19:00";
+    document.getElementById("inadPrazoLoteObs").value = p.observacao || "";
+    document.getElementById("inadPrazoLoteErro").classList.add("hidden");
+    document.getElementById("btnInadPrazoLoteSalvar").textContent = "Salvar alteração";
+
+    abrirModalSuave("modalAdminDefinirPrazoLote");
+  }
+
+  async function salvarPrazosPlanilhaLote(evt) {
+    if (evt) evt.preventDefault();
+    if (!prazoLoteItensAlvo || prazoLoteItensAlvo.length === 0) return;
+
+    const rotuloCaixa = (document.getElementById("inadPrazoLoteCaixa").value || "").trim();
+    const vencimentoData = document.getElementById("inadPrazoLoteData").value;
+    const vencimentoHora = document.getElementById("inadPrazoLoteHora").value || "19:00";
+    const observacao = (document.getElementById("inadPrazoLoteObs").value || "").trim();
+    const btn = document.getElementById("btnInadPrazoLoteSalvar");
+    const errEl = document.getElementById("inadPrazoLoteErro");
+    errEl.classList.add("hidden");
+
+    btn.disabled = true;
+    btn.textContent = "Salvando...";
+    try {
+      const res = await apiHub("adminSalvarPrazosPlanilhaLote", {
+        itens: prazoLoteItensAlvo,
+        rotuloCaixa,
+        vencimentoData,
+        vencimentoHora,
+        observacao
+      });
+      if (!res.sucesso) throw new Error(res.erro || "Erro ao salvar prazos.");
+
+      prazoLoteItensAlvo.forEach(it => avisoSelecionadosIds.delete(it.cobrancaId));
+      prazoLoteItensAlvo = [];
+      prazoLoteEdicaoItem = null;
+
+      SoundFX.play("success");
+      fecharModalSuave("modalAdminDefinirPrazoLote");
+      mostrarToast(`Prazo definido para ${res.qtdSalvos} ${res.qtdSalvos === 1 ? "cobrança" : "cobranças"}!`, "sucesso");
+      atualizarDadosERenderizar(res.relatorio);
+    } catch (err) {
+      SoundFX.play("error");
+      errEl.textContent = err.message;
+      errEl.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Salvar prazos";
+    }
+  }
+
+  function removerPrazoPlanilha(prazoId) {
+    const p = (dados?.prazosPlanilhaAtivos || []).find(x => x.prazoId === prazoId);
+    AdminPanel.pedirConfirmacao({
+      titulo: "Remover prazo personalizado?",
+      mensagem: `A cobrança${p ? ` de ${p.joinerNome} (${p.cegNome} — ${p.item})` : ""} voltará a depender do prazo do cabeçalho da planilha (o histórico permanece salvo).`,
+      textoBotao: "Remover prazo",
+      perigoso: true,
+      onConfirm: async () => {
+        try {
+          const res = await apiHub("adminRemoverPrazoPlanilha", { prazoId });
+          if (!res.sucesso) throw new Error(res.erro || "Erro ao remover prazo.");
+          SoundFX.play("click");
+          mostrarToast("Prazo personalizado removido.", "aviso");
+          atualizarDadosERenderizar(res.relatorio);
+        } catch (err) {
+          mostrarToast("Erro: " + err.message, "erro");
+        }
+      }
+    });
+  }
+
+  function renderizarSubAbaAvisos(area) {
+    const todasSemData = dados.pendenciasSemData || [];
+    const prazosAtivos = dados.prazosPlanilhaAtivos || [];
+    const incon = dados.inconsistencias || [];
+
+    const cegsSemData = Array.from(new Set(todasSemData.map(sd => sd.cegNome))).sort((a, b) => a.localeCompare(b, "pt-BR"));
+    const filtradas = obterPendenciasSemDataFiltradas();
+    const qtdSel = avisoSelecionadosIds.size;
+
+    const barraLoteSemData = todasSemData.length > 0 ? `
+      <div class="bg-white rounded-3xl border border-soft-border p-3.5 shadow-card space-y-2.5">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="text" value="${escaparHtml(avisoBusca)}" oninput="AdminInadimplencia.setAvisoBusca(this.value)" placeholder="Buscar por nome, @, item ou valor (ex: 50,00)..." class="flex-1 rounded-full border border-soft-border bg-soft-bg px-3.5 py-1.5 text-xs font-semibold text-soft-ink">
+          <select onchange="AdminInadimplencia.setAvisoCeg(this.value)" class="rounded-full border border-soft-border bg-soft-bg px-3 py-1.5 text-xs font-bold text-soft-ink">
+            <option value="todas" ${avisoCeg === "todas" ? "selected" : ""}>Todas as CEGs (${cegsSemData.length})</option>
+            ${cegsSemData.map(n => `<option value="${escaparHtml(n)}" ${avisoCeg === n ? "selected" : ""}>${escaparHtml(n)}</option>`).join("")}
+          </select>
+          <select onchange="AdminInadimplencia.setAvisoCategoria(this.value)" class="rounded-full border border-soft-border bg-soft-bg px-3 py-1.5 text-xs font-bold text-soft-ink">
+            <option value="todas" ${avisoCategoria === "todas" ? "selected" : ""}>Todas categorias</option>
+            <option value="item" ${avisoCategoria === "item" ? "selected" : ""}>Itens</option>
+            <option value="frete_nacional" ${avisoCategoria === "frete_nacional" ? "selected" : ""}>Frete Nacional</option>
+            <option value="frete_inter" ${avisoCategoria === "frete_inter" ? "selected" : ""}>Frete Inter</option>
+            <option value="taxa_rf" ${avisoCategoria === "taxa_rf" ? "selected" : ""}>Taxa da RF</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-soft-divider">
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <button type="button" onclick="AdminInadimplencia.selecionarVisiveisAvisos(true)" class="font-bold text-soft-blue-deep bg-soft-blue-soft border border-soft-blue-border px-2.5 py-1 rounded-full cursor-pointer">
+              Selecionar visíveis (${filtradas.length})
+            </button>
+            <button type="button" onclick="AdminInadimplencia.selecionarVisiveisAvisos(false)" class="font-bold text-soft-muted bg-soft-bg border border-soft-border px-2.5 py-1 rounded-full cursor-pointer">
+              Limpar seleção
+            </button>
+            <span class="text-soft-faint font-semibold ml-1">${qtdSel} ${qtdSel === 1 ? "selecionada" : "selecionadas"}</span>
+          </div>
+
+          <button
+            type="button"
+            data-ripple
+            onclick="AdminInadimplencia.abrirModalPrazoLoteSelecionados()"
+            ${qtdSel === 0 ? "disabled" : ""}
+            class="btn-interactive btn-sheen bg-soft-pink hover:bg-soft-pink-hover text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-soft-btn disabled:opacity-40 disabled:pointer-events-none cursor-pointer">
+            Definir prazo (${qtdSel})
+          </button>
+        </div>
+      </div>` : ``;
+
+    const semDataHtml = filtradas.length === 0
+      ? (todasSemData.length > 0
+          ? `<div class="bg-white border border-soft-border rounded-2xl p-6 text-center text-xs font-semibold text-soft-muted">Nenhuma pendência sem data corresponde ao filtro atual.</div>`
+          : ``)
+      : filtradas.map(sd => {
+          const checked = avisoSelecionadosIds.has(sd.cobrancaId);
+          const idEsc = String(sd.cobrancaId || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+          return `
+            <label class="flex items-start justify-between gap-3 bg-white border rounded-2xl p-3.5 text-xs cursor-pointer transition-colors ${checked ? "border-soft-pink bg-soft-blush/40" : "border-soft-border hover:border-soft-pink-border"}">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <input type="checkbox" ${checked ? "checked" : ""} onchange="AdminInadimplencia.alternarSelecaoAviso('${idEsc}')" class="mt-0.5 w-4 h-4 accent-[#F27BA0] rounded cursor-pointer shrink-0">
+                <div class="min-w-0 space-y-0.5">
+                  <p class="font-bold text-soft-ink">${escaparHtml(sd.joinerNome)} ${sd.handle ? `<span class="text-soft-muted">@${escaparHtml(sd.handle)}</span>` : ""} • ${escaparHtml(sd.cegNome)}</p>
+                  <p class="text-[11px] text-soft-muted">${escaparHtml(rotuloCategoria(sd.categoria))} (${escaparHtml(sd.colunaTitulo)}) — ${escaparHtml(sd.item)}</p>
+                  <p class="text-[11px] font-semibold text-soft-yellow-deep">${escaparHtml(sd.motivo)}</p>
+                </div>
+              </div>
+              <span class="font-display text-sm font-semibold text-soft-ink tabular-nums shrink-0">${formatarBRL(sd.valorOriginalCentavos)}</span>
+            </label>`;
+        }).join("");
+
+    const prazosAtivosHtml = prazosAtivos.length > 0 ? `
+      <div class="space-y-2 pt-2">
+        <h4 class="font-display text-sm font-semibold text-soft-blue-deep px-1">Prazos personalizados em vigor — Planilhas (${prazosAtivos.length})</h4>
+        <div class="space-y-2">${prazosAtivos.map(p => `
+          <div class="bg-white border border-soft-blue-border rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs shadow-card">
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${p.rotuloCaixa ? `<span class="text-[10px] font-bold bg-soft-lilac-soft text-soft-lilac-deep border border-soft-lilac-border px-2 py-0.5 rounded-full">${escaparHtml(p.rotuloCaixa)}</span>` : ``}
+                <span class="text-[10px] font-bold bg-soft-blue-soft text-soft-blue-deep border border-soft-blue-border px-2 py-0.5 rounded-full">Venc: ${escaparHtml(p.vencimentoTexto)}</span>
+                ${p.vencida ? `<span class="text-[10px] font-bold inad-badge-multa border px-2 py-0.5 rounded-full">${p.diasAtraso}d atraso</span>` : `<span class="text-[10px] font-bold bg-soft-mint-soft text-soft-mint-deep border border-soft-mint-border px-2 py-0.5 rounded-full">No prazo</span>`}
+              </div>
+              <p class="font-bold text-soft-ink">${escaparHtml(p.joinerNome)} ${p.handle ? `<span class="text-soft-muted">@${escaparHtml(p.handle)}</span>` : ""} • ${escaparHtml(p.cegNome)}</p>
+              <p class="text-[11px] text-soft-muted">${escaparHtml(rotuloCategoria(p.categoria))} (${escaparHtml(p.colunaTitulo)}) — ${escaparHtml(p.item)} • <strong class="text-soft-ink tabular-nums">${formatarBRL(p.valorOriginalCentavos)}</strong></p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="AdminInadimplencia.abrirModalEditarPrazoPlanilha('${p.prazoId}')" class="text-[11px] font-bold bg-soft-blue-soft text-soft-blue-deep border border-soft-blue-border px-2.5 py-1 rounded-full cursor-pointer">Editar</button>
+              <button type="button" onclick="AdminInadimplencia.removerPrazoPlanilha('${p.prazoId}')" class="text-[11px] font-bold bg-soft-pink-soft text-soft-pink-deep border border-soft-pink-border px-2.5 py-1 rounded-full cursor-pointer">Remover</button>
+            </div>
+          </div>`).join("")}</div>
+      </div>` : ``;
 
     const inconHtml = incon.map(inc => `
       <div class="bg-soft-pink-soft/60 border border-soft-pink-border rounded-2xl p-3.5 text-xs space-y-0.5">
@@ -739,20 +1010,24 @@ const AdminInadimplencia = (() => {
         ${inc.joinerNome ? `<p class="text-[11px] text-soft-muted">Joiner: ${escaparHtml(inc.joinerNome)} ${inc.item ? `• Item: ${escaparHtml(inc.item)}` : ""} ${inc.valorTexto ? `• Valor: ${escaparHtml(inc.valorTexto)}` : ""}</p>` : ``}
       </div>`).join("");
 
-    const semDataHtml = semData.map(sd => `
-      <div class="bg-white border border-soft-border rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="min-w-0 space-y-0.5">
-          <p class="font-bold text-soft-ink">${escaparHtml(sd.joinerNome)} ${sd.handle ? `<span class="text-soft-muted">@${escaparHtml(sd.handle)}</span>` : ""} • ${escaparHtml(sd.cegNome)}</p>
-          <p class="text-[11px] text-soft-muted">${escaparHtml(rotuloCategoria(sd.categoria))} (${escaparHtml(sd.colunaTitulo)}) — ${escaparHtml(sd.item)}</p>
-          <p class="text-[11px] font-semibold text-soft-yellow-deep">${escaparHtml(sd.motivo)}</p>
-        </div>
-        <span class="font-display text-sm font-semibold text-soft-ink tabular-nums shrink-0">${formatarBRL(sd.valorOriginalCentavos)}</span>
-      </div>`).join("");
+    if (todasSemData.length === 0 && incon.length === 0 && prazosAtivos.length === 0) {
+      area.innerHTML = `<div class="bg-white rounded-3xl border border-soft-mint-border p-10 text-center text-xs font-semibold text-soft-mint-deep shadow-card">Nenhuma pendência sem data ou inconsistência detectada nas planilhas!</div>`;
+      return;
+    }
 
     area.innerHTML = `
       <div class="space-y-4">
         ${incon.length > 0 ? `<div class="space-y-2"><h4 class="font-display text-sm font-semibold text-soft-pink-deep px-1">Inconsistências para Conferência (${incon.length})</h4>${inconHtml}</div>` : ``}
-        ${semData.length > 0 ? `<div class="space-y-2"><h4 class="font-display text-sm font-semibold text-soft-yellow-deep px-1">Pendências sem Data de Vencimento (${semData.length})</h4><p class="text-[11px] text-soft-muted px-1">Estas cobranças estão abertas na planilha, mas não possuem prazo preenchido — não são somadas como inadimplentes por suposição.</p>${semDataHtml}</div>` : ``}
+        ${todasSemData.length > 0 ? `
+          <div class="space-y-2.5">
+            <div class="px-1">
+              <h4 class="font-display text-sm font-semibold text-soft-yellow-deep">Pendências sem Data de Vencimento (${todasSemData.length})</h4>
+              <p class="text-[11px] text-soft-muted">Selecione as cobranças (por CEG, caixa ou pessoa) para definir o vencimento em lote sem mexer na planilha nem duplicar cobranças.</p>
+            </div>
+            ${barraLoteSemData}
+            <div class="space-y-2">${semDataHtml}</div>
+          </div>` : ``}
+        ${prazosAtivosHtml}
       </div>`;
   }
 
@@ -802,6 +1077,7 @@ const AdminInadimplencia = (() => {
             <option value="" ${histTipo === "" ? "selected" : ""}>Todos os eventos</option>
             <option value="lote_admin" ${histTipo === "lote_admin" ? "selected" : ""}>Lotes</option>
             <option value="cobranca_admin" ${histTipo === "cobranca_admin" ? "selected" : ""}>Cobranças manuais</option>
+            <option value="prazo_planilha" ${histTipo === "prazo_planilha" ? "selected" : ""}>Prazos (Planilha)</option>
             <option value="extensao_admin" ${histTipo === "extensao_admin" ? "selected" : ""}>Extensões (Admin)</option>
             <option value="extensao_planilha" ${histTipo === "extensao_planilha" ? "selected" : ""}>Extensões (Planilha)</option>
             <option value="cores_planilha" ${histTipo === "cores_planilha" ? "selected" : ""}>Cores (#ce1614)</option>
@@ -1581,6 +1857,15 @@ const AdminInadimplencia = (() => {
     setFiltroCeg,
     setFiltroCategoria,
     setOrdenacao,
+    setAvisoBusca,
+    setAvisoCeg,
+    setAvisoCategoria,
+    alternarSelecaoAviso,
+    selecionarVisiveisAvisos,
+    abrirModalPrazoLoteSelecionados,
+    abrirModalEditarPrazoPlanilha,
+    salvarPrazosPlanilhaLote,
+    removerPrazoPlanilha,
     abrirDetalheJoiner,
     abrirModalExtensao,
     salvarExtensao,
