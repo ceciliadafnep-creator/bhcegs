@@ -1,6 +1,6 @@
 /* Painel Administrativo BigHug CEGs (Soft Kawaii + Minimal Cute)
- * - Autenticação individual (usuário + senha SHA-256) validada no Hub (Internacionais)
- * - Tokens temporários salvos apenas em sessionStorage (nunca salva senha)
+- - Autenticação individual (usuário + senha SHA-256) validada no Hub (Internacionais)
+- - Tokens temporários salvos apenas em sessionStorage (nunca salva senha)
  */
 const AdminPanel = (() => {
   const KEY_TOK_INTER = "bh_adm_tok_inter";
@@ -239,7 +239,7 @@ const AdminPanel = (() => {
      ========================================== */
   function trocarAba(aba, silencioso = false) {
     if (!silencioso) SoundFX.play("filter");
-    const abas = ["comprovantes", "fotos", "sobras", "repasses-joiners", "repasses", "equipe", "logs", "acessos"];
+    const abas = ["comprovantes", "inadimplencia", "fotos", "sobras", "repasses-joiners", "repasses", "equipe", "logs", "acessos"];
     if (!abas.includes(aba)) aba = "comprovantes";
     abaAtual = aba;
 
@@ -256,6 +256,7 @@ const AdminPanel = (() => {
     });
 
     if (aba === "comprovantes") carregarComprovantes(statusComprovanteAtual);
+    else if (aba === "inadimplencia" && typeof AdminInadimplencia !== "undefined") AdminInadimplencia.inicializar();
     else if (aba === "fotos") inicializarAbaFotos();
     else if (aba === "sobras") inicializarAbaSobras();
     else if (aba === "repasses-joiners") carregarRepassesJoinersAdmin();
@@ -372,6 +373,10 @@ const AdminPanel = (() => {
           let naoEncontrados = [];
 
           for (const it of comp.itens) {
+            if (/COB-\d{6}/i.test(it.texto)) {
+              naoEncontrados.push(`${it.texto} (cobrança manual: dar baixa na aba Inadimplência)`);
+              continue;
+            }
             if (!it.ceg || !it.parcela) continue;
             const rNac = await postApi(API_URL_NACIONAL, {
               action: "adminMarcarPagamento",
@@ -881,7 +886,7 @@ const AdminPanel = (() => {
 
     listaEl.innerHTML = filtradas.map(s => `
       <div class="bg-white rounded-3xl border border-soft-border p-4 shadow-card flex flex-col gap-3">
-        <<div class="relative aspect-[2/3] w-full rounded-2xl overflow-hidden bg-soft-bg border border-soft-divider p-2 flex items-center justify-center">
+        <div class="relative aspect-[2/3] w-full rounded-2xl overflow-hidden bg-soft-bg border border-soft-divider p-2 flex items-center justify-center">
           <img src="${escaparHtml(s.fotoUrl)}" alt="${escaparHtml(s.cegNome)}" class="max-w-full max-h-full object-contain rounded-xl">
           <div class="absolute top-2 left-2 flex gap-1.5">
             ${badgeSt(s.status)}
@@ -1644,6 +1649,7 @@ const AdminPanel = (() => {
   }
 
   return {
+    getTokenInter, postApi, pedirConfirmacao,
     abrir, fazerLogin, sair, trocarAba, executarConfirmacao, formatarWhatsappInput,
     carregarComprovantes, visualizarComprovante, aprovarComprovante, rejeitarComprovante,
     inicializarAbaFotos, carregarFotosCegAdmin, enviarFotoCeg, renomearFotoCeg, excluirFotoCeg,
