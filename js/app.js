@@ -179,6 +179,7 @@ function aplicarSituacaoFinanceiraPublica(dadosAgrupados, sitFin) {
       p.valorOriginalFormatado = formatarMoedaCentavosBRL(info.valorOriginalCentavos);
       p.multaFormatada = formatarMoedaCentavosBRL(info.multaCentavos);
       p.valorAtualizadoFormatado = formatarMoedaCentavosBRL(info.valorAtualizadoCentavos);
+      p.rotuloCaixa = info.rotuloCaixa || "";
     } else {
       const origC = p.valorOriginalCentavos || parseValorStringCentavos(p.valor);
       p.valorOriginalCentavos = origC;
@@ -1214,6 +1215,9 @@ function montarParcelasGrid(parcelas, offsetIndice = 1) {
     } else if (p.categoria === "taxa_rf" || tituloLower.includes("taxa")) {
       iconeTopo = SOFT_ICONS.tax;
       if (p.origem !== "admin") labelTopo = `Taxa da RF${p.limiteEfetivoTexto ? ` • ${p.limiteEfetivoTexto}` : ""}`;
+    }
+     if (p.rotuloCaixa) {
+      labelTopo = `${p.rotuloCaixa}${p.limiteEfetivoTexto ? ` • ${p.limiteEfetivoTexto}` : ""}`;
     }
 
     const valorExibir = temMulta
