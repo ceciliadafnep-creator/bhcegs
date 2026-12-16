@@ -1157,7 +1157,7 @@ const AdminInadimplencia = (() => {
 
     const [cegTipo, cegNome] = cegVal.split("||");
     const categoria = document.getElementById("inadNovaCategoria").value;
-    const tituloCaixa = (document.getElementById("inadNovaTitulo").value || "").trim();
+    const tituloCaixa = (document.getElementById("inadNovaTitulo").value || "").trim() || rotuloCategoria(categoria);
     const valorDigitadoCentavos = parseInputCentavos(document.getElementById("inadNovaValorTotal").value);
     const vencimentoData = document.getElementById("inadNovaData").value;
     const vencimentoHora = document.getElementById("inadNovaHora").value || "19:00";
