@@ -2059,6 +2059,273 @@
   </div>
 
   <!-- ========================================================= -->
+  <!-- MODAIS DO MÓDULO DE INADIMPLÊNCIA (ADMIN)                 -->
+  <!-- ========================================================= -->
+
+  <!-- Detalhamento Individual da Joiner -->
+  <div id="modalAdminDetalheInadimplencia" onclick="if(event.target === this) fecharModalSuave('modalAdminDetalheInadimplencia')" class="modal-backdrop hidden fixed inset-0 bg-[#432D3A]/50 z-[60] flex items-center justify-center p-3 sm:p-5">
+    <div class="modal-panel bg-white rounded-[28px] max-w-3xl w-full border border-soft-border shadow-modal overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-5 py-4 bg-gradient-to-r from-soft-pink-soft/85 via-soft-bg to-soft-yellow-soft/60 border-b border-soft-divider flex items-start justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <h3 id="inadDetNome" class="font-display text-lg font-semibold text-soft-ink truncate">Joiner</h3>
+          <p id="inadDetMeta" class="text-xs font-semibold text-soft-muted mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <span id="inadDetTotalTopo" class="font-display text-xl font-semibold inad-valor-multa tabular-nums">R$ 0,00</span>
+          <button type="button" onclick="fecharModalSuave('modalAdminDetalheInadimplencia')" class="w-8 h-8 rounded-xl bg-white border border-soft-border text-soft-muted cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div id="inadDetCorpo" class="p-4 sm:p-5 overflow-y-auto custom-scroll flex-1 bg-soft-bg/60 space-y-4"></div>
+
+      <div id="inadDetRodapeResumo" class="px-5 py-4 bg-white border-t border-soft-divider shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- Conceder / Editar Extensão de Prazo -->
+  <div id="modalAdminExtensaoPrazo" onclick="if(event.target === this) fecharModalSuave('modalAdminExtensaoPrazo')" class="modal-backdrop hidden fixed inset-0 bg-[#432D3A]/55 z-[70] flex items-center justify-center p-4">
+    <form onsubmit="AdminInadimplencia.salvarExtensao(event)" class="modal-panel bg-white rounded-[28px] max-w-md w-full border border-soft-border shadow-modal overflow-hidden">
+      <div class="px-5 py-4 bg-soft-bg border-b border-soft-divider flex items-center justify-between gap-3">
+        <h3 class="font-display text-base font-semibold text-soft-ink">Estender Prazo de Pagamento</h3>
+        <button type="button" onclick="fecharModalSuave('modalAdminExtensaoPrazo')" class="w-8 h-8 rounded-xl bg-white border border-soft-border text-soft-muted cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-3.5">
+        <div id="inadExtResumo" class="bg-soft-blush/70 border border-soft-pink-border rounded-2xl p-3 text-xs text-soft-muted space-y-1"></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="inadExtData" class="block text-[11px] font-bold text-soft-ink mb-1">Nova data limite *</label>
+            <input type="date" id="inadExtData" required class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-semibold text-soft-ink">
+          </div>
+          <div>
+            <label for="inadExtHora" class="block text-[11px] font-bold text-soft-ink mb-1">Horário limite *</label>
+            <input type="time" id="inadExtHora" value="19:00" required class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-semibold text-soft-ink">
+          </div>
+        </div>
+        <div>
+          <label for="inadExtObs" class="block text-[11px] font-bold text-soft-ink mb-1">Observação (opcional)</label>
+          <textarea id="inadExtObs" rows="2" placeholder="Motivo ou combinado com a joiner..." class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-semibold text-soft-ink"></textarea>
+        </div>
+        <p class="text-[11px] text-soft-faint leading-relaxed">Enquanto a extensão estiver válida, nenhuma multa incide. Se expirar sem pagamento, a multa começa a contar 1 minuto após o novo limite (sem cobrança retroativa).</p>
+        <p id="inadExtErro" class="hidden text-xs font-bold inad-valor-multa"></p>
+      </div>
+      <div class="px-5 py-4 bg-white border-t border-soft-divider flex items-center justify-between gap-2">
+        <button type="button" id="btnInadExtRevogar" onclick="AdminInadimplencia.revogarExtensao()" class="hidden text-xs font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border px-3 py-2 rounded-xl cursor-pointer">Revogar</button>
+        <div class="flex gap-2 ml-auto">
+          <button type="button" onclick="fecharModalSuave('modalAdminExtensaoPrazo')" class="text-xs font-bold bg-soft-bg border border-soft-border text-soft-ink px-4 py-2 rounded-xl cursor-pointer">Cancelar</button>
+          <button type="submit" id="btnInadExtSalvar" class="btn-interactive btn-sheen text-xs font-bold bg-soft-pink text-white px-4 py-2 rounded-xl shadow-soft-btn cursor-pointer">Salvar extensão</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Nova Cobrança / Lote Compartilhado -->
+  <div id="modalAdminNovaCobranca" onclick="if(event.target === this) fecharModalSuave('modalAdminNovaCobranca')" class="modal-backdrop hidden fixed inset-0 bg-[#432D3A]/50 z-[65] flex items-center justify-center p-3 sm:p-5">
+    <form onsubmit="AdminInadimplencia.salvarNovaCobranca(event, false)" class="modal-panel bg-white rounded-[28px] max-w-2xl w-full border border-soft-border shadow-modal overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-5 py-4 bg-soft-bg border-b border-soft-divider flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h3 class="font-display text-base font-semibold text-soft-ink">Nova Cobrança ou Lote Compartilhado</h3>
+          <p class="text-[11px] text-soft-muted">Frete nacional/inter, taxa da RF por caixa ou cobrança avulsa (não altera planilhas das CEGs)</p>
+        </div>
+        <button type="button" onclick="fecharModalSuave('modalAdminNovaCobranca')" class="w-8 h-8 rounded-xl bg-white border border-soft-border text-soft-muted cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto custom-scroll flex-1 space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inadNovaCeg" class="block text-[11px] font-bold text-soft-ink mb-1">CEG vinculada *</label>
+            <select id="inadNovaCeg" onchange="AdminInadimplencia.aoSelecionarCegNova()" required class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-bold text-soft-ink"></select>
+          </div>
+          <div>
+            <label for="inadNovaCategoria" class="block text-[11px] font-bold text-soft-ink mb-1">Categoria *</label>
+            <select id="inadNovaCategoria" class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-bold text-soft-ink">
+              <option value="frete_nacional">Frete Nacional</option>
+              <option value="frete_inter">Frete Internacional</option>
+              <option value="taxa_rf">Taxa da RF</option>
+              <option value="item">Item</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label for="inadNovaTitulo" class="block text-[11px] font-bold text-soft-ink mb-1">Descrição / Título da Caixa *</label>
+            <input type="text" id="inadNovaTitulo" required placeholder="Ex: Frete Inter — Caixa #1" class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2 text-xs font-semibold text-soft-ink">
+          </div>
+          <div>
+            <label for="inadNovaValorTotal" class="block text-[11px] font-bold text-soft-ink mb-1">Valor total (R$) *</label>
+            <input type="text" id="inadNovaValorTotal" required oninput="AdminInadimplencia.recalcularDistribuicaoNova()" placeholder="Ex: 150,00" class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2 text-xs font-bold text-soft-ink tabular-nums">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="inadNovaModo" class="block text-[11px] font-bold text-soft-ink mb-1">Modo de distribuição *</label>
+            <select id="inadNovaModo" onchange="AdminInadimplencia.aoMudarModoNova()" class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-bold text-soft-ink">
+              <option value="igual">Dividir igualmente (todas)</option>
+              <option value="manual">Valor manual (todas)</option>
+              <option value="selecionadas_igual">Selecionar joiners (igual)</option>
+              <option value="selecionadas_manual">Selecionar joiners (manual)</option>
+              <option value="avulsa">Cobrança individual avulsa</option>
+            </select>
+          </div>
+          <div>
+            <label for="inadNovaData" class="block text-[11px] font-bold text-soft-ink mb-1">Vencimento *</label>
+            <input type="date" id="inadNovaData" required class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-semibold text-soft-ink">
+          </div>
+          <div>
+            <label for="inadNovaHora" class="block text-[11px] font-bold text-soft-ink mb-1">Horário limite *</label>
+            <input type="time" id="inadNovaHora" value="19:00" required class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-semibold text-soft-ink">
+          </div>
+        </div>
+
+        <div id="inadNovaAvulsaWrap" class="hidden">
+          <label for="inadNovaAvulsaNome" class="block text-[11px] font-bold text-soft-ink mb-1">Nome + @ da joiner *</label>
+          <input type="text" id="inadNovaAvulsaNome" placeholder="Ex: Lavínia @lavssxs3" class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2 text-xs font-semibold text-soft-ink">
+        </div>
+
+        <div id="inadNovaControlesPart" class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <input type="text" oninput="AdminInadimplencia.filtrarBuscaParticipantesNova(this.value)" placeholder="Filtrar participante..." class="rounded-full border border-soft-border bg-soft-bg px-3 py-1 text-xs font-semibold text-soft-ink">
+            <div class="flex gap-1.5">
+              <button type="button" onclick="AdminInadimplencia.selecionarTodasNova(true)" class="text-[11px] font-bold text-soft-blue-deep bg-soft-blue-soft px-2.5 py-1 rounded-full cursor-pointer">Marcar todas</button>
+              <button type="button" onclick="AdminInadimplencia.selecionarTodasNova(false)" class="text-[11px] font-bold text-soft-muted bg-soft-bg border border-soft-border px-2.5 py-1 rounded-full cursor-pointer">Desmarcar</button>
+            </div>
+          </div>
+          <div id="inadNovaListaParticipantes" class="max-h-52 overflow-y-auto custom-scroll p-1 bg-soft-bg/50 rounded-2xl border border-soft-divider"></div>
+        </div>
+
+        <div id="inadNovaConferenciaSoma" class="text-xs px-3 py-2 rounded-xl bg-soft-bg border border-soft-divider"></div>
+
+        <div>
+          <label for="inadNovaObs" class="block text-[11px] font-bold text-soft-ink mb-1">Observações internas (opcional)</label>
+          <input type="text" id="inadNovaObs" placeholder="Ex: Caixa enviada dia 15/12..." class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2 text-xs font-semibold text-soft-ink">
+        </div>
+
+        <div id="inadNovaConflitoBox" class="hidden bg-soft-yellow-soft border border-soft-yellow-border rounded-2xl p-3.5 text-xs space-y-2">
+          <p class="font-bold text-soft-yellow-deep">Possível duplicidade detectada — revise antes de confirmar:</p>
+          <ul id="inadNovaConflitoLista" class="list-disc pl-4 space-y-1 text-soft-ink"></ul>
+          <button type="button" onclick="AdminInadimplencia.salvarNovaCobranca(null, true)" class="text-xs font-bold bg-soft-yellow text-white px-3.5 py-1.5 rounded-full cursor-pointer">Confirmar mesmo assim (é outra caixa/cobrança)</button>
+        </div>
+
+        <p id="inadNovaErro" class="hidden text-xs font-bold inad-valor-multa"></p>
+      </div>
+
+      <div class="px-5 py-4 bg-white border-t border-soft-divider grid grid-cols-2 gap-2.5 shrink-0">
+        <button type="button" onclick="fecharModalSuave('modalAdminNovaCobranca')" class="btn-interactive bg-soft-bg text-soft-ink border border-soft-border font-display text-sm py-2.5 rounded-2xl cursor-pointer">Cancelar</button>
+        <button type="submit" id="btnInadNovaSalvar" class="btn-interactive btn-sheen bg-soft-pink text-white font-display text-sm py-2.5 rounded-2xl shadow-soft-btn cursor-pointer">Salvar Cobrança</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Edição de Lote (com Prévia Obrigatória) -->
+  <div id="modalAdminEditarLote" onclick="if(event.target === this) fecharModalSuave('modalAdminEditarLote')" class="modal-backdrop hidden fixed inset-0 bg-[#432D3A]/50 z-[65] flex items-center justify-center p-3 sm:p-5">
+    <div class="modal-panel bg-white rounded-[28px] max-w-xl w-full border border-soft-border shadow-modal overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-5 py-4 bg-soft-bg border-b border-soft-divider flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h3 class="font-display text-base font-semibold text-soft-ink">Editar Lote Compartilhado</h3>
+          <p id="inadEditLoteSub" class="text-[11px] text-soft-muted"></p>
+        </div>
+        <button type="button" onclick="fecharModalSuave('modalAdminEditarLote')" class="w-8 h-8 rounded-xl bg-white border border-soft-border text-soft-muted cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto custom-scroll flex-1 space-y-3.5">
+        <div id="inadEditLoteFormWrap" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="inadEditLoteTitulo" class="block text-[11px] font-bold text-soft-ink mb-1">Título da Caixa</label>
+              <input type="text" id="inadEditLoteTitulo" class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-semibold text-soft-ink">
+            </div>
+            <div>
+              <label for="inadEditLoteValorTotal" class="block text-[11px] font-bold text-soft-ink mb-1">Novo valor total vigente (R$)</label>
+              <div class="flex gap-1.5">
+                <input type="text" id="inadEditLoteValorTotal" oninput="AdminInadimplencia.dividirSaldoIgualEdicaoLote()" class="flex-1 rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-bold text-soft-ink tabular-nums">
+                <button type="button" onclick="AdminInadimplencia.dividirSaldoIgualEdicaoLote()" class="text-[10px] font-bold bg-soft-blue-soft text-soft-blue-deep border border-soft-blue-border px-2.5 rounded-xl cursor-pointer shrink-0">Dividir saldo</button>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="inadEditLoteData" class="block text-[11px] font-bold text-soft-ink mb-1">Vencimento das abertas</label>
+              <input type="date" id="inadEditLoteData" class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-semibold text-soft-ink">
+            </div>
+            <div>
+              <label for="inadEditLoteHora" class="block text-[11px] font-bold text-soft-ink mb-1">Horário</label>
+              <input type="time" id="inadEditLoteHora" class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-semibold text-soft-ink">
+            </div>
+          </div>
+          <div>
+            <label for="inadEditLoteObs" class="block text-[11px] font-bold text-soft-ink mb-1">Observação</label>
+            <input type="text" id="inadEditLoteObs" class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-semibold text-soft-ink">
+          </div>
+          <div id="inadEditLoteListaParcelas" class="space-y-1.5 max-h-56 overflow-y-auto custom-scroll"></div>
+          <div id="inadEditLoteMath" class="text-xs px-3 py-2 rounded-xl bg-soft-bg border border-soft-divider"></div>
+        </div>
+
+        <div id="inadEditLotePreviaWrap" class="hidden space-y-3"></div>
+        <p id="inadEditLoteErro" class="hidden text-xs font-bold inad-valor-multa"></p>
+      </div>
+
+      <div class="px-5 py-4 bg-white border-t border-soft-divider flex justify-end gap-2 shrink-0">
+        <button type="button" onclick="fecharModalSuave('modalAdminEditarLote')" class="text-xs font-bold bg-soft-bg border border-soft-border text-soft-ink px-4 py-2.5 rounded-2xl cursor-pointer">Cancelar</button>
+        <button type="button" id="btnInadEditLoteVoltar" onclick="AdminInadimplencia.voltarEdicaoLote()" class="hidden text-xs font-bold bg-soft-bg border border-soft-border text-soft-ink px-4 py-2.5 rounded-2xl cursor-pointer">Voltar</button>
+        <button type="button" id="btnInadEditLoteAvancar" onclick="AdminInadimplencia.avancarPreviaEdicaoLote()" class="btn-interactive btn-sheen text-xs font-bold bg-soft-pink text-white px-5 py-2.5 rounded-2xl shadow-soft-btn cursor-pointer">Ver prévia</button>
+        <button type="button" id="btnInadEditLoteConfirmar" onclick="AdminInadimplencia.confirmarEdicaoLote()" class="hidden btn-interactive btn-sheen text-xs font-bold bg-soft-mint text-white px-5 py-2.5 rounded-2xl cursor-pointer">Confirmar alterações do lote</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edição de Cobrança Manual Individual -->
+  <div id="modalAdminEditarCobranca" onclick="if(event.target === this) fecharModalSuave('modalAdminEditarCobranca')" class="modal-backdrop hidden fixed inset-0 bg-[#432D3A]/55 z-[70] flex items-center justify-center p-4">
+    <form onsubmit="AdminInadimplencia.salvarEdicaoCobranca(event)" class="modal-panel bg-white rounded-[28px] max-w-md w-full border border-soft-border shadow-modal overflow-hidden">
+      <div class="px-5 py-4 bg-soft-bg border-b border-soft-divider flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-display text-base font-semibold text-soft-ink">Editar Cobrança Manual</h3>
+          <p id="inadEditCobSub" class="text-[11px] text-soft-muted"></p>
+        </div>
+        <button type="button" onclick="fecharModalSuave('modalAdminEditarCobranca')" class="w-8 h-8 rounded-xl bg-white border border-soft-border text-soft-muted cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div>
+          <label for="inadEditCobCategoria" class="block text-[11px] font-bold text-soft-ink mb-1">Categoria</label>
+          <select id="inadEditCobCategoria" class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-bold text-soft-ink">
+            <option value="item">Item</option>
+            <option value="frete_nacional">Frete Nacional</option>
+            <option value="frete_inter">Frete Internacional</option>
+            <option value="taxa_rf">Taxa da RF</option>
+          </select>
+        </div>
+        <div>
+          <label for="inadEditCobDesc" class="block text-[11px] font-bold text-soft-ink mb-1">Descrição *</label>
+          <input type="text" id="inadEditCobDesc" required class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-semibold text-soft-ink">
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label for="inadEditCobValor" class="block text-[11px] font-bold text-soft-ink mb-1">Valor (R$) *</label>
+            <input type="text" id="inadEditCobValor" required class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-bold text-soft-ink tabular-nums">
+          </div>
+          <div>
+            <label for="inadEditCobData" class="block text-[11px] font-bold text-soft-ink mb-1">Vencimento *</label>
+            <input type="date" id="inadEditCobData" required class="w-full rounded-2xl border border-soft-border bg-soft-bg px-2.5 py-2 text-xs font-semibold text-soft-ink">
+          </div>
+          <div>
+            <label for="inadEditCobHora" class="block text-[11px] font-bold text-soft-ink mb-1">Hora *</label>
+            <input type="time" id="inadEditCobHora" required class="w-full rounded-2xl border border-soft-border bg-soft-bg px-2.5 py-2 text-xs font-semibold text-soft-ink">
+          </div>
+        </div>
+        <div>
+          <label for="inadEditCobObs" class="block text-[11px] font-bold text-soft-ink mb-1">Observação</label>
+          <input type="text" id="inadEditCobObs" class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-semibold text-soft-ink">
+        </div>
+        <p id="inadEditCobErro" class="hidden text-xs font-bold inad-valor-multa"></p>
+      </div>
+      <div class="px-5 py-4 bg-white border-t border-soft-divider grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="fecharModalSuave('modalAdminEditarCobranca')" class="btn-interactive bg-soft-bg border border-soft-border text-soft-ink font-display text-sm py-2.5 rounded-2xl cursor-pointer">Cancelar</button>
+        <button type="submit" id="btnInadEditCobSalvar" class="btn-interactive btn-sheen bg-soft-pink text-white font-display text-sm py-2.5 rounded-2xl shadow-soft-btn cursor-pointer">Salvar alterações</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- LIGHTBOX ANIMADO DE VISUALIZAÇÃO DE IMAGENS               -->
   <!-- ========================================================= -->
   <div
