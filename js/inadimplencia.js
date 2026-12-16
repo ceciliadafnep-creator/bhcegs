@@ -740,7 +740,44 @@ const AdminInadimplencia = (() => {
   /* ==========================================
      SUB-ABA: PENDÊNCIAS SEM DATA, PRAZOS EM LOTE & INCONSISTÊNCIAS
      ========================================== */
-  function setAvisoBusca(v) { avisoBusca = String(v || ""); renderizarConteudoSubAba(); }
+  function montarHtmlListaSemData(filtradas, totalSemData) {
+    if (filtradas.length === 0) {
+      return totalSemData > 0
+        ? `<div class="bg-white border border-soft-border rounded-2xl p-6 text-center text-xs font-semibold text-soft-muted">Nenhuma pendência sem data corresponde ao filtro atual.</div>`
+        : ``;
+    }
+    return filtradas.map(sd => {
+      const checked = avisoSelecionadosIds.has(sd.cobrancaId);
+      const idEsc = String(sd.cobrancaId || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      return `
+        <label class="flex items-start justify-between gap-3 bg-white border rounded-2xl p-3.5 text-xs cursor-pointer transition-colors ${checked ? "border-soft-pink bg-soft-blush/40" : "border-soft-border hover:border-soft-pink-border"}">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="AdminInadimplencia.alternarSelecaoAviso('${idEsc}')" class="mt-0.5 w-4 h-4 accent-[#F27BA0] rounded cursor-pointer shrink-0">
+            <div class="min-w-0 space-y-0.5">
+              <p class="font-bold text-soft-ink">${escaparHtml(sd.joinerNome)} ${sd.handle ? `<span class="text-soft-muted">@${escaparHtml(sd.handle)}</span>` : ""} • ${escaparHtml(sd.cegNome)}</p>
+              <p class="text-[11px] text-soft-muted">${escaparHtml(rotuloCategoria(sd.categoria))} (${escaparHtml(sd.colunaTitulo)}) — ${escaparHtml(sd.item)}</p>
+              <p class="text-[11px] font-semibold text-soft-yellow-deep">${escaparHtml(sd.motivo)}</p>
+            </div>
+          </div>
+          <span class="font-display text-sm font-semibold text-soft-ink tabular-nums shrink-0">${formatarBRL(sd.valorOriginalCentavos)}</span>
+        </label>`;
+    }).join("");
+  }
+
+  function setAvisoBusca(v) {
+    avisoBusca = String(v || "");
+    const listaEl = document.getElementById("inadAvisoListaSemData");
+    const btnSelVis = document.getElementById("inadAvisoBtnSelVisiveis");
+    if (!listaEl) {
+      renderizarConteudoSubAba();
+      return;
+    }
+    const todasSemData = (dados && Array.isArray(dados.pendenciasSemData)) ? dados.pendenciasSemData : [];
+    const filtradas = obterPendenciasSemDataFiltradas();
+    listaEl.innerHTML = montarHtmlListaSemData(filtradas, todasSemData.length);
+    if (btnSelVis) btnSelVis.textContent = `Selecionar visíveis (${filtradas.length})`;
+  }
+
   function setAvisoCeg(v) { SoundFX.play("filter"); avisoCeg = String(v || "todas"); renderizarConteudoSubAba(); }
   function setAvisoCategoria(v) { SoundFX.play("filter"); avisoCategoria = String(v || "todas"); renderizarConteudoSubAba(); }
 
@@ -941,7 +978,7 @@ const AdminInadimplencia = (() => {
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-soft-divider">
           <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-            <button type="button" onclick="AdminInadimplencia.selecionarVisiveisAvisos(true)" class="font-bold text-soft-blue-deep bg-soft-blue-soft border border-soft-blue-border px-2.5 py-1 rounded-full cursor-pointer">
+            <button type="button" id="inadAvisoBtnSelVisiveis" onclick="AdminInadimplencia.selecionarVisiveisAvisos(true)" class="font-bold text-soft-blue-deep bg-soft-blue-soft border border-soft-blue-border px-2.5 py-1 rounded-full cursor-pointer">
               Selecionar visíveis (${filtradas.length})
             </button>
             <button type="button" onclick="AdminInadimplencia.selecionarVisiveisAvisos(false)" class="font-bold text-soft-muted bg-soft-bg border border-soft-border px-2.5 py-1 rounded-full cursor-pointer">
@@ -961,26 +998,7 @@ const AdminInadimplencia = (() => {
         </div>
       </div>` : ``;
 
-    const semDataHtml = filtradas.length === 0
-      ? (todasSemData.length > 0
-          ? `<div class="bg-white border border-soft-border rounded-2xl p-6 text-center text-xs font-semibold text-soft-muted">Nenhuma pendência sem data corresponde ao filtro atual.</div>`
-          : ``)
-      : filtradas.map(sd => {
-          const checked = avisoSelecionadosIds.has(sd.cobrancaId);
-          const idEsc = String(sd.cobrancaId || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-          return `
-            <label class="flex items-start justify-between gap-3 bg-white border rounded-2xl p-3.5 text-xs cursor-pointer transition-colors ${checked ? "border-soft-pink bg-soft-blush/40" : "border-soft-border hover:border-soft-pink-border"}">
-              <div class="flex items-start gap-2.5 min-w-0">
-                <input type="checkbox" ${checked ? "checked" : ""} onchange="AdminInadimplencia.alternarSelecaoAviso('${idEsc}')" class="mt-0.5 w-4 h-4 accent-[#F27BA0] rounded cursor-pointer shrink-0">
-                <div class="min-w-0 space-y-0.5">
-                  <p class="font-bold text-soft-ink">${escaparHtml(sd.joinerNome)} ${sd.handle ? `<span class="text-soft-muted">@${escaparHtml(sd.handle)}</span>` : ""} • ${escaparHtml(sd.cegNome)}</p>
-                  <p class="text-[11px] text-soft-muted">${escaparHtml(rotuloCategoria(sd.categoria))} (${escaparHtml(sd.colunaTitulo)}) — ${escaparHtml(sd.item)}</p>
-                  <p class="text-[11px] font-semibold text-soft-yellow-deep">${escaparHtml(sd.motivo)}</p>
-                </div>
-              </div>
-              <span class="font-display text-sm font-semibold text-soft-ink tabular-nums shrink-0">${formatarBRL(sd.valorOriginalCentavos)}</span>
-            </label>`;
-        }).join("");
+    const semDataHtml = montarHtmlListaSemData(filtradas, todasSemData.length);
 
     const prazosAtivosHtml = prazosAtivos.length > 0 ? `
       <div class="space-y-2 pt-2">
@@ -1025,7 +1043,7 @@ const AdminInadimplencia = (() => {
               <p class="text-[11px] text-soft-muted">Selecione as cobranças (por CEG, caixa ou pessoa) para definir o vencimento em lote sem mexer na planilha nem duplicar cobranças.</p>
             </div>
             ${barraLoteSemData}
-            <div class="space-y-2">${semDataHtml}</div>
+            <div id="inadAvisoListaSemData" class="space-y-2">${semDataHtml}</div>
           </div>` : ``}
         ${prazosAtivosHtml}
       </div>`;
