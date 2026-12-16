@@ -915,3 +915,33 @@ body {
   background-color: #79a88d;
   color: #ffffff;
 }
+
+/* ==========================================
+   MÓDULO DE INADIMPLÊNCIA & MULTAS (#ce1614)
+   ========================================== */
+.inad-valor-multa {
+  color: #ce1614 !important;
+}
+
+.inad-badge-multa {
+  color: #ce1614;
+  background-color: #FFF1F1;
+  border-color: #F6C5C4;
+}
+
+.inad-slip-multa {
+  background-color: #FFF5F5;
+  border-color: #F3B8B7;
+}
+
+.inad-slip-multa:hover {
+  border-color: #ce1614;
+}
+
+.inad-table-row {
+  transition: background-color 160ms ease;
+}
+
+.inad-table-row:hover {
+  background-color: #FFF6F9;
+}
