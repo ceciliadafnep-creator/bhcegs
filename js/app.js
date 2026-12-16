@@ -105,6 +105,164 @@ function aplicarAcompanhamentoNaLista(dadosAgrupados, listaAcompanhamento) {
   });
 }
 
+/* ==========================================
+   MOTOR FINANCEIRO PÚBLICO (SINGLE SOURCE OF TRUTH)
+   - Consome os valores exatos do Hub (multas, extensões e cobranças manuais)
+   - Garante consistência 100% idêntica entre Admin e Consulta Pública
+   ========================================== */
+function formatarMoedaCentavosBRL(centavos) {
+  return (Math.round(Number(centavos) || 0) / 100).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+  });
+}
+
+function parseValorStringCentavos(valorStr) {
+  const numLimpo = String(valorStr || "")
+    .replace(/[^\d,.-]/g, "")
+    .replace(/\./g, "")
+    .replace(",", ".");
+  const n = parseFloat(numLimpo);
+  return isNaN(n) ? 0 : Math.round(n * 100);
+}
+
+async function buscarSituacaoFinanceiraPublica(handleInput) {
+  if (!API_URL_INTER || !API_URL_INTER.startsWith("https://")) return null;
+  const handleLimpo = String(handleInput || "").trim();
+  if (!handleLimpo) return null;
+
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timerId = controller ? setTimeout(() => controller.abort(), 7000) : null;
+
+  try {
+    const res = await fetch(
+      `${API_URL_INTER}?action=situacaoFinanceiraPublica&user=${encodeURIComponent(handleLimpo)}&t=${Date.now()}`,
+      { method: "GET", redirect: "follow", signal: controller ? controller.signal : undefined }
+    );
+    if (!res.ok) return null;
+    const json = await res.json();
+    return (json && json.sucesso) ? json : null;
+  } catch (e) {
+    return null;
+  } finally {
+    if (timerId) clearTimeout(timerId);
+  }
+}
+
+function aplicarSituacaoFinanceiraPublica(dadosAgrupados, sitFin) {
+  if (!Array.isArray(dadosAgrupados)) return;
+  const mapa = (sitFin && sitFin.mapaPlanilha) ? sitFin.mapaPlanilha : {};
+
+  function enriquecerParcela(p) {
+    if (!p) return;
+    if (p.pago) {
+      const origC = p.valorOriginalCentavos || parseValorStringCentavos(p.valor);
+      p.valorOriginalCentavos = origC;
+      p.multaCentavos = 0;
+      p.valorAtualizadoCentavos = origC;
+      p.temMulta = false;
+      p.vencida = false;
+      return;
+    }
+
+    const info = p.cobrancaId ? mapa[p.cobrancaId] : null;
+    if (info) {
+      p.valorOriginalCentavos = info.valorOriginalCentavos;
+      p.multaCentavos = info.multaCentavos;
+      p.valorAtualizadoCentavos = info.valorAtualizadoCentavos;
+      p.diasAtraso = info.diasAtraso || 0;
+      p.vencida = Boolean(info.vencida);
+      p.temMulta = Boolean(info.temMulta && info.multaCentavos > 0);
+      p.extensaoAtiva = Boolean(info.extensaoAtiva);
+      p.prazoOriginalTexto = info.prazoOriginalTexto || p.prazo || "";
+      p.limiteEfetivoTexto = info.limiteEfetivoTexto || p.prazo || "";
+      p.valorOriginalFormatado = formatarMoedaCentavosBRL(info.valorOriginalCentavos);
+      p.multaFormatada = formatarMoedaCentavosBRL(info.multaCentavos);
+      p.valorAtualizadoFormatado = formatarMoedaCentavosBRL(info.valorAtualizadoCentavos);
+    } else {
+      const origC = p.valorOriginalCentavos || parseValorStringCentavos(p.valor);
+      p.valorOriginalCentavos = origC;
+      p.multaCentavos = 0;
+      p.valorAtualizadoCentavos = origC;
+      p.temMulta = false;
+      p.valorOriginalFormatado = formatarMoedaCentavosBRL(origC);
+      p.valorAtualizadoFormatado = formatarMoedaCentavosBRL(origC);
+    }
+  }
+
+  dadosAgrupados.forEach(item => {
+    item.cobrancasAdmin = [];
+    if (item.tipo === "inter" && Array.isArray(item.subItens) && item.subItens.length > 0) {
+      item.subItens.forEach(sub => (sub.parcelas || []).forEach(enriquecerParcela));
+      item.parcelas = item.subItens.flatMap(s => s.parcelas || []);
+    } else {
+      (item.parcelas || []).forEach(enriquecerParcela);
+    }
+  });
+
+  /* Incorpora cobranças manuais ativas do Admin (sem duplicar com planilhas) */
+  const manuais = (sitFin && Array.isArray(sitFin.cobrancasAdmin)) ? sitFin.cobrancasAdmin : [];
+  manuais.forEach(m => {
+    const parcelaManual = {
+      origem: "admin",
+      cobrancaId: m.id,
+      titulo: `${m.descricao || m.categoriaLabel} [${m.id}]`,
+      tituloCurto: m.descricao || m.categoriaLabel,
+      categoria: m.categoria,
+      categoriaLabel: m.categoriaLabel,
+      prazo: m.limiteEfetivoTexto || m.prazoOriginalTexto || "—",
+      prazoOriginalTexto: m.prazoOriginalTexto || "",
+      limiteEfetivoTexto: m.limiteEfetivoTexto || "",
+      valor: formatarMoedaCentavosBRL(m.valorOriginalCentavos),
+      valorOriginalCentavos: m.valorOriginalCentavos,
+      multaCentavos: m.multaCentavos,
+      valorAtualizadoCentavos: m.valorAtualizadoCentavos,
+      valorOriginalFormatado: formatarMoedaCentavosBRL(m.valorOriginalCentavos),
+      multaFormatada: formatarMoedaCentavosBRL(m.multaCentavos),
+      valorAtualizadoFormatado: formatarMoedaCentavosBRL(m.valorAtualizadoCentavos),
+      diasAtraso: m.diasAtraso || 0,
+      pago: false,
+      vencida: Boolean(m.vencida),
+      temMulta: Boolean(m.temMulta && m.multaCentavos > 0),
+      extensaoAtiva: Boolean(m.extensaoAtiva)
+    };
+
+    const alvoTipo = m.cegTipo === "inter" ? "inter" : "nacional";
+    const cegNorm = normalizarChaveEnvio(m.cegNome);
+    const cardExistente = dadosAgrupados.find(c => c.tipo === alvoTipo && normalizarChaveEnvio(c.ceg) === cegNorm);
+
+    if (cardExistente) {
+      cardExistente.cobrancasAdmin.push(parcelaManual);
+      cardExistente.parcelas = Array.isArray(cardExistente.parcelas) ? cardExistente.parcelas : [];
+      cardExistente.parcelas.push(parcelaManual);
+      cardExistente.resumoPago = "A pagar";
+    } else {
+      dadosAgrupados.push({
+        ceg: m.cegNome,
+        tipo: alvoTipo,
+        user: sitFin.handle ? `@${sitFin.handle}` : "",
+        item: m.descricao || m.categoriaLabel,
+        statusCeg: "Cobrança pendente",
+        prazoGeral: m.limiteEfetivoTexto || m.prazoOriginalTexto || "",
+        dataChegada: "",
+        prazoEnvio: "",
+        statusEnvio: "aguardando_ceg",
+        resumoPago: "A pagar",
+        parcelas: [parcelaManual],
+        cobrancasAdmin: [parcelaManual]
+      });
+    }
+  });
+
+  /* Atualiza resumoPago de todos os cards */
+  dadosAgrupados.forEach(item => {
+    const temPend = (item.parcelas || []).some(p => !p.pago);
+    if ((item.parcelas || []).length > 0) {
+      item.resumoPago = temPend ? "A pagar" : "Pago";
+    }
+  });
+}
+
 function copiarCodigoRastreio(codigo, botaoEl) {
   const texto = String(codigo || "").trim();
   if (!texto) return;
@@ -265,6 +423,11 @@ document.addEventListener("keydown", (e) => {
     fecharModalSuave("modalVerComprovante");
     fecharModalSuave("modalAnunciarRepasse");
     fecharModalSuave("modalAdminAprovarRepasse");
+    fecharModalSuave("modalAdminDetalheInadimplencia");
+    fecharModalSuave("modalAdminExtensaoPrazo");
+    fecharModalSuave("modalAdminNovaCobranca");
+    fecharModalSuave("modalAdminEditarLote");
+    fecharModalSuave("modalAdminEditarCobranca");
   }
 });
 
@@ -612,18 +775,21 @@ async function buscarItens() {
     }
 
     const promessaAcompanhamento = buscarAcompanhamentoEnvios(input);
+    const promessaSitFin = buscarSituacaoFinanceiraPublica(input);
 
-    const [resultados, listaAcompanhamento] = await Promise.all([
+    const [resultados, listaAcompanhamento, sitFinanceira] = await Promise.all([
       Promise.all(requisicoes),
-      promessaAcompanhamento
+      promessaAcompanhamento,
+      promessaSitFin
     ]);
     const dadosBrutos = resultados.flat();
     const dados = agruparInternacionais(dadosBrutos);
     aplicarAcompanhamentoNaLista(dados, listaAcompanhamento);
+    aplicarSituacaoFinanceiraPublica(dados, sitFinanceira);
 
     dados.sort((a, b) => {
       const getPrioridade = (item) => {
-        const temVencida = item.parcelas && item.parcelas.some(p => p.vencida && !p.pago);
+        const temVencida = item.parcelas && item.parcelas.some(p => (p.vencida || p.temMulta) && !p.pago);
         if (temVencida) return 1;
         if (item.resumoPago !== "Pago") return 2;
         return 3;
@@ -665,23 +831,22 @@ async function buscarItens() {
     const total = dados.length;
     const quitadas = dados.filter(i => i.resumoPago === "Pago").length;
 
-    let somaTotalPendentes = 0;
+    let somaTotalPendentesCentavos = 0;
+    let temAlgumaMulta = false;
     dados.forEach(item => {
       if (item.parcelas && Array.isArray(item.parcelas)) {
         item.parcelas.forEach(p => {
-          if (!p.pago && p.valor) {
-            let numLimpo = String(p.valor)
-              .replace(/[^\d,.-]/g, "")
-              .replace(/\./g, "")
-              .replace(",", ".");
-            let valorNum = parseFloat(numLimpo);
-            if (!isNaN(valorNum)) {
-              somaTotalPendentes += valorNum;
-            }
+          if (!p.pago) {
+            if (p.temMulta && p.multaCentavos > 0) temAlgumaMulta = true;
+            const c = typeof p.valorAtualizadoCentavos === "number"
+              ? p.valorAtualizadoCentavos
+              : parseValorStringCentavos(p.valor);
+            somaTotalPendentesCentavos += c;
           }
         });
       }
     });
+    const somaTotalPendentes = somaTotalPendentesCentavos / 100;
 
     SoundFX.play("loaded");
     painelResumo.classList.remove("hidden");
@@ -691,6 +856,8 @@ async function buscarItens() {
     const elTotal = document.getElementById("statTotalCegs");
     const elQuit = document.getElementById("statQuitadas");
     const elPend = document.getElementById("statPendentes");
+
+    if (elPend) elPend.classList.toggle("inad-valor-multa", temAlgumaMulta);
 
     animarNumero(elTotal, 0, total, null, 600, () => acionarPopIndicador(elTotal));
     setTimeout(() => {
@@ -1002,6 +1169,7 @@ function montarParcelasGrid(parcelas, offsetIndice = 1) {
   let html = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">`;
 
   parcelas.forEach((p, idx) => {
+    const temMulta = !p.pago && Boolean(p.temMulta && p.multaCentavos > 0);
     let corSlip = "";
     let seloStatus = "";
     let clickAttr = "";
@@ -1013,12 +1181,12 @@ function montarParcelasGrid(parcelas, offsetIndice = 1) {
           ${SOFT_ICONS.check}
           <span>Pago</span>
         </span>`;
-    } else if (p.vencida) {
-      corSlip = "btn-interactive bg-soft-pink-soft/85 border-soft-pink-border hover:border-soft-pink text-soft-ink cursor-pointer";
+    } else if (temMulta || p.vencida) {
+      corSlip = "btn-interactive inad-slip-multa text-soft-ink cursor-pointer";
       seloStatus = `
-        <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-soft-pink-deep border border-soft-pink-border shrink-0">
+        <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border inad-badge-multa shrink-0">
           ${SOFT_ICONS.alert}
-          <span>Multa</span>
+          <span>${temMulta ? "Multa" : "Vencido"}</span>
         </span>`;
       clickAttr = `data-ripple onclick="event.stopPropagation(); abrirModalPagamento()" title="Prazo vencido! Clique para ver dados de pagamento"`;
     } else {
@@ -1026,35 +1194,48 @@ function montarParcelasGrid(parcelas, offsetIndice = 1) {
       seloStatus = `
         <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-soft-yellow-deep border border-soft-yellow-border shrink-0">
           ${SOFT_ICONS.clock}
-          <span>A pagar</span>
+          <span>${p.extensaoAtiva ? "Estendido" : "A pagar"}</span>
         </span>`;
       clickAttr = `data-ripple onclick="event.stopPropagation(); abrirModalPagamento()" title="Clique para ver dados de pagamento"`;
     }
 
-    const tituloLower = String(p.titulo).toLowerCase();
+    const tituloLower = String(p.titulo || "").toLowerCase();
     let iconeTopo = SOFT_ICONS.calendar;
-    let labelTopo = `Prazo: ${p.prazo}`;
+    let labelTopo = p.origem === "admin"
+      ? `${p.tituloCurto || p.categoriaLabel}${p.prazo ? ` • ${p.prazo}` : ""}`
+      : `Prazo: ${p.limiteEfetivoTexto || p.prazo}`;
 
-    if (tituloLower.includes("frete inter")) {
+    if (p.categoria === "frete_inter" || tituloLower.includes("frete inter")) {
       iconeTopo = SOFT_ICONS.plane;
-      labelTopo = "Frete Inter";
-    } else if (tituloLower.includes("frete")) {
+      if (p.origem !== "admin") labelTopo = `Frete Inter${p.limiteEfetivoTexto ? ` • ${p.limiteEfetivoTexto}` : ""}`;
+    } else if (p.categoria === "frete_nacional" || tituloLower.includes("frete")) {
       iconeTopo = SOFT_ICONS.truck;
-      labelTopo = "Frete Nacional";
-    } else if (tituloLower.includes("taxa")) {
+      if (p.origem !== "admin") labelTopo = `Frete Nacional${p.limiteEfetivoTexto ? ` • ${p.limiteEfetivoTexto}` : ""}`;
+    } else if (p.categoria === "taxa_rf" || tituloLower.includes("taxa")) {
       iconeTopo = SOFT_ICONS.tax;
-      labelTopo = "Taxa";
+      if (p.origem !== "admin") labelTopo = `Taxa da RF${p.limiteEfetivoTexto ? ` • ${p.limiteEfetivoTexto}` : ""}`;
     }
+
+    const valorExibir = temMulta
+      ? (p.valorAtualizadoFormatado || formatarMoedaCentavosBRL(p.valorAtualizadoCentavos))
+      : p.valor;
+
+    const detalheMultaHtml = temMulta
+      ? `<span class="text-[10px] font-semibold text-soft-muted block mt-0.5 leading-snug">Original: ${p.valorOriginalFormatado} • Multa: <strong class="inad-valor-multa">${p.multaFormatada}</strong> (${p.diasAtraso} ${p.diasAtraso === 1 ? "dia" : "dias"})</span>`
+      : (p.extensaoAtiva && !p.pago
+          ? `<span class="text-[10px] font-semibold text-soft-blue-deep block mt-0.5">Prazo estendido até ${p.limiteEfetivoTexto}</span>`
+          : ``);
 
     const sIdx = Math.min(offsetIndice + idx, 7);
     html += `
       <div ${clickAttr} class="expand-stagger border rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2 ${corSlip}" style="--stagger-i: ${sIdx};">
         <div class="min-w-0">
-          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-soft-muted truncate">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-soft-muted truncate max-w-full">
             ${iconeTopo}
             <span class="truncate">${labelTopo}</span>
           </span>
-          <span class="font-display font-medium text-[15px] text-soft-ink tabular-nums block mt-0.5">${p.valor}</span>
+          <span class="font-display font-medium text-[15px] tabular-nums block mt-0.5 ${temMulta ? "inad-valor-multa font-semibold" : "text-soft-ink"}">${valorExibir}</span>
+          ${detalheMultaHtml}
         </div>
         ${seloStatus}
       </div>
@@ -1083,7 +1264,7 @@ function renderizarCards(lista, atrasoBase = 0) {
 
   lista.forEach((item, index) => {
     const isTudoPago = item.resumoPago === "Pago";
-    const temVencida = item.parcelas && item.parcelas.some(p => p.vencida && !p.pago);
+    const temVencida = item.parcelas && item.parcelas.some(p => (p.vencida || p.temMulta) && !p.pago);
     const resumoQtd = calcularResumoQtdItens(item);
     const ehInter = item.tipo === "inter";
 
@@ -1107,9 +1288,9 @@ function renderizarCards(lista, atrasoBase = 0) {
           <span>Tudo Pago</span>
         </span>`;
     } else if (temVencida) {
-      corBolinhaStatus = "bg-soft-pink-deep";
+      corBolinhaStatus = "bg-[#ce1614]";
       badgeFinanceiro = `
-        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border px-2.5 py-0.5 rounded-full">
+        <span class="inline-flex items-center gap-1 text-[11px] font-bold inad-badge-multa border px-2.5 py-0.5 rounded-full">
           ${SOFT_ICONS.alert}
           <span>Multa</span>
         </span>`;
@@ -1196,6 +1377,13 @@ function renderizarCards(lista, atrasoBase = 0) {
           </div>
         `;
       });
+      if (item.cobrancasAdmin && item.cobrancasAdmin.length > 0) {
+        conteudoInternoHTML += `
+          <div class="expand-stagger bg-white border border-soft-border rounded-2xl p-3" style="--stagger-i: 6;">
+            <p class="text-[11px] font-bold text-soft-lilac-deep mb-2">Cobranças adicionais desta CEG</p>
+            ${montarParcelasGrid(item.cobrancasAdmin, 6)}
+          </div>`;
+      }
       conteudoInternoHTML += `</div>`;
     } else {
       conteudoInternoHTML = montarParcelasGrid(item.parcelas, offsetParcelas);
@@ -1354,27 +1542,39 @@ function abrirModalPagamento() {
   cacheDados.forEach(item => {
     if (item.parcelas && Array.isArray(item.parcelas)) {
       item.parcelas.forEach(p => {
-        if (!p.pago && p.valor) {
+        if (!p.pago && (p.valor || p.valorAtualizadoCentavos > 0)) {
           contadorPendentes++;
-          let numLimpo = String(p.valor)
-            .replace(/[^\d,.-]/g, "")
-            .replace(/\./g, "")
-            .replace(",", ".");
-          let valorNum = parseFloat(numLimpo) || 0;
-          let nomeExibicao = `${item.ceg} (${p.titulo})`;
-          let nomeSeguro = nomeExibicao.replace(/"/g, '&quot;');
-          let tagVencida = p.vencida
-            ? `<span class="text-[10px] font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border px-2 py-0.5 rounded-full shrink-0">Multa</span>`
+          const temMulta = Boolean(p.temMulta && p.multaCentavos > 0);
+          const centavosFinal = typeof p.valorAtualizadoCentavos === "number"
+            ? p.valorAtualizadoCentavos
+            : parseValorStringCentavos(p.valor);
+          const valorNum = centavosFinal / 100;
+          const valorTexto = temMulta
+            ? (p.valorAtualizadoFormatado || formatarMoedaCentavosBRL(centavosFinal))
+            : (p.valor || formatarMoedaCentavosBRL(centavosFinal));
+
+          const nomeExibicao = `${item.ceg} (${p.titulo})`;
+          const nomeSeguro = nomeExibicao.replace(/"/g, '&quot;');
+          const tagVencida = (temMulta || p.vencida)
+            ? `<span class="text-[10px] font-bold inad-badge-multa border px-2 py-0.5 rounded-full shrink-0">Multa</span>`
+            : ``;
+          const subMulta = temMulta
+            ? `<span class="block text-[10px] text-soft-muted mt-0.5">Original: ${p.valorOriginalFormatado} + Multa: <strong class="inad-valor-multa">${p.multaFormatada}</strong> (${p.diasAtraso}d)</span>`
             : ``;
 
           htmlItens += `
             <label class="flex items-center justify-between gap-2.5 bg-soft-bg/80 hover:bg-soft-pink-soft/65 px-3 py-2.5 rounded-xl border border-soft-divider hover:border-soft-pink-border transition-all cursor-pointer">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <input type="checkbox" value="${valorNum}" data-nome="${nomeSeguro}" onchange="reagirCheckboxPagamento(this)" class="checkbox-pagamento w-4 h-4 accent-[#F27BA0] rounded cursor-pointer shrink-0">
-                <span class="text-xs font-semibold text-soft-ink truncate">${nomeExibicao}</span>
-                ${tagVencida}
+              <div class="flex items-start gap-2.5 min-w-0">
+                <input type="checkbox" value="${valorNum}" data-centavos="${centavosFinal}" data-nome="${nomeSeguro}" onchange="reagirCheckboxPagamento(this)" class="checkbox-pagamento mt-0.5 w-4 h-4 accent-[#F27BA0] rounded cursor-pointer shrink-0">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-semibold text-soft-ink truncate">${nomeExibicao}</span>
+                    ${tagVencida}
+                  </div>
+                  ${subMulta}
+                </div>
               </div>
-              <span class="font-display text-sm font-medium text-soft-pink-deep tabular-nums shrink-0">${p.valor}</span>
+              <span class="font-display text-sm font-semibold tabular-nums shrink-0 ${temMulta ? "inad-valor-multa" : "text-soft-pink-deep"}">${valorTexto}</span>
             </label>
           `;
         }
@@ -1413,10 +1613,16 @@ function reagirCheckboxPagamento(cb) {
 function atualizarSomaCarrinho(animar = true) {
   const todos = document.querySelectorAll(".checkbox-pagamento");
   const checkboxes = document.querySelectorAll(".checkbox-pagamento:checked");
-  let soma = 0;
+  let somaCentavos = 0;
   checkboxes.forEach(cb => {
-    soma += parseFloat(cb.value) || 0;
+    const cAttr = parseInt(cb.getAttribute("data-centavos"), 10);
+    if (!isNaN(cAttr)) {
+      somaCentavos += cAttr;
+    } else {
+      somaCentavos += Math.round((parseFloat(cb.value) || 0) * 100);
+    }
   });
+  const soma = somaCentavos / 100;
 
   const valorEl = document.getElementById("valorTotalSelecionado");
   const boxTotal = document.getElementById("boxTotalSelecionado");
