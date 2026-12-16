@@ -2152,7 +2152,7 @@
             <input type="text" id="inadNovaTitulo" required placeholder="Ex: Frete Inter — Caixa #1" class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2 text-xs font-semibold text-soft-ink">
           </div>
           <div>
-            <label for="inadNovaValorTotal" class="block text-[11px] font-bold text-soft-ink mb-1">Valor total (R$) *</label>
+            <label id="inadNovaValorLabel" for="inadNovaValorTotal" class="block text-[11px] font-bold text-soft-ink mb-1">Valor total (R$) *</label>
             <input type="text" id="inadNovaValorTotal" required oninput="AdminInadimplencia.recalcularDistribuicaoNova()" placeholder="Ex: 150,00" class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2 text-xs font-bold text-soft-ink tabular-nums">
           </div>
         </div>
@@ -2162,6 +2162,8 @@
             <label for="inadNovaModo" class="block text-[11px] font-bold text-soft-ink mb-1">Modo de distribuição *</label>
             <select id="inadNovaModo" onchange="AdminInadimplencia.aoMudarModoNova()" class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-bold text-soft-ink">
               <option value="igual">Dividir igualmente (todas)</option>
+              <option value="fixo_todas">Valor fixo por joiner (todas)</option>
+              <option value="fixo_selecionadas">Valor fixo por joiner (selecionadas)</option>
               <option value="manual">Valor manual (todas)</option>
               <option value="selecionadas_igual">Selecionar joiners (igual)</option>
               <option value="selecionadas_manual">Selecionar joiners (manual)</option>
@@ -2433,7 +2435,7 @@
   <script src="./js/repasses.js?v=2" defer></script>
   <script src="./js/vendas.js?v=4" defer></script>
   <script src="./js/app.js?v=3" defer></script>
-  <script src="./js/inadimplencia.js?v=1" defer></script>
+  <script src="./js/inadimplencia.js?v=2" defer></script>
   <script src="./js/admin.js?v=3" defer></script>
 </body>
 </html>
