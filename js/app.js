@@ -34,13 +34,26 @@ function normalizarChaveEnvio(str) {
     .replace(/[^a-z0-9]/g, "");
 }
 
-function formatarDataCurtaDM(texto) {
+function formatarDataDMY(texto, vencimentoIso) {
   const s = String(texto || "").trim();
-  if (!s) return "";
-  const m = s.match(/(\d{1,2})\/(\d{1,2})/);
-  if (m) {
-    return `${m[1].padStart(2, "0")}/${m[2].padStart(2, "0")}`;
+  const iso = String(vencimentoIso || "").trim();
+
+  const mFull = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+  if (mFull) {
+    const ano = mFull[3].length === 2 ? `20${mFull[3]}` : mFull[3];
+    return `${mFull[1].padStart(2, "0")}/${mFull[2].padStart(2, "0")}/${ano}`;
   }
+
+  const mIso = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (mIso) {
+    return `${mIso[3]}/${mIso[2]}/${mIso[1]}`;
+  }
+
+  const mShort = s.match(/(\d{1,2})\/(\d{1,2})/);
+  if (mShort) {
+    return `${mShort[1].padStart(2, "0")}/${mShort[2].padStart(2, "0")}`;
+  }
+
   return s;
 }
 
@@ -1587,11 +1600,10 @@ function abrirModalPagamento() {
             ? `<span class="text-[10px] font-bold inad-badge-multa border px-2 py-0.5 rounded-full shrink-0">Multa</span>`
             : ``;
 
-          const prazoBruto = p.limiteEfetivoTexto || p.prazoOriginalTexto || (p.prazo && p.prazo !== p.titulo ? p.prazo : "");
-          const prazoCurto = formatarDataCurtaDM(prazoBruto);
-          const tituloJaTemData = prazoCurto && String(rotuloExib || "").includes(prazoCurto);
-          const subPrazo = (prazoCurto && (!tituloJaTemData || p.extensaoAtiva))
-            ? `<span class="block text-xs font-semibold ${p.extensaoAtiva ? "text-soft-blue-deep" : "text-soft-muted"} mt-0.5">${p.extensaoAtiva ? "Estendido até" : "Vence"}: ${prazoCurto}</span>`
+          const prazoBruto = p.limiteEfetivoTexto || p.prazoOriginalTexto || p.prazo || "";
+          const prazoFormatado = formatarDataDMY(prazoBruto, p.vencimentoIso);
+          const subPrazo = prazoFormatado
+            ? `<span class="block text-xs font-semibold ${p.extensaoAtiva ? "text-soft-blue-deep" : "text-soft-muted"} mt-0.5">${p.extensaoAtiva ? "Estendido até" : "Vence"}: ${prazoFormatado}</span>`
             : ``;
           const subMulta = temMulta
             ? `<span class="block text-[11px] text-soft-muted mt-0.5">Original: ${p.valorOriginalFormatado} + Multa: <strong class="inad-valor-multa">${p.multaFormatada}</strong> (${p.diasAtraso}d)</span>`
