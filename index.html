@@ -1502,7 +1502,7 @@
   <!-- MODAL 3: SOLICITAR ENVIO (ESCOLHA DA GOM)                 -->
   <!-- ========================================================= -->
   <div id="modalEnvio" onclick="if(event.target === this) fecharModalEnvio()" class="modal-backdrop hidden fixed inset-0 bg-[#432D3A]/40 z-50 flex items-center justify-center p-4">
-    <div class="modal-panel bg-white rounded-[28px] max-w-md w-full border border-soft-border shadow-modal relative overflow-hidden">
+    <div class="modal-panel bg-white rounded-[28px] max-w-lg w-full border border-soft-border shadow-modal relative overflow-hidden">
 
       <div class="modal-stagger px-6 pt-6 pb-5 bg-gradient-to-r from-soft-pink-soft/80 via-soft-bg to-soft-lilac-soft/70 border-b border-soft-divider text-center relative" style="--m-idx: 0;">
         <button
@@ -1527,7 +1527,7 @@
       </div>
 
       <div class="p-6 bg-soft-bg/60">
-        <div class="grid grid-cols-2 gap-3.5 mb-5">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 mb-5">
           <a
             href="https://forms.gle/ha3risf8nvDgCEri9"
             target="_blank"
@@ -1569,13 +1569,34 @@
               <svg class="w-3 h-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" viewBox="0 0 20 20" fill="none"><path d="M6 14L14 6M14 6H8M14 6V12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
           </a>
+
+          <a
+            href="https://forms.gle/fqKmhJ3S6cMudaP18"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-ripple
+            onclick="celebrarEscolhaGom('Cris (RN)', '#6BAEE3', event)"
+            style="--m-idx: 3;"
+            class="modal-stagger col-span-2 sm:col-span-1 btn-interactive group flex flex-col items-center justify-center bg-white hover:bg-soft-blue-soft/80 border border-soft-blue-border hover:border-soft-blue py-5 px-3 rounded-3xl shadow-card hover:shadow-card-hover text-center">
+            <span class="w-14 h-14 rounded-2xl bg-soft-blue-soft border border-soft-blue-border flex items-center justify-center text-3xl mb-2.5 icon-nudge">
+              🐰
+            </span>
+            <span class="font-display text-base font-semibold text-soft-ink">Cris</span>
+            <span class="text-[11px] font-bold text-soft-blue-deep bg-soft-blue-soft border border-soft-blue-border px-2.5 py-0.5 rounded-full mt-1">
+              (RN)
+            </span>
+            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-soft-faint group-hover:text-soft-blue-deep mt-2.5 transition-colors">
+              <span>Formulário</span>
+              <svg class="w-3 h-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" viewBox="0 0 20 20" fill="none"><path d="M6 14L14 6M14 6H8M14 6V12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </a>
         </div>
 
         <button
           type="button"
           data-ripple
           onclick="fecharModalEnvio()"
-          style="--m-idx: 3;"
+          style="--m-idx: 4;"
           class="modal-stagger btn-interactive w-full bg-white hover:bg-soft-pink-soft text-soft-ink border border-soft-border font-display font-medium py-3 rounded-2xl cursor-pointer text-sm">
           Cancelar
         </button>
