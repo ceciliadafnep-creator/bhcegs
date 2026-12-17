@@ -1593,9 +1593,11 @@ function abrirModalPagamento() {
             ? (p.valorAtualizadoFormatado || formatarMoedaCentavosBRL(centavosFinal))
             : (p.valor || formatarMoedaCentavosBRL(centavosFinal));
 
-          const rotuloExib = p.rotuloCaixa || p.titulo;
-          const nomeExibicao = `${item.ceg} (${rotuloExib})`;
-          const nomeSeguro = nomeExibicao.replace(/"/g, '&quot;');
+          cconst rotuloExib = p.rotuloCaixa || p.titulo;
+          const ehSoData = /^\s*\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s*$/.test(String(rotuloExib || ""));
+          const nomeExibicao = ehSoData ? `${item.ceg}` : `${item.ceg} (${rotuloExib})`;
+          const nomeArquivoItem = `${item.ceg} (${p.titulo || rotuloExib})`;
+          const nomeSeguro = nomeArquivoItem.replace(/"/g, '&quot;');
           const tagVencida = (temMulta || p.vencida)
             ? `<span class="text-[10px] font-bold inad-badge-multa border px-2 py-0.5 rounded-full shrink-0">Multa</span>`
             : ``;
