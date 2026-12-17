@@ -325,7 +325,7 @@ function renderizarBlocoAcompanhamentoEnvio(acomp, compacto = false) {
   if (status === "Envio solicitado") {
     const pos = parseInt(acomp.posicaoFila, 10);
     const gom = String(acomp.gom || "").trim();
-    const temFila = !isNaN(pos) && pos > 0 && (gom === "Haney" || gom === "Rena");
+    const temFila = !isNaN(pos) && pos > 0 && (gom === "Haney" || gom === "Rena" || gom === "Cris");
 
     return `
       <div onclick="event.stopPropagation()" class="envio-track-box envio-track-solicitado ${espaco} rounded-2xl px-3.5 py-2.5 text-xs">
