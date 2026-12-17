@@ -34,6 +34,16 @@ function normalizarChaveEnvio(str) {
     .replace(/[^a-z0-9]/g, "");
 }
 
+function formatarDataCurtaDM(texto) {
+  const s = String(texto || "").trim();
+  if (!s) return "";
+  const m = s.match(/(\d{1,2})\/(\d{1,2})/);
+  if (m) {
+    return `${m[1].padStart(2, "0")}/${m[2].padStart(2, "0")}`;
+  }
+  return s;
+}
+
 async function buscarAcompanhamentoEnvios(handleInput) {
   if (!API_URL_INTER || !API_URL_INTER.startsWith("https://")) return [];
   const handleLimpo = String(handleInput || "").trim();
@@ -107,7 +117,7 @@ function aplicarAcompanhamentoNaLista(dadosAgrupados, listaAcompanhamento) {
 
 /* ==========================================
    MOTOR FINANCEIRO PÚBLICO (SINGLE SOURCE OF TRUTH)
-   - Consome os valores exatos do Hub (multas, extensões e cobranças manuais)
+   - Consome os valores exatos do Hub (multas, extensões, prazos e cobranças manuais)
    - Garante consistência 100% idêntica entre Admin e Consulta Pública
    ========================================== */
 function formatarMoedaCentavosBRL(centavos) {
@@ -174,12 +184,12 @@ function aplicarSituacaoFinanceiraPublica(dadosAgrupados, sitFin) {
       p.vencida = Boolean(info.vencida);
       p.temMulta = Boolean(info.temMulta && info.multaCentavos > 0);
       p.extensaoAtiva = Boolean(info.extensaoAtiva);
+      p.rotuloCaixa = info.rotuloCaixa || "";
       p.prazoOriginalTexto = info.prazoOriginalTexto || p.prazo || "";
       p.limiteEfetivoTexto = info.limiteEfetivoTexto || p.prazo || "";
       p.valorOriginalFormatado = formatarMoedaCentavosBRL(info.valorOriginalCentavos);
       p.multaFormatada = formatarMoedaCentavosBRL(info.multaCentavos);
       p.valorAtualizadoFormatado = formatarMoedaCentavosBRL(info.valorAtualizadoCentavos);
-      p.rotuloCaixa = info.rotuloCaixa || "";
     } else {
       const origC = p.valorOriginalCentavos || parseValorStringCentavos(p.valor);
       p.valorOriginalCentavos = origC;
@@ -429,6 +439,7 @@ document.addEventListener("keydown", (e) => {
     fecharModalSuave("modalAdminNovaCobranca");
     fecharModalSuave("modalAdminEditarLote");
     fecharModalSuave("modalAdminEditarCobranca");
+    fecharModalSuave("modalAdminDefinirPrazoLote");
   }
 });
 
@@ -1203,22 +1214,35 @@ function montarParcelasGrid(parcelas, offsetIndice = 1) {
     const tituloLower = String(p.titulo || "").toLowerCase();
     let iconeTopo = SOFT_ICONS.calendar;
     let labelTopo = p.origem === "admin"
-      ? `${p.tituloCurto || p.categoriaLabel}${p.prazo ? ` • ${p.prazo}` : ""}`
-      : `Prazo: ${p.limiteEfetivoTexto || p.prazo}`;
+      ? (p.tituloCurto || p.categoriaLabel)
+      : (p.rotuloCaixa || p.titulo || "Parcela");
 
-    if (p.categoria === "frete_inter" || tituloLower.includes("frete inter")) {
+    if (!p.rotuloCaixa && p.origem !== "admin") {
+      if (p.categoria === "frete_inter" || tituloLower.includes("frete inter")) {
+        iconeTopo = SOFT_ICONS.plane;
+        labelTopo = "Frete Inter";
+      } else if (p.categoria === "frete_nacional" || tituloLower.includes("frete")) {
+        iconeTopo = SOFT_ICONS.truck;
+        labelTopo = "Frete Nacional";
+      } else if (p.categoria === "taxa_rf" || tituloLower.includes("taxa")) {
+        iconeTopo = SOFT_ICONS.tax;
+        labelTopo = "Taxa da RF";
+      } else {
+        labelTopo = "Item";
+      }
+    } else if (p.categoria === "frete_inter" || tituloLower.includes("frete inter")) {
       iconeTopo = SOFT_ICONS.plane;
-      if (p.origem !== "admin") labelTopo = `Frete Inter${p.limiteEfetivoTexto ? ` • ${p.limiteEfetivoTexto}` : ""}`;
     } else if (p.categoria === "frete_nacional" || tituloLower.includes("frete")) {
       iconeTopo = SOFT_ICONS.truck;
-      if (p.origem !== "admin") labelTopo = `Frete Nacional${p.limiteEfetivoTexto ? ` • ${p.limiteEfetivoTexto}` : ""}`;
     } else if (p.categoria === "taxa_rf" || tituloLower.includes("taxa")) {
       iconeTopo = SOFT_ICONS.tax;
-      if (p.origem !== "admin") labelTopo = `Taxa da RF${p.limiteEfetivoTexto ? ` • ${p.limiteEfetivoTexto}` : ""}`;
     }
-     if (p.rotuloCaixa) {
-      labelTopo = `${p.rotuloCaixa}${p.limiteEfetivoTexto ? ` • ${p.limiteEfetivoTexto}` : ""}`;
-    }
+
+    const prazoBruto = p.limiteEfetivoTexto || p.prazoOriginalTexto || (p.prazo && p.prazo !== p.titulo ? p.prazo : "");
+    const prazoCurto = formatarDataCurtaDM(prazoBruto);
+    const linhaPrazoHtml = prazoCurto
+      ? `<span class="text-[11px] font-semibold ${p.extensaoAtiva && !p.pago ? "text-soft-blue-deep" : "text-soft-muted"} block mt-0.5 leading-snug">${p.extensaoAtiva && !p.pago ? "Estendido até" : "Vence"}: ${prazoCurto}</span>`
+      : ``;
 
     const valorExibir = temMulta
       ? (p.valorAtualizadoFormatado || formatarMoedaCentavosBRL(p.valorAtualizadoCentavos))
@@ -1226,19 +1250,18 @@ function montarParcelasGrid(parcelas, offsetIndice = 1) {
 
     const detalheMultaHtml = temMulta
       ? `<span class="text-[10px] font-semibold text-soft-muted block mt-0.5 leading-snug">Original: ${p.valorOriginalFormatado} • Multa: <strong class="inad-valor-multa">${p.multaFormatada}</strong> (${p.diasAtraso} ${p.diasAtraso === 1 ? "dia" : "dias"})</span>`
-      : (p.extensaoAtiva && !p.pago
-          ? `<span class="text-[10px] font-semibold text-soft-blue-deep block mt-0.5">Prazo estendido até ${p.limiteEfetivoTexto}</span>`
-          : ``);
+      : ``;
 
     const sIdx = Math.min(offsetIndice + idx, 7);
     html += `
       <div ${clickAttr} class="expand-stagger border rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2 ${corSlip}" style="--stagger-i: ${sIdx};">
         <div class="min-w-0">
-          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-soft-muted truncate max-w-full">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-soft-muted max-w-full">
             ${iconeTopo}
             <span class="truncate">${labelTopo}</span>
           </span>
           <span class="font-display font-medium text-[15px] tabular-nums block mt-0.5 ${temMulta ? "inad-valor-multa font-semibold" : "text-soft-ink"}">${valorExibir}</span>
+          ${linhaPrazoHtml}
           ${detalheMultaHtml}
         </div>
         ${seloStatus}
@@ -1557,10 +1580,17 @@ function abrirModalPagamento() {
             ? (p.valorAtualizadoFormatado || formatarMoedaCentavosBRL(centavosFinal))
             : (p.valor || formatarMoedaCentavosBRL(centavosFinal));
 
-          const nomeExibicao = `${item.ceg} (${p.titulo})`;
+          const rotuloExib = p.rotuloCaixa || p.titulo;
+          const nomeExibicao = `${item.ceg} (${rotuloExib})`;
           const nomeSeguro = nomeExibicao.replace(/"/g, '&quot;');
           const tagVencida = (temMulta || p.vencida)
             ? `<span class="text-[10px] font-bold inad-badge-multa border px-2 py-0.5 rounded-full shrink-0">Multa</span>`
+            : ``;
+
+          const prazoBruto = p.limiteEfetivoTexto || p.prazoOriginalTexto || (p.prazo && p.prazo !== p.titulo ? p.prazo : "");
+          const prazoCurto = formatarDataCurtaDM(prazoBruto);
+          const subPrazo = prazoCurto
+            ? `<span class="block text-[10px] font-semibold ${p.extensaoAtiva ? "text-soft-blue-deep" : "text-soft-muted"} mt-0.5">${p.extensaoAtiva ? "Estendido até" : "Vence"}: ${prazoCurto}</span>`
             : ``;
           const subMulta = temMulta
             ? `<span class="block text-[10px] text-soft-muted mt-0.5">Original: ${p.valorOriginalFormatado} + Multa: <strong class="inad-valor-multa">${p.multaFormatada}</strong> (${p.diasAtraso}d)</span>`
@@ -1575,6 +1605,7 @@ function abrirModalPagamento() {
                     <span class="text-xs font-semibold text-soft-ink truncate">${nomeExibicao}</span>
                     ${tagVencida}
                   </div>
+                  ${subPrazo}
                   ${subMulta}
                 </div>
               </div>
