@@ -54,7 +54,7 @@ function formatarDataDMY(texto, vencimentoIso) {
     return `${mShort[1].padStart(2, "0")}/${mShort[2].padStart(2, "0")}`;
   }
 
-  return s;
+  return "";
 }
 
 async function buscarAcompanhamentoEnvios(handleInput) {
@@ -1251,10 +1251,10 @@ function montarParcelasGrid(parcelas, offsetIndice = 1) {
       iconeTopo = SOFT_ICONS.tax;
     }
 
-    const prazoBruto = p.limiteEfetivoTexto || p.prazoOriginalTexto || (p.prazo && p.prazo !== p.titulo ? p.prazo : "");
-    const prazoCurto = formatarDataCurtaDM(prazoBruto);
-    const linhaPrazoHtml = prazoCurto
-      ? `<span class="text-[11px] font-semibold ${p.extensaoAtiva && !p.pago ? "text-soft-blue-deep" : "text-soft-muted"} block mt-0.5 leading-snug">${p.extensaoAtiva && !p.pago ? "Estendido até" : "Vence"}: ${prazoCurto}</span>`
+    const prazoBruto = p.limiteEfetivoTexto || p.prazoOriginalTexto || p.prazo || p.titulo || "";
+    const prazoFormatado = formatarDataDMY(prazoBruto, p.vencimentoIso);
+    const linhaPrazoHtml = prazoFormatado
+      ? `<span class="text-[11px] font-semibold ${p.extensaoAtiva && !p.pago ? "text-soft-blue-deep" : "text-soft-muted"} block mt-0.5 leading-snug">${p.extensaoAtiva && !p.pago ? "Estendido até" : "Vence"}: ${prazoFormatado}</span>`
       : ``;
 
     const valorExibir = temMulta
@@ -1600,7 +1600,7 @@ function abrirModalPagamento() {
             ? `<span class="text-[10px] font-bold inad-badge-multa border px-2 py-0.5 rounded-full shrink-0">Multa</span>`
             : ``;
 
-          const prazoBruto = p.limiteEfetivoTexto || p.prazoOriginalTexto || p.prazo || "";
+          const prazoBruto = p.limiteEfetivoTexto || p.prazoOriginalTexto || p.prazo || p.titulo || "";
           const prazoFormatado = formatarDataDMY(prazoBruto, p.vencimentoIso);
           const subPrazo = prazoFormatado
             ? `<span class="block text-xs font-semibold ${p.extensaoAtiva ? "text-soft-blue-deep" : "text-soft-muted"} mt-0.5">${p.extensaoAtiva ? "Estendido até" : "Vence"}: ${prazoFormatado}</span>`
