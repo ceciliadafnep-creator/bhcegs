@@ -142,7 +142,7 @@ async function buscarSituacaoFinanceiraPublica(handleInput) {
   if (!handleLimpo) return null;
 
   const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-  const timerId = controller ? setTimeout(() => controller.abort(), 7000) : null;
+  const timerId = controller ? setTimeout(() => controller.abort(), 15000) : null;
 
   try {
     const res = await fetch(
@@ -184,7 +184,7 @@ function aplicarSituacaoFinanceiraPublica(dadosAgrupados, sitFin) {
       p.vencida = Boolean(info.vencida);
       p.temMulta = Boolean(info.temMulta && info.multaCentavos > 0);
       p.extensaoAtiva = Boolean(info.extensaoAtiva);
-      p.rotuloCaixa = info.rotuloCaixa || "";
+      p.rotuloCaixa = info.rotuloCaixa || p.rotuloCaixa || "";
       p.prazoOriginalTexto = info.prazoOriginalTexto || p.prazo || "";
       p.limiteEfetivoTexto = info.limiteEfetivoTexto || p.prazo || "";
       p.valorOriginalFormatado = formatarMoedaCentavosBRL(info.valorOriginalCentavos);
@@ -1589,11 +1589,12 @@ function abrirModalPagamento() {
 
           const prazoBruto = p.limiteEfetivoTexto || p.prazoOriginalTexto || (p.prazo && p.prazo !== p.titulo ? p.prazo : "");
           const prazoCurto = formatarDataCurtaDM(prazoBruto);
-          const subPrazo = prazoCurto
-            ? `<span class="block text-[10px] font-semibold ${p.extensaoAtiva ? "text-soft-blue-deep" : "text-soft-muted"} mt-0.5">${p.extensaoAtiva ? "Estendido até" : "Vence"}: ${prazoCurto}</span>`
+          const tituloJaTemData = prazoCurto && String(rotuloExib || "").includes(prazoCurto);
+          const subPrazo = (prazoCurto && (!tituloJaTemData || p.extensaoAtiva))
+            ? `<span class="block text-xs font-semibold ${p.extensaoAtiva ? "text-soft-blue-deep" : "text-soft-muted"} mt-0.5">${p.extensaoAtiva ? "Estendido até" : "Vence"}: ${prazoCurto}</span>`
             : ``;
           const subMulta = temMulta
-            ? `<span class="block text-[10px] text-soft-muted mt-0.5">Original: ${p.valorOriginalFormatado} + Multa: <strong class="inad-valor-multa">${p.multaFormatada}</strong> (${p.diasAtraso}d)</span>`
+            ? `<span class="block text-[11px] text-soft-muted mt-0.5">Original: ${p.valorOriginalFormatado} + Multa: <strong class="inad-valor-multa">${p.multaFormatada}</strong> (${p.diasAtraso}d)</span>`
             : ``;
 
           htmlItens += `
