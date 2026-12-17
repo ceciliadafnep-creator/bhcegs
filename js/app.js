@@ -1593,7 +1593,7 @@ function abrirModalPagamento() {
             ? (p.valorAtualizadoFormatado || formatarMoedaCentavosBRL(centavosFinal))
             : (p.valor || formatarMoedaCentavosBRL(centavosFinal));
 
-          cconst rotuloExib = p.rotuloCaixa || p.titulo;
+          const rotuloExib = p.rotuloCaixa || p.titulo;
           const ehSoData = /^\s*\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s*$/.test(String(rotuloExib || ""));
           const nomeExibicao = ehSoData ? `${item.ceg}` : `${item.ceg} (${rotuloExib})`;
           const nomeArquivoItem = `${item.ceg} (${p.titulo || rotuloExib})`;
