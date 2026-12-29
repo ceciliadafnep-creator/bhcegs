@@ -66,7 +66,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@1,9..144,100,600;1,9..144,100,700&family=Fredoka:wght@400;500;600&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/styles.css?v=3">
+  <link rel="stylesheet" href="./css/styles.css?v=4">
 </head>
 <body class="min-h-screen flex flex-col relative selection:bg-soft-pink-pastel/60 selection:text-soft-ink">
 
@@ -272,7 +272,7 @@
       </button>
 
       <!-- REPASSES, NOSSA EQUIPE E FEEDBACKS -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <button
           type="button"
           data-ripple
@@ -344,6 +344,28 @@
         </button>
       </div>
     </section>
+
+    <button
+          type="button"
+          data-ripple
+          onclick="abrirPaginaInterna('masterlist')"
+          style="--delay: 710ms;"
+          class="welcome-card-anim ml-home-card btn-interactive group text-left bg-gradient-to-br from-white via-white to-soft-lilac-soft/65 hover:to-soft-lilac-soft rounded-3xl border border-soft-lilac-border hover:border-soft-lilac p-5 flex items-start gap-3.5 shadow-card hover:shadow-card-hover cursor-pointer">
+          <div class="w-11 h-11 rounded-2xl bg-soft-lilac-soft border border-soft-lilac-border flex items-center justify-center shrink-0 icon-nudge">
+            <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none">
+              <rect x="4.5" y="4.5" width="19" height="19" rx="4.5" fill="#E6D8FF" stroke="#7A4E63" stroke-width="1.5"/>
+              <path d="M8.5 10H19.5M8.5 14H19.5M8.5 18H15" stroke="#7A4E63" stroke-width="1.6" stroke-linecap="round"/>
+              <circle cx="19.5" cy="18" r="1.4" fill="#F27BA0"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-display text-[15px] font-semibold text-soft-ink group-hover:text-soft-lilac-deep transition-colors">Masterlist</h2>
+              <svg class="w-4 h-4 text-soft-lilac group-hover:text-soft-lilac-deep transition-all group-hover:translate-x-0.5 shrink-0" viewBox="0 0 20 20" fill="none"><path d="M5 10H15M15 10L10.5 5.5M15 10L10.5 14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <p class="text-xs text-soft-muted mt-1 leading-relaxed">Consulte todas as CEGs nacionais e internacionais em um só lugar.</p>
+          </div>
+        </button>
 
     <!-- ========================================================= -->
     <!-- PÁGINAS INTERNAS (VENDAS, REPASSES, EQUIPE, FEEDBACKS)    -->
@@ -679,89 +701,100 @@
         <div id="listaFeedbacksPublicos" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
       </div>
 
-      <!-- VIEW 4: MASTERLIST PÚBLICA DE CEGs -->
-      <div id="view-masterlist" class="hidden space-y-5">
-        <!-- Lista principal -->
-        <div id="mlWrapLista" class="space-y-4">
-          <div class="ceg-card-enter bg-white rounded-[28px] border border-soft-border shadow-card p-6 md:p-8 relative overflow-hidden space-y-5" style="--delay: 0ms;">
-            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-soft-blue-pastel via-soft-pink-pastel to-soft-lilac-pastel"></div>
+     <!-- VIEW 4: MASTERLIST PÚBLICA DE CEGs -->
+      <div id="view-masterlist" class="hidden space-y-4">
+        <div class="ceg-card-enter bg-white rounded-[28px] border border-soft-border shadow-card p-6 md:p-7 relative overflow-hidden space-y-4" style="--delay: 0ms;">
+          <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-soft-blue-pastel via-soft-pink-pastel to-soft-lilac-pastel"></div>
 
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="flex items-center gap-4">
-                <div class="w-14 h-14 rounded-2xl bg-soft-lilac-soft border border-soft-lilac-border flex items-center justify-center shrink-0">
-                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none">
-                    <rect x="4.5" y="4.5" width="19" height="19" rx="4" fill="#E6D8FF" stroke="#7A4E63" stroke-width="1.5"/>
-                    <path d="M8.5 10H19.5M8.5 14H19.5M8.5 18H15" stroke="#7A4E63" stroke-width="1.6" stroke-linecap="round"/>
-                  </svg>
-                </div>
-                <div>
-                  <span class="inline-block text-[11px] font-bold text-soft-lilac-deep bg-soft-lilac-soft border border-soft-lilac-border px-3 py-0.5 rounded-full mb-1">Central Pública</span>
-                  <h2 class="font-display text-2xl sm:text-3xl font-semibold text-soft-ink">Masterlist de CEGs</h2>
-                  <p class="text-sm text-soft-muted mt-0.5">Consulte todas as CEGs Nacionais e Internacionais, prazos, pagamentos e fotos dos sets em tempo real.</p>
-                  <p id="mlAtualizadoEm" class="text-[11px] font-semibold text-soft-faint mt-1"></p>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-soft-lilac-soft border border-soft-lilac-border flex items-center justify-center shrink-0">
+                <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none">
+                  <rect x="4.5" y="4.5" width="19" height="19" rx="4" fill="#E6D8FF" stroke="#7A4E63" stroke-width="1.5"/>
+                  <path d="M8.5 10H19.5M8.5 14H19.5M8.5 18H15" stroke="#7A4E63" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div>
+                <span class="inline-block text-[11px] font-bold text-soft-lilac-deep bg-soft-lilac-soft border border-soft-lilac-border px-3 py-0.5 rounded-full mb-1">Central Pública</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-semibold text-soft-ink">Masterlist de CEGs</h2>
+                <p class="text-sm text-soft-muted mt-0.5">Selecione uma CEG para consultar prazos, pagamentos e foto do set em tempo real.</p>
+                <div class="flex flex-wrap items-center gap-2 mt-1">
+                  <p id="mlAtualizadoEm" class="text-[11px] font-semibold text-soft-faint"></p>
+                  <span id="mlRevalidandoBadge" class="hidden inline-flex items-center gap-1 text-[10px] font-bold text-soft-blue-deep bg-soft-blue-soft border border-soft-blue-border px-2 py-0.5 rounded-full">Verificando atualizações...</span>
                 </div>
               </div>
-
-              <button
-                type="button"
-                id="btnMlAtualizar"
-                data-ripple
-                onclick="MasterlistPublico.carregarIndice(true)"
-                class="btn-interactive self-start sm:self-center text-xs font-bold text-soft-blue-deep bg-soft-blue-soft hover:bg-soft-blue-pastel/60 border border-soft-blue-border px-4 py-2 rounded-full cursor-pointer shrink-0">
-                Atualizar
-              </button>
             </div>
 
-            <div class="flex flex-wrap gap-2 pt-1">
-              <button type="button" id="ml-tab-todos" onclick="MasterlistPublico.filtrarTipo('todos')">
-                <span>Todas</span>
-                <span id="mlCountTodos" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/25 tabular-nums">0</span>
-              </button>
-              <button type="button" id="ml-tab-nacional" onclick="MasterlistPublico.filtrarTipo('nacional')">
-                <span>CEGs Nacionais</span>
-                <span id="mlCountNac" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white text-soft-blue-deep tabular-nums">0</span>
-              </button>
-              <button type="button" id="ml-tab-inter" onclick="MasterlistPublico.filtrarTipo('inter')">
-                <span>CEGs Internacionais</span>
-                <span id="mlCountInter" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white text-soft-lilac-deep tabular-nums">0</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              id="btnMlAtualizar"
+              data-ripple
+              onclick="MasterlistPublico.carregarIndice(true)"
+              class="btn-interactive self-start sm:self-center text-xs font-bold text-soft-blue-deep bg-soft-blue-soft hover:bg-soft-blue-pastel/60 border border-soft-blue-border px-4 py-2 rounded-full cursor-pointer shrink-0">
+              Atualizar
+            </button>
           </div>
 
-          <!-- Busca e Filtro por Status -->
-          <div class="bg-white rounded-3xl border border-soft-border shadow-card p-3 flex flex-col sm:flex-row gap-2.5">
-            <input
-              type="text"
-              id="mlBuscaInput"
-              oninput="MasterlistPublico.atualizarBusca(this.value)"
-              placeholder="Buscar pelo nome da CEG..."
-              class="flex-1 rounded-full border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-4 py-2 text-xs font-semibold text-soft-ink">
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" id="ml-tab-todos" onclick="MasterlistPublico.filtrarTipo('todos')" class="btn-interactive inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-full border cursor-pointer bg-soft-pink text-white border-soft-pink shadow-soft-btn">
+              <span>Todas</span>
+              <span id="mlCountTodos" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/25 tabular-nums">0</span>
+            </button>
+            <button type="button" id="ml-tab-nacional" onclick="MasterlistPublico.filtrarTipo('nacional')" class="btn-interactive inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-full border cursor-pointer bg-soft-bg text-soft-muted hover:bg-soft-blue-soft border-soft-border">
+              <span>CEGs Nacionais</span>
+              <span id="mlCountNac" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white text-soft-blue-deep tabular-nums">0</span>
+            </button>
+            <button type="button" id="ml-tab-inter" onclick="MasterlistPublico.filtrarTipo('inter')" class="btn-interactive inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-full border cursor-pointer bg-soft-bg text-soft-muted hover:bg-soft-lilac-soft border-soft-border">
+              <span>CEGs Internacionais</span>
+              <span id="mlCountInter" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white text-soft-lilac-deep tabular-nums">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Aviso discreto em caso de falha isolada de uma das fontes -->
+        <div id="mlBannerStatusFonte" class="hidden bg-soft-yellow-soft border border-soft-yellow-border text-soft-yellow-deep rounded-2xl px-4 py-2.5 text-xs font-semibold"></div>
+
+        <!-- Barra de Seleção de CEG (Dropdown) + Filtro de Status -->
+        <div class="bg-white rounded-3xl border border-soft-border shadow-card p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-center">
+          <div class="sm:col-span-2">
+            <label for="mlSelectCeg" class="sr-only">Selecionar CEG</label>
+            <select
+              id="mlSelectCeg"
+              onchange="MasterlistPublico.selecionarCegDropdown(this.value)"
+              class="ml-select w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-lilac focus:outline-none px-4 py-2.5 text-xs sm:text-sm font-bold text-soft-ink cursor-pointer">
+              <option value="">Carregando CEGs disponíveis...</option>
+            </select>
+          </div>
+          <div>
+            <label for="mlFiltroStatus" class="sr-only">Filtrar por status</label>
             <select
               id="mlFiltroStatus"
               onchange="MasterlistPublico.filtrarStatus(this.value)"
-              class="rounded-full border border-soft-border bg-soft-bg px-4 py-2 text-xs font-bold text-soft-ink">
+              class="ml-select w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-4 py-2.5 text-xs sm:text-sm font-bold text-soft-ink cursor-pointer">
               <option value="todos">Todos os status</option>
             </select>
           </div>
+        </div>
 
-          <!-- Grade de CEGs -->
+        <!-- Área Principal: Grade de CEGs (quando nenhuma selecionada) ou Detalhe da CEG -->
+        <div id="mlWrapLista">
           <div id="mlListaCegs" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
 
-        <!-- Detalhe da CEG selecionada -->
         <div id="mlWrapDetalhe" class="hidden space-y-4">
-          <button
-            type="button"
-            data-ripple
-            onclick="MasterlistPublico.voltarParaLista()"
-            class="btn-interactive inline-flex items-center gap-1.5 text-xs font-bold text-soft-pink-deep bg-soft-pink-soft hover:bg-soft-pink-pastel/50 border border-soft-pink-border px-4 py-2 rounded-full cursor-pointer">
-            <span>← Voltar para a lista de CEGs</span>
-          </button>
+          <div class="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              data-ripple
+              onclick="MasterlistPublico.voltarParaLista()"
+              class="btn-interactive inline-flex items-center gap-1.5 text-xs font-bold text-soft-pink-deep bg-soft-pink-soft hover:bg-soft-pink-pastel/50 border border-soft-pink-border px-4 py-2 rounded-full cursor-pointer">
+              <span>← Ver todas as CEGs</span>
+            </button>
+          </div>
 
           <div id="mlDetalheCorpo"></div>
         </div>
       </div>
-    </section>
 
     <!-- ========================================================= -->
     <!-- PAINEL ADMINISTRATIVO                                     -->
@@ -2656,7 +2689,7 @@
   <script src="./js/repasses.js?v=2" defer></script>
   <script src="./js/vendas.js?v=4" defer></script>
   <script src="./js/app.js?v=3" defer></script>
-  <script src="./js/masterlist.js?v=1" defer></script>
+  <script src="./js/masterlist.js?v=2" defer></script>
   <script src="./js/inadimplencia.js?v=2" defer></script>
   <script src="./js/admin.js?v=3" defer></script>
 </body>
