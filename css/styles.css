@@ -945,3 +945,22 @@ body {
 .inad-table-row:hover {
   background-color: #FFF6F9;
 }
+
+/* ==========================================
+   MASTERLIST PÚBLICA
+   ========================================== */
+.ml-card {
+  transition: transform 0.24s var(--ease-out-expo),
+              box-shadow 0.24s var(--ease-out-expo),
+              border-color 0.2s ease;
+}
+.ml-card:hover {
+  transform: translate3d(0, -4px, 0);
+  box-shadow: 0 10px 24px -10px rgba(155, 86, 118, 0.22);
+}
+.ml-table-row {
+  transition: background-color 140ms ease;
+}
+.ml-table-row:hover {
+  background-color: #FFF6F9;
+}
