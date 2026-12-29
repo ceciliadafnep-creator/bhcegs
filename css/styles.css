@@ -964,3 +964,21 @@ body {
 .ml-table-row:hover {
   background-color: #FFF6F9;
 }
+
+/* ==========================================
+   MASTERLIST — DESTAQUE HOME & DROPDOWN
+   ========================================== */
+.ml-home-card:hover {
+  box-shadow: 0 10px 24px -10px rgba(158, 122, 232, 0.28);
+}
+
+.ml-select {
+  appearance: auto;
+  min-height: 42px;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ml-select:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
