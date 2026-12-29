@@ -466,7 +466,7 @@ async function abrirPaginaInterna(pagina) {
   const estadoInicial = document.getElementById("estadoInicial");
   const paginaInterna = document.getElementById("paginaInterna");
   const painelAdmin = document.getElementById("painelAdmin");
-  const views = ["vendas", "repasses", "equipe", "feedbacks"];
+  const views = ["vendas", "repasses", "equipe", "feedbacks", "masterlist"];
 
   if (painelAdmin && !painelAdmin.classList.contains("hidden")) {
     painelAdmin.classList.add("hidden");
@@ -510,6 +510,8 @@ async function abrirPaginaInterna(pagina) {
   if (pagina === "repasses" && typeof RepassesPublico !== "undefined") RepassesPublico.inicializar();
   if (pagina === "equipe") carregarEquipePublica();
   if (pagina === "feedbacks") carregarFeedbacksPublicos();
+   if (pagina === "masterlist" && typeof MasterlistPublico !== "undefined") MasterlistPublico.inicializar();
+   
 
   window.scrollTo({ top: 0, behavior: prefereMovimentoReduzido() ? "auto" : "smooth" });
 }
