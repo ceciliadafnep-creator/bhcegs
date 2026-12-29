@@ -1,0 +1,571 @@
+/* Vitrine Pública: Masterlist de CEGs (Etapa 1 — Somente Leitura) */
+const MasterlistPublico = (() => {
+  let cegsIndice = [];
+  let atualizadoEm = "";
+  let carregandoIndice = false;
+  let jaCarregou = false;
+
+  let filtroTipo = "todos"; // 'todos' | 'nacional' | 'inter'
+  let filtroStatus = "todos";
+  let termoBusca = "";
+
+  let cegAberta = null;
+  let detalheCache = {};
+  let filtroBuscaParticipante = "";
+  let fotosLightboxAtual = [];
+
+  function esc(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function norm(str) {
+    return String(str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim();
+  }
+
+  function corStatusBadge(status) {
+    const s = norm(status);
+    if (s.includes("conclu") || s.includes("enviado")) {
+      return "bg-soft-mint-soft text-soft-mint-deep border-soft-mint-border";
+    }
+    if (s.includes("na gom") || s.includes("solicitar")) {
+      return "bg-soft-pink-soft text-soft-pink-deep border-soft-pink-border";
+    }
+    if (s.includes("a pagar") || s.includes("pendente")) {
+      return "bg-soft-yellow-soft text-soft-yellow-deep border-soft-yellow-border";
+    }
+    if (s.includes("wh") || s.includes("caminho") || s.includes("indo")) {
+      return "bg-soft-lilac-soft text-soft-lilac-deep border-soft-lilac-border";
+    }
+    return "bg-soft-blue-soft text-soft-blue-deep border-soft-blue-border";
+  }
+
+  async function inicializar(forcar = false) {
+    if (!jaCarregou || forcar) {
+      await carregarIndice(forcar);
+    } else if (cegAberta) {
+      renderizarDetalhe(cegAberta);
+    } else {
+      renderizarLista();
+    }
+  }
+
+  async function carregarIndice(forcar = false) {
+    if (carregandoIndice) return;
+    carregandoIndice = true;
+
+    const btnAt = document.getElementById("btnMlAtualizar");
+    const listaEl = document.getElementById("mlListaCegs");
+    if (btnAt) {
+      btnAt.disabled = true;
+      btnAt.textContent = "Sincronizando...";
+    }
+    if (listaEl && (!jaCarregou || forcar)) {
+      listaEl.innerHTML = `
+        <div class="col-span-full bg-white rounded-3xl border border-soft-border p-10 text-center space-y-2 shadow-card">
+          <div class="inline-flex items-center gap-1.5">
+            <span class="loader-dot w-2 h-2 rounded-full bg-soft-pink" style="animation-delay:0ms"></span>
+            <span class="loader-dot w-2 h-2 rounded-full bg-soft-lilac" style="animation-delay:150ms"></span>
+            <span class="loader-dot w-2 h-2 rounded-full bg-soft-blue" style="animation-delay:300ms"></span>
+          </div>
+          <p class="text-xs font-bold text-soft-muted">Carregando todas as CEGs Nacionais e Internacionais...</p>
+        </div>`;
+    }
+
+    try {
+      const url = `${API_URL_INTER}?action=masterlistIndice${forcar ? "&forcar=1" : ""}&t=${Date.now()}`;
+      const res = await fetch(url, { method: "GET", redirect: "follow" });
+      const json = await res.json();
+      if (!json || !json.sucesso) throw new Error(json?.erro || "Erro ao carregar Masterlist.");
+
+      cegsIndice = Array.isArray(json.cegs) ? json.cegs : [];
+      atualizadoEm = json.atualizadoEm || "";
+      jaCarregou = true;
+      if (forcar) detalheCache = {};
+
+      atualizarContadoresETabs();
+      popularSelectStatus();
+      if (cegAberta) {
+        await abrirCeg(cegAberta.cegTipo, cegAberta.sheetId, cegAberta.cegNome, forcar);
+      } else {
+        renderizarLista();
+      }
+
+      const elSync = document.getElementById("mlAtualizadoEm");
+      if (elSync && atualizadoEm) elSync.textContent = `Sincronizado em ${atualizadoEm}`;
+    } catch (err) {
+      if (listaEl) {
+        listaEl.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl border border-soft-pink-border p-8 text-center text-xs font-bold text-soft-pink-deep shadow-card">
+            Não foi possível carregar a Masterlist agora: ${esc(err.message)}
+          </div>`;
+      }
+      if (typeof mostrarToast === "function") mostrarToast("Erro ao carregar Masterlist.", "erro");
+    } finally {
+      carregandoIndice = false;
+      if (btnAt) {
+        btnAt.disabled = false;
+        btnAt.textContent = "Atualizar";
+      }
+    }
+  }
+
+  function atualizarContadoresETabs() {
+    const total = cegsIndice.length;
+    const nac = cegsIndice.filter(c => c.cegTipo === "nacional").length;
+    const inter = cegsIndice.filter(c => c.cegTipo === "inter").length;
+
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+    setTxt("mlCountTodos", total);
+    setTxt("mlCountNac", nac);
+    setTxt("mlCountInter", inter);
+
+    const estilos = {
+      todos: {
+        ativo: "bg-soft-pink text-white border-soft-pink shadow-soft-btn",
+        inativo: "bg-soft-bg text-soft-muted hover:bg-soft-pink-soft border-soft-border"
+      },
+      nacional: {
+        ativo: "bg-soft-blue text-white border-soft-blue shadow-[0_6px_16px_-6px_rgba(107,174,227,0.55)]",
+        inativo: "bg-soft-bg text-soft-muted hover:bg-soft-blue-soft border-soft-border"
+      },
+      inter: {
+        ativo: "bg-soft-lilac text-white border-soft-lilac shadow-[0_6px_16px_-6px_rgba(158,122,232,0.55)]",
+        inativo: "bg-soft-bg text-soft-muted hover:bg-soft-lilac-soft border-soft-border"
+      }
+    };
+
+    ["todos", "nacional", "inter"].forEach(k => {
+      const btn = document.getElementById(`ml-tab-${k}`);
+      if (!btn) return;
+      const ativo = k === filtroTipo;
+      btn.className = `btn-interactive inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-full border cursor-pointer ${ativo ? estilos[k].ativo : estilos[k].inativo}`;
+    });
+  }
+
+  function popularSelectStatus() {
+    const sel = document.getElementById("mlFiltroStatus");
+    if (!sel) return;
+    const setSt = new Set();
+    cegsIndice.forEach(c => { if (c.status) setSt.add(c.status); });
+    const lista = Array.from(setSt).sort((a, b) => a.localeCompare(b, "pt-BR"));
+    const atual = filtroStatus;
+    sel.innerHTML = `<option value="todos">Todos os status (${lista.length})</option>` +
+      lista.map(st => `<option value="${esc(st)}">${esc(st)}</option>`).join("");
+    if (lista.includes(atual)) sel.value = atual;
+    else { sel.value = "todos"; filtroStatus = "todos"; }
+  }
+
+  function filtrarTipo(tipo) {
+    SoundFX.play("filter");
+    filtroTipo = tipo;
+    atualizarContadoresETabs();
+    renderizarLista();
+  }
+
+  function filtrarStatus(st) {
+    SoundFX.play("filter");
+    filtroStatus = st || "todos";
+    renderizarLista();
+  }
+
+  function atualizarBusca(val) {
+    termoBusca = String(val || "");
+    renderizarLista();
+  }
+
+  function obterFiltradas() {
+    const termo = norm(termoBusca);
+    return cegsIndice.filter(c => {
+      if (filtroTipo !== "todos" && c.cegTipo !== filtroTipo) return false;
+      if (filtroStatus !== "todos" && c.status !== filtroStatus) return false;
+      if (termo) {
+        const blob = norm(`${c.cegNome} ${c.status} ${c.prazos?.item || ""} ${c.prazos?.frete || ""}`);
+        if (!blob.includes(termo)) return false;
+      }
+      return true;
+    });
+  }
+
+  function montarCardCeg(c, idx) {
+    const ehInter = c.cegTipo === "inter";
+    const badgeTipo = ehInter
+      ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-soft-lilac-deep bg-soft-lilac-soft border border-soft-lilac-border px-2.5 py-0.5 rounded-full">Internacional</span>`
+      : `<span class="inline-flex items-center gap-1 text-[10px] font-bold text-soft-blue-deep bg-soft-blue-soft border border-soft-blue-border px-2.5 py-0.5 rounded-full">Nacional</span>`;
+
+    const badgeSt = `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${corStatusBadge(c.status)}">${esc(c.status || "Em andamento")}</span>`;
+
+    const prazosChips = [];
+    if (c.prazos?.item) prazosChips.push(`<span><strong>Prazo:</strong> ${esc(c.prazos.item)}</span>`);
+    if (c.prazos?.frete) prazosChips.push(`<span><strong>Frete:</strong> ${esc(c.prazos.frete)}</span>`);
+    if (c.prazos?.taxa) prazosChips.push(`<span><strong>Taxa:</strong> ${esc(c.prazos.taxa)}</span>`);
+
+    const pct = c.totalParcelas > 0 ? Math.round((c.parcelasPagas / c.totalParcelas) * 100) : 0;
+    const nomeJs = String(c.cegNome || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+
+    return `
+      <button
+        type="button"
+        onclick="MasterlistPublico.abrirCeg('${c.cegTipo}', ${c.sheetId}, '${nomeJs}', false)"
+        style="--delay: ${Math.min(idx * 35, 280)}ms;"
+        class="ml-card ceg-card-enter group text-left bg-white rounded-3xl border border-soft-border hover:border-soft-pink-border p-5 shadow-card flex flex-col justify-between gap-3.5 cursor-pointer">
+        <div class="space-y-2.5 w-full">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            ${badgeTipo}
+            ${badgeSt}
+          </div>
+
+          <h3 class="font-display text-base sm:text-lg font-semibold text-soft-ink group-hover:text-soft-pink-deep transition-colors leading-snug line-clamp-2">
+            ${esc(c.cegNome)}
+          </h3>
+
+          ${prazosChips.length > 0 ? `
+            <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-soft-muted bg-soft-bg border border-soft-divider rounded-2xl px-3 py-2">
+              ${prazosChips.join("")}
+            </div>` : ``}
+        </div>
+
+        <div class="pt-3 border-t border-soft-divider w-full space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-semibold text-soft-muted">
+            <span>${c.totalParticipantes} ${c.totalParticipantes === 1 ? "participante" : "participantes"}</span>
+            <span class="tabular-nums text-soft-mint-deep font-bold">${pct}% quitado</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-soft-bg overflow-hidden border border-soft-divider">
+            <div class="h-full rounded-full ${ehInter ? "bg-soft-lilac" : "bg-soft-blue"}" style="width: ${pct}%;"></div>
+          </div>
+          <div class="flex items-center justify-between pt-0.5">
+            <div class="flex gap-1.5">
+              ${c.temFrete ? `<span class="text-[10px] font-bold text-soft-muted bg-soft-bg border border-soft-border px-2 py-0.5 rounded-full">Frete</span>` : ``}
+              ${c.temTaxa ? `<span class="text-[10px] font-bold text-soft-yellow-deep bg-soft-yellow-soft border border-soft-yellow-border px-2 py-0.5 rounded-full">Taxa RF</span>` : ``}
+            </div>
+            <span class="text-[11px] font-bold text-soft-pink-deep group-hover:translate-x-0.5 transition-transform">Ver tabela →</span>
+          </div>
+        </div>
+      </button>`;
+  }
+
+  function renderizarLista() {
+    const wrapLista = document.getElementById("mlWrapLista");
+    const wrapDetalhe = document.getElementById("mlWrapDetalhe");
+    const container = document.getElementById("mlListaCegs");
+    if (!container) return;
+
+    if (wrapLista) wrapLista.classList.remove("hidden");
+    if (wrapDetalhe) wrapDetalhe.classList.add("hidden");
+
+    const filtradas = obterFiltradas();
+    if (filtradas.length === 0) {
+      container.innerHTML = `
+        <div class="col-span-full bg-white rounded-3xl border border-soft-border p-10 text-center space-y-1.5 shadow-card">
+          <p class="font-display text-base font-semibold text-soft-ink">Nenhuma CEG encontrada</p>
+          <p class="text-xs text-soft-muted">Tente limpar a busca ou selecionar outro filtro de categoria/status.</p>
+        </div>`;
+      return;
+    }
+
+    if (filtroTipo === "todos") {
+      const nac = filtradas.filter(c => c.cegTipo === "nacional");
+      const inter = filtradas.filter(c => c.cegTipo === "inter");
+      let html = "";
+
+      if (nac.length > 0) {
+        html += `
+          <div class="col-span-full flex items-center gap-2 pt-1">
+            <span class="w-2.5 h-2.5 rounded-full bg-soft-blue"></span>
+            <h3 class="font-display text-base font-semibold text-soft-ink">CEGs Nacionais</h3>
+            <span class="text-[11px] font-bold text-soft-blue-deep bg-soft-blue-soft border border-soft-blue-border px-2.5 py-0.5 rounded-full tabular-nums">${nac.length}</span>
+          </div>`;
+        html += nac.map((c, i) => montarCardCeg(c, i)).join("");
+      }
+
+      if (inter.length > 0) {
+        html += `
+          <div class="col-span-full flex items-center gap-2 ${nac.length > 0 ? "pt-4" : "pt-1"}">
+            <span class="w-2.5 h-2.5 rounded-full bg-soft-lilac"></span>
+            <h3 class="font-display text-base font-semibold text-soft-ink">CEGs Internacionais</h3>
+            <span class="text-[11px] font-bold text-soft-lilac-deep bg-soft-lilac-soft border border-soft-lilac-border px-2.5 py-0.5 rounded-full tabular-nums">${inter.length}</span>
+          </div>`;
+        html += inter.map((c, i) => montarCardCeg(c, i)).join("");
+      }
+
+      container.innerHTML = html;
+    } else {
+      container.innerHTML = filtradas.map((c, i) => montarCardCeg(c, i)).join("");
+    }
+  }
+
+  async function abrirCeg(tipo, sheetId, cegNome, forcar = false) {
+    SoundFX.play("click");
+    filtroBuscaParticipante = "";
+    const chave = `${tipo}_${sheetId}`;
+
+    const wrapLista = document.getElementById("mlWrapLista");
+    const wrapDetalhe = document.getElementById("mlWrapDetalhe");
+    const corpo = document.getElementById("mlDetalheCorpo");
+
+    if (wrapLista) wrapLista.classList.add("hidden");
+    if (wrapDetalhe) wrapDetalhe.classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: prefereMovimentoReduzido() ? "auto" : "smooth" });
+
+    if (!forcar && detalheCache[chave]) {
+      cegAberta = detalheCache[chave];
+      renderizarDetalhe(cegAberta);
+      return;
+    }
+
+    if (corpo) {
+      corpo.innerHTML = `
+        <div class="bg-white rounded-3xl border border-soft-border p-10 text-center space-y-2 shadow-card">
+          <div class="inline-flex items-center gap-1.5">
+            <span class="loader-dot w-2 h-2 rounded-full bg-soft-pink" style="animation-delay:0ms"></span>
+            <span class="loader-dot w-2 h-2 rounded-full bg-soft-lilac" style="animation-delay:150ms"></span>
+            <span class="loader-dot w-2 h-2 rounded-full bg-soft-blue" style="animation-delay:300ms"></span>
+          </div>
+          <p class="text-xs font-bold text-soft-muted">Carregando participantes, valores e foto do set de ${esc(cegNome)}...</p>
+        </div>`;
+    }
+
+    try {
+      const url = `${API_URL_INTER}?action=masterlistDetalhe&tipo=${encodeURIComponent(tipo)}&sheetId=${encodeURIComponent(sheetId)}&ceg=${encodeURIComponent(cegNome)}${forcar ? "&forcar=1" : ""}&t=${Date.now()}`;
+      const res = await fetch(url, { method: "GET", redirect: "follow" });
+      const json = await res.json();
+      if (!json || !json.sucesso || !json.ceg) throw new Error(json?.erro || "Erro ao carregar detalhes da CEG.");
+
+      detalheCache[chave] = json.ceg;
+      cegAberta = json.ceg;
+      renderizarDetalhe(cegAberta);
+    } catch (err) {
+      if (corpo) {
+        corpo.innerHTML = `
+          <div class="bg-white rounded-3xl border border-soft-pink-border p-8 text-center text-xs font-bold text-soft-pink-deep shadow-card">
+            Não foi possível abrir esta CEG: ${esc(err.message)}
+          </div>`;
+      }
+    }
+  }
+
+  function voltarParaLista() {
+    SoundFX.play("back");
+    cegAberta = null;
+    filtroBuscaParticipante = "";
+    renderizarLista();
+  }
+
+  function atualizarBuscaParticipante(val) {
+    filtroBuscaParticipante = String(val || "");
+    const areaBlocos = document.getElementById("mlDetalheBlocos");
+    if (areaBlocos && cegAberta) {
+      areaBlocos.innerHTML = montarHtmlBlocos(cegAberta);
+    }
+  }
+
+  function badgePg(valObj) {
+    if (!valObj || !valObj.val) return `<span class="text-soft-faint text-[11px]">—</span>`;
+    if (!valObj.hasPg) return `<span class="text-[10px] font-semibold text-soft-faint">—</span>`;
+    if (valObj.pago) {
+      return `<span class="inline-flex items-center gap-1 text-[10px] font-bold bg-soft-mint-soft text-soft-mint-deep border border-soft-mint-border px-2 py-0.5 rounded-full">✓ Pago</span>`;
+    }
+    return `<span class="inline-flex items-center gap-1 text-[10px] font-bold bg-soft-yellow-soft text-soft-yellow-deep border border-soft-yellow-border px-2 py-0.5 rounded-full">Pendente</span>`;
+  }
+
+  function montarHtmlBlocos(ceg) {
+    const blocos = Array.isArray(ceg.blocos) ? ceg.blocos : [];
+    const termo = norm(filtroBuscaParticipante);
+
+    if (blocos.length === 0) {
+      return `<div class="bg-white rounded-3xl border border-soft-border p-8 text-center text-xs font-semibold text-soft-muted shadow-card">Nenhum participante cadastrado nesta CEG ainda.</div>`;
+    }
+
+    let algumResultado = false;
+    const htmlBlocos = blocos.map((bloco, bIdx) => {
+      const linhasFiltradas = (bloco.linhas || []).filter(l => {
+        if (!termo) return true;
+        return norm(`${l.joiner} ${l.item}`).includes(termo);
+      });
+
+      if (linhasFiltradas.length === 0) return "";
+      algumResultado = true;
+
+      const colunas = bloco.colunas || [];
+      const thExtras = colunas.map(col => `
+        <th class="px-3 py-3 text-right whitespace-nowrap">${esc(col.titulo)}</th>
+        ${col.hasPg ? `<th class="px-3 py-3 text-center whitespace-nowrap">Pg?</th>` : ``}
+      `).join("");
+
+      const trs = linhasFiltradas.map(l => {
+        const tdsExtras = colunas.map((col, cIdx) => {
+          const vObj = (l.valores && l.valores[cIdx]) ? l.valores[cIdx] : { val: "", pago: false, hasPg: col.hasPg };
+          return `
+            <td class="px-3 py-2.5 text-right text-xs font-bold tabular-nums whitespace-nowrap ${vObj.val ? "text-soft-ink" : "text-soft-faint"}">${vObj.val ? esc(vObj.val) : "—"}</td>
+            ${col.hasPg ? `<td class="px-3 py-2.5 text-center whitespace-nowrap">${badgePg(vObj)}</td>` : ``}
+          `;
+        }).join("");
+
+        return `
+          <tr class="ml-table-row border-b border-soft-divider last:border-b-0">
+            <td class="px-4 py-2.5 text-xs font-bold text-soft-ink whitespace-nowrap">${esc(l.joiner)}</td>
+            <td class="px-3 py-2.5 text-xs font-semibold text-soft-muted min-w-[140px]">${esc(l.item)}</td>
+            ${tdsExtras}
+          </tr>`;
+      }).join("");
+
+      return `
+        <div class="bg-white rounded-3xl border border-soft-border shadow-card overflow-hidden">
+          ${bloco.tituloBloco ? `
+            <div class="px-5 py-3 bg-soft-blush/70 border-b border-soft-divider flex items-center justify-between gap-2">
+              <h4 class="font-display text-sm font-semibold text-soft-pink-deep">${esc(bloco.tituloBloco)}</h4>
+              <span class="text-[11px] font-bold text-soft-muted tabular-nums">${linhasFiltradas.length} ${linhasFiltradas.length === 1 ? "linha" : "linhas"}</span>
+            </div>` : ``}
+          <div class="overflow-x-auto custom-scroll">
+            <table class="ml-table w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-soft-bg border-b border-soft-divider text-[11px] font-bold uppercase tracking-wider text-soft-muted">
+                  <th class="px-4 py-3 whitespace-nowrap">Joiner</th>
+                  <th class="px-3 py-3 whitespace-nowrap">Item</th>
+                  ${thExtras}
+                </tr>
+              </thead>
+              <tbody>${trs}</tbody>
+            </table>
+          </div>
+        </div>`;
+    }).join("");
+
+    if (!algumResultado) {
+      return `<div class="bg-white rounded-3xl border border-soft-border p-8 text-center text-xs font-semibold text-soft-muted shadow-card">Nenhum participante corresponde à busca "${esc(filtroBuscaParticipante)}".</div>`;
+    }
+
+    return htmlBlocos;
+  }
+
+  function renderizarDetalhe(ceg) {
+    const corpo = document.getElementById("mlDetalheCorpo");
+    if (!corpo || !ceg) return;
+
+    const ehInter = ceg.cegTipo === "inter";
+    const badgeTipo = ehInter
+      ? `<span class="text-[11px] font-bold text-soft-lilac-deep bg-soft-lilac-soft border border-soft-lilac-border px-3 py-0.5 rounded-full">CEG Internacional</span>`
+      : `<span class="text-[11px] font-bold text-soft-blue-deep bg-soft-blue-soft border border-soft-blue-border px-3 py-0.5 rounded-full">CEG Nacional</span>`;
+
+    const badgeSt = `<span class="text-[11px] font-bold px-3 py-0.5 rounded-full border ${corStatusBadge(ceg.status)}">${esc(ceg.status || "Em andamento")}</span>`;
+
+    const prazosHtml = [];
+    if (ceg.prazos?.item) {
+      prazosHtml.push(`<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-soft-ink bg-soft-bg border border-soft-border px-3 py-1.5 rounded-full"><strong>Prazo:</strong> ${esc(ceg.prazos.item)}</span>`);
+    }
+    if (ceg.prazos?.frete) {
+      prazosHtml.push(`<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-soft-blue-deep bg-soft-blue-soft border border-soft-blue-border px-3 py-1.5 rounded-full"><strong>Frete:</strong> ${esc(ceg.prazos.frete)}</span>`);
+    }
+    if (ceg.prazos?.taxa) {
+      prazosHtml.push(`<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-soft-yellow-deep bg-soft-yellow-soft border border-soft-yellow-border px-3 py-1.5 rounded-full"><strong>Taxa RF:</strong> ${esc(ceg.prazos.taxa)}</span>`);
+    }
+    if (ceg.dataChegada) {
+      prazosHtml.push(`<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border px-3 py-1.5 rounded-full"><strong>Chegou em:</strong> ${esc(ceg.dataChegada)}</span>`);
+    }
+    if (ceg.prazoEnvio) {
+      prazosHtml.push(`<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border px-3 py-1.5 rounded-full"><strong>Solicitar envio até:</strong> ${esc(ceg.prazoEnvio)}</span>`);
+    }
+
+    const fotos = Array.isArray(ceg.fotosSet) ? ceg.fotosSet : [];
+    fotosLightboxAtual = fotos.map(f => ({ url: f.url, nome: `${ceg.cegNome} — ${f.nome}` }));
+
+    const fotosHtml = fotos.length > 0 ? `
+      <div class="bg-white rounded-3xl border border-soft-border shadow-card p-5 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="font-display text-base font-semibold text-soft-ink">Foto do Set</h4>
+          <span class="text-[11px] font-semibold text-soft-faint">Clique na imagem para ampliar</span>
+        </div>
+        <div class="grid grid-cols-1 ${fotos.length > 1 ? "sm:grid-cols-2" : ""} gap-3.5">
+          ${fotos.map((f, idx) => `
+            <button
+              type="button"
+              onclick="MasterlistPublico.abrirFotoLightbox(${idx}, this.querySelector('img'))"
+              class="ml-set-photo group relative w-full overflow-hidden rounded-2xl bg-soft-bg border border-soft-divider hover:border-soft-pink-border cursor-zoom-in block">
+              <img
+                src="${esc(f.url)}"
+                alt="Foto do set — ${esc(ceg.cegNome)}"
+                loading="lazy"
+                class="w-full max-h-[520px] object-contain mx-auto transition-transform duration-300 group-hover:scale-[1.02]">
+            </button>`).join("")}
+        </div>
+      </div>` : `
+      <div class="bg-white rounded-3xl border border-soft-border shadow-card p-6 text-center text-xs font-semibold text-soft-faint">
+        Foto do set ainda não cadastrada para esta CEG.
+      </div>`;
+
+    const nomeJs = String(ceg.cegNome || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+
+    corpo.innerHTML = `
+      <div class="space-y-4">
+        <div class="bg-white rounded-[28px] border border-soft-border shadow-card p-5 sm:p-6 relative overflow-hidden space-y-3.5">
+          <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r ${ehInter ? "from-soft-lilac-pastel via-soft-pink-pastel to-soft-blue-pastel" : "from-soft-blue-pastel via-soft-pink-pastel to-soft-yellow-pastel"}"></div>
+
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="space-y-1.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                ${badgeTipo}
+                ${badgeSt}
+              </div>
+              <h3 class="font-display text-2xl sm:text-3xl font-semibold text-soft-ink leading-tight">${esc(ceg.cegNome)}</h3>
+            </div>
+
+            <button
+              type="button"
+              data-ripple
+              onclick="MasterlistPublico.abrirCeg('${ceg.cegTipo}', ${ceg.sheetId}, '${nomeJs}', true)"
+              class="btn-interactive text-xs font-bold text-soft-blue-deep bg-soft-blue-soft hover:bg-soft-blue-pastel/60 border border-soft-blue-border px-3.5 py-2 rounded-full cursor-pointer shrink-0">
+              Sincronizar aba
+            </button>
+          </div>
+
+          ${prazosHtml.length > 0 ? `<div class="flex flex-wrap gap-2 pt-1">${prazosHtml.join("")}</div>` : ``}
+
+          <div class="pt-2 border-t border-soft-divider flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <p class="text-xs font-semibold text-soft-muted">
+              ${ceg.totalParticipantes} ${ceg.totalParticipantes === 1 ? "participante" : "participantes"} •
+              <strong class="text-soft-mint-deep">${ceg.parcelasPagas}/${ceg.totalParcelas}</strong> pagamentos confirmados
+            </p>
+            <input
+              type="text"
+              value="${esc(filtroBuscaParticipante)}"
+              oninput="MasterlistPublico.atualizarBuscaParticipante(this.value)"
+              placeholder="Buscar @ ou item nesta CEG..."
+              class="w-full sm:w-64 rounded-full border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-4 py-1.5 text-xs font-semibold text-soft-ink">
+          </div>
+        </div>
+
+        <div id="mlDetalheBlocos" class="space-y-4">
+          ${montarHtmlBlocos(ceg)}
+        </div>
+
+        ${fotosHtml}
+      </div>`;
+  }
+
+  function abrirFotoLightbox(idx, imgEl) {
+    if (!fotosLightboxAtual || fotosLightboxAtual.length === 0) return;
+    if (typeof abrirLightbox === "function") {
+      abrirLightbox(fotosLightboxAtual, idx, imgEl);
+    }
+  }
+
+  return {
+    inicializar,
+    carregarIndice,
+    filtrarTipo,
+    filtrarStatus,
+    atualizarBusca,
+    abrirCeg,
+    voltarParaLista,
+    atualizarBuscaParticipante,
+    abrirFotoLightbox
+  };
+})();
