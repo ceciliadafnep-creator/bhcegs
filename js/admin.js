@@ -239,7 +239,7 @@ const AdminPanel = (() => {
      ========================================== */
   function trocarAba(aba, silencioso = false) {
     if (!silencioso) SoundFX.play("filter");
-    const abas = ["comprovantes", "inadimplencia", "fotos", "sobras", "repasses-joiners", "repasses", "equipe", "logs", "acessos"];
+    const abas = ["comprovantes", "inadimplencia", "masterlist", "sobras", "repasses-joiners", "repasses", "equipe", "logs", "acessos"];
     if (!abas.includes(aba)) aba = "comprovantes";
     abaAtual = aba;
 
@@ -257,7 +257,7 @@ const AdminPanel = (() => {
 
     if (aba === "comprovantes") carregarComprovantes(statusComprovanteAtual);
     else if (aba === "inadimplencia" && typeof AdminInadimplencia !== "undefined") AdminInadimplencia.inicializar();
-    else if (aba === "fotos") inicializarAbaFotos();
+    else if (aba === "masterlist" && typeof AdminMasterlist !== "undefined") AdminMasterlist.inicializar();
     else if (aba === "sobras") inicializarAbaSobras();
     else if (aba === "repasses-joiners") carregarRepassesJoinersAdmin();
     else if (aba === "repasses") carregarRepassesAdmin();
@@ -1648,8 +1648,8 @@ const AdminPanel = (() => {
     });
   }
 
-  return {
-    getTokenInter, postApi, pedirConfirmacao,
+ return {
+  getTokenInter, getTokenNac, postApi, lerArquivoBase64, pedirConfirmacao,
     abrir, fazerLogin, sair, trocarAba, executarConfirmacao, formatarWhatsappInput,
     carregarComprovantes, visualizarComprovante, aprovarComprovante, rejeitarComprovante,
     inicializarAbaFotos, carregarFotosCegAdmin, enviarFotoCeg, renomearFotoCeg, excluirFotoCeg,
