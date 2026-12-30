@@ -982,3 +982,26 @@ body {
   opacity: 0.65;
   cursor: not-allowed;
 }
+
+/* ==========================================
+   MASTERLIST — LARGURA EXPANDIDA NA TABELA
+   ========================================== */
+div.max-w-5xl:has(#paginaInterna:not(.hidden) #view-masterlist:not(.hidden) #mlWrapDetalhe:not(.hidden)) {
+  max-width: 90rem; /* 1440px em telas maiores, sem alterar o resto do site */
+}
+
+.ml-table th,
+.ml-table td {
+  padding-left: 0.65rem;
+  padding-right: 0.65rem;
+}
+
+.ml-table th:first-child,
+.ml-table td:first-child {
+  padding-left: 1rem;
+}
+
+.ml-table th:last-child,
+.ml-table td:last-child {
+  padding-right: 1rem;
+}
