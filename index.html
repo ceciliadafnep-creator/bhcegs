@@ -2721,6 +2721,26 @@
     </form>
   </div>
 
+  <!-- MODAL ADMIN: CONFIRMAR REPASSE AUTOMÁTICO -->
+  <div id="modalAdminConfirmarRepasse" onclick="if(event.target === this) fecharModalSuave('modalAdminConfirmarRepasse')" class="modal-backdrop hidden fixed inset-0 bg-[#432D3A]/50 z-[75] flex items-center justify-center p-3 sm:p-5">
+    <div class="modal-panel bg-white rounded-[28px] max-w-lg w-full border border-soft-border shadow-modal overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 bg-gradient-to-r from-soft-mint-soft/80 via-soft-bg to-soft-pink-soft/60 border-b border-soft-divider flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-display text-base font-semibold text-soft-ink">Confirmar Repasse na Planilha</h3>
+          <p id="admConfRepSub" class="text-[11px] font-semibold text-soft-muted">Revise as alterações antes de confirmar</p>
+        </div>
+        <button type="button" onclick="fecharModalSuave('modalAdminConfirmarRepasse')" class="w-8 h-8 rounded-xl bg-white border border-soft-border text-soft-muted cursor-pointer">✕</button>
+      </div>
+      <div id="admConfRepCorpo" class="p-5 overflow-y-auto custom-scroll space-y-3 text-xs"></div>
+      <div class="px-5 py-4 bg-white border-t border-soft-divider grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="fecharModalSuave('modalAdminConfirmarRepasse')" class="btn-interactive bg-soft-bg text-soft-ink border border-soft-border font-display text-sm py-2.5 rounded-2xl cursor-pointer">Cancelar</button>
+        <button type="button" id="btnAdmConfRepExecutar" onclick="AdminPanel.executarConfirmacaoRepasse()" class="btn-interactive btn-sheen bg-soft-mint hover:bg-soft-mint-deep text-white font-display text-sm py-2.5 rounded-2xl cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+          Confirmar repasse
+        </button>
+      </div>
+    </div>
+  </div>
+
 <!-- Scripts Modulares -->
   <script src="./js/config.js" defer></script>
   <script src="./js/sounds.js" defer></script>
@@ -2732,6 +2752,6 @@
   <script src="./js/app.js?v=3" defer></script>
   <script src="./js/inadimplencia.js?v=2" defer></script>
   <script src="./js/admin-masterlist.js?v=1" defer></script>
-  <script src="./js/admin.js?v=4" defer></script>
+  <script src="./js/admin.js?v=5" defer></script>
 </body>
 </html>
