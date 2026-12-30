@@ -656,12 +656,12 @@ const MasterlistPublico = (() => {
           <h4 class="font-display text-base font-semibold text-soft-ink">Foto do Set</h4>
           <span class="text-[11px] font-semibold text-soft-faint">Clique na imagem para ampliar</span>
         </div>
-        <div class="grid grid-cols-1 ${lista.length > 1 ? "sm:grid-cols-2" : ""} gap-3.5">
+        <div class="flex flex-wrap justify-center gap-3.5">
           ${lista.map((f, idx) => `
             <button
               type="button"
               onclick="MasterlistPublico.abrirFotoLightbox(${idx}, this.querySelector('img'))"
-              class="ml-set-photo group relative w-full overflow-hidden rounded-2xl bg-soft-bg border border-soft-divider hover:border-soft-pink-border cursor-zoom-in block">
+              class="ml-set-photo group relative w-full ${lista.length > 1 ? "sm:w-[calc(50%-0.4375rem)]" : ""} overflow-hidden rounded-2xl bg-soft-bg border border-soft-divider hover:border-soft-pink-border cursor-zoom-in block">
               <img
                 src="${esc(f.url)}"
                 alt="Foto do set — ${esc(cegNome)}"
