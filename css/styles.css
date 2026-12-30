@@ -986,8 +986,9 @@ body {
 /* ==========================================
    MASTERLIST — LARGURA EXPANDIDA NA TABELA
    ========================================== */
-div.max-w-5xl:has(#paginaInterna:not(.hidden) #view-masterlist:not(.hidden) #mlWrapDetalhe:not(.hidden)) {
-  max-width: 90rem; /* 1440px em telas maiores, sem alterar o resto do site */
+div.max-w-5xl:has(#paginaInterna:not(.hidden) #view-masterlist:not(.hidden) #mlWrapDetalhe:not(.hidden)),
+div.max-w-5xl:has(#painelAdmin:not(.hidden) #adm-sec-masterlist:not(.hidden)) {
+  max-width: 90rem;
 }
 
 .ml-table th,
