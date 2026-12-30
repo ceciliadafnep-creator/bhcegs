@@ -803,7 +803,7 @@
       <div class="bg-white rounded-3xl border border-soft-border shadow-card p-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
         <button type="button" data-ripple id="adm-tab-comprovantes" onclick="AdminPanel.trocarAba('comprovantes')">Comprovantes</button>
         <button type="button" data-ripple id="adm-tab-inadimplencia" onclick="AdminPanel.trocarAba('inadimplencia')">Inadimplência</button>
-        <button type="button" data-ripple id="adm-tab-fotos" onclick="AdminPanel.trocarAba('fotos')">Fotos CEGs</button>
+        <button type="button" data-ripple id="adm-tab-masterlist" onclick="AdminPanel.trocarAba('masterlist')">Masterlist</button>
         <button type="button" data-ripple id="adm-tab-sobras" onclick="AdminPanel.trocarAba('sobras')">Gerenciar sobras de CEGs</button>
         <button type="button" data-ripple id="adm-tab-repasses-joiners" onclick="AdminPanel.trocarAba('repasses-joiners')">Repasses de Joiners</button>
         <button type="button" data-ripple id="adm-tab-repasses" onclick="AdminPanel.trocarAba('repasses')">Repasses</button>
@@ -917,23 +917,51 @@
         <div id="inadConteudoPrincipal"></div>
       </div>
 
-      <!-- ABA FOTOS CEGS -->
-      <div id="adm-sec-fotos" class="hidden space-y-4">
-        <div class="bg-white rounded-3xl border border-soft-border p-5 shadow-card space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <select id="admFotoTipo" onchange="AdminPanel.inicializarAbaFotos()" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-bold text-soft-ink">
-              <option value="nacional">CEGs Nacionais</option>
-              <option value="inter">CEGs Internacionais</option>
-            </select>
-            <select id="admFotoCegSelect" onchange="AdminPanel.carregarFotosCegAdmin()" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-bold text-soft-ink"></select>
-            <input type="text" id="admFotoSubpasta" placeholder="Subpasta/@ (opcional)" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+      <!-- ABA MASTERLIST (GESTÃO COMPLETA + FOTOS DO SET) -->
+      <div id="adm-sec-masterlist" class="hidden space-y-4">
+        <div class="bg-white rounded-[28px] border border-soft-border shadow-card p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div>
+              <h3 class="font-display text-base font-semibold text-soft-ink">Gestão da Masterlist &amp; Fotos dos Sets</h3>
+              <p class="text-[11px] text-soft-muted">Edite pagamentos, prazos, participantes e fotos diretamente nas planilhas oficiais.</p>
+            </div>
+            <button type="button" id="btnAdmMlAtualizar" data-ripple onclick="AdminMasterlist.carregarIndice(true)" class="btn-interactive text-xs font-bold text-soft-blue-deep bg-soft-blue-soft hover:bg-soft-blue-pastel/60 border border-soft-blue-border px-4 py-2 rounded-full cursor-pointer">
+              Atualizar
+            </button>
           </div>
-          <div class="flex flex-col sm:flex-row gap-2.5 items-center">
-            <input type="file" id="admFotoArquivo" accept="image/*" multiple class="flex-1 text-xs text-soft-muted">
-            <button type="button" data-ripple id="btnAdmUploadFoto" onclick="AdminPanel.enviarFotoCeg()" class="btn-interactive btn-sheen bg-soft-pink text-white text-xs font-bold px-5 py-2.5 rounded-full shadow-soft-btn cursor-pointer">Enviar Foto(s)</button>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="adm-ml-tab-todos" onclick="AdminMasterlist.filtrarTipo('todos')" class="btn-interactive inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full border cursor-pointer bg-soft-pink text-white border-soft-pink shadow-soft-btn">
+              <span>Todas</span>
+              <span id="admMlCountTodos" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/25 tabular-nums">0</span>
+            </button>
+            <button type="button" id="adm-ml-tab-nacional" onclick="AdminMasterlist.filtrarTipo('nacional')" class="btn-interactive inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full border cursor-pointer bg-soft-bg text-soft-muted border-soft-border">
+              <span>Nacionais</span>
+              <span id="admMlCountNac" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white text-soft-blue-deep tabular-nums">0</span>
+            </button>
+            <button type="button" id="adm-ml-tab-inter" onclick="AdminMasterlist.filtrarTipo('inter')" class="btn-interactive inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full border cursor-pointer bg-soft-bg text-soft-muted border-soft-border">
+              <span>Internacionais</span>
+              <span id="admMlCountInter" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white text-soft-lilac-deep tabular-nums">0</span>
+            </button>
+          </div>
+
+          <div id="admMlAvisoFonte" class="hidden bg-soft-yellow-soft border border-soft-yellow-border text-soft-yellow-deep rounded-2xl px-3.5 py-2 text-xs font-semibold"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <select id="admMlSelectCeg" onchange="AdminMasterlist.selecionarDropdown(this.value)" class="sm:col-span-2 ml-select w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-lilac focus:outline-none px-4 py-2.5 text-xs font-bold text-soft-ink cursor-pointer">
+              <option value="">Carregando CEGs...</option>
+            </select>
+            <select id="admMlFiltroStatus" onchange="AdminMasterlist.filtrarStatus(this.value)" class="ml-select w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-4 py-2.5 text-xs font-bold text-soft-ink cursor-pointer">
+              <option value="todos">Todos os status</option>
+            </select>
           </div>
         </div>
-        <div id="admListaFotosCeg" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+
+        <div id="admMlConteudo">
+          <div class="bg-white rounded-3xl border border-soft-border p-10 text-center text-xs font-semibold text-soft-muted shadow-card">
+            Selecione uma CEG acima para gerenciar pagamentos, prazos, participantes e fotos do set.
+          </div>
+        </div>
       </div>
 
       <!-- ABA GERENCIAR SOBRAS DE CEGs -->
@@ -2669,6 +2697,56 @@
     </div>
   </div>
 
+  <!-- MODAL ADMIN MASTERLIST: ADICIONAR / EDITAR PARTICIPANTE -->
+  <div id="modalAdminMlLinha" onclick="if(event.target === this) fecharModalSuave('modalAdminMlLinha')" class="modal-backdrop hidden fixed inset-0 bg-[#432D3A]/50 z-[70] flex items-center justify-center p-3 sm:p-5">
+    <form onsubmit="AdminMasterlist.salvarModalLinha(event)" class="modal-panel bg-white rounded-[28px] max-w-lg w-full border border-soft-border shadow-modal overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 bg-soft-blush border-b border-soft-divider flex items-center justify-between gap-3">
+        <div>
+          <h3 id="admMlLinhaTitulo" class="font-display text-base font-semibold text-soft-ink">Participante</h3>
+          <p id="admMlLinhaSub" class="text-[11px] font-semibold text-soft-muted"></p>
+        </div>
+        <button type="button" onclick="fecharModalSuave('modalAdminMlLinha')" class="w-8 h-8 rounded-xl bg-white border border-soft-border text-soft-muted cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto custom-scroll space-y-3.5">
+        <div>
+          <label for="admMlLinhaJoiner" class="block text-[11px] font-bold text-soft-ink mb-1">Joiner (Nome + @) *</label>
+          <input type="text" id="admMlLinhaJoiner" required placeholder="Ex: Nome @user" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2 text-xs font-semibold text-soft-ink">
+        </div>
+        <div>
+          <label for="admMlLinhaItem" class="block text-[11px] font-bold text-soft-ink mb-1">Item / Claims</label>
+          <textarea id="admMlLinhaItem" rows="2" placeholder="Ex: 14, 22 e 35" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2 text-xs font-semibold text-soft-ink"></textarea>
+        </div>
+        <div id="admMlLinhaValoresWrap" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <p id="admMlLinhaErro" class="hidden text-xs font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border rounded-xl px-3 py-2"></p>
+      </div>
+      <div class="px-5 py-4 bg-white border-t border-soft-divider grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="fecharModalSuave('modalAdminMlLinha')" class="btn-interactive bg-soft-bg text-soft-ink border border-soft-border font-display text-sm py-2.5 rounded-2xl cursor-pointer">Cancelar</button>
+        <button type="submit" id="btnAdmMlSalvarLinha" class="btn-interactive btn-sheen bg-soft-pink hover:bg-soft-pink-hover text-white font-display text-sm py-2.5 rounded-2xl shadow-soft-btn cursor-pointer">Salvar na planilha</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL ADMIN MASTERLIST: EDITAR STATUS E PRAZOS -->
+  <div id="modalAdminMlCabecalho" onclick="if(event.target === this) fecharModalSuave('modalAdminMlCabecalho')" class="modal-backdrop hidden fixed inset-0 bg-[#432D3A]/50 z-[70] flex items-center justify-center p-3 sm:p-5">
+    <form onsubmit="AdminMasterlist.salvarModalCabecalho(event)" class="modal-panel bg-white rounded-[28px] max-w-lg w-full border border-soft-border shadow-modal overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 bg-soft-lilac-soft/70 border-b border-soft-divider flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-display text-base font-semibold text-soft-ink">Editar Status e Prazos</h3>
+          <p id="admMlCabSub" class="text-[11px] font-semibold text-soft-muted"></p>
+        </div>
+        <button type="button" onclick="fecharModalSuave('modalAdminMlCabecalho')" class="w-8 h-8 rounded-xl bg-white border border-soft-border text-soft-muted cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto custom-scroll space-y-3">
+        <div id="admMlCabCamposWrap" class="space-y-3"></div>
+        <p id="admMlCabErro" class="hidden text-xs font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border rounded-xl px-3 py-2"></p>
+      </div>
+      <div class="px-5 py-4 bg-white border-t border-soft-divider grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="fecharModalSuave('modalAdminMlCabecalho')" class="btn-interactive bg-soft-bg text-soft-ink border border-soft-border font-display text-sm py-2.5 rounded-2xl cursor-pointer">Cancelar</button>
+        <button type="submit" id="btnAdmMlSalvarCab" class="btn-interactive btn-sheen bg-soft-lilac hover:bg-soft-lilac-deep text-white font-display text-sm py-2.5 rounded-2xl cursor-pointer">Salvar cabeçalho</button>
+      </div>
+    </form>
+  </div>
+
 <!-- Scripts Modulares -->
   <script src="./js/config.js" defer></script>
   <script src="./js/sounds.js" defer></script>
@@ -2679,6 +2757,7 @@
   <script src="./js/app.js?v=3" defer></script>
   <script src="./js/masterlist.js?v=3" defer></script>
   <script src="./js/inadimplencia.js?v=2" defer></script>
-  <script src="./js/admin.js?v=3" defer></script>
+  <script src="./js/admin-masterlist.js?v=1" defer></script>
+  <script src="./js/admin.js?v=4" defer></script>
 </body>
 </html>
