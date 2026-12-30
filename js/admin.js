@@ -30,6 +30,9 @@ const AdminPanel = (() => {
   let rjModalModo = "aprovar"; // 'aprovar' | 'editar'
   let rjModalAnuncioId = "";
 
+  /* Estado do modal de confirmação automática de Repasse */
+  let repasseConfirmIdAtual = "";
+
   function getTokenInter() { return sessionStorage.getItem(KEY_TOK_INTER) || ""; }
   function getTokenNac() { return sessionStorage.getItem(KEY_TOK_NAC) || ""; }
   function getAdminName() { return sessionStorage.getItem(KEY_ADMIN_NAME) || "Admin"; }
@@ -457,7 +460,7 @@ const AdminPanel = (() => {
   }
 
   /* ==========================================
-     2. FOTOS DAS CEGs
+     2. FOTOS DAS CEGs (LEGADO — SUBSTITUÍDO POR AdminMasterlist)
      ========================================== */
   async function inicializarAbaFotos() {
     const tipo = document.getElementById("admFotoTipo")?.value || "nacional";
@@ -1203,7 +1206,7 @@ const AdminPanel = (() => {
   }
 
   /* ==========================================
-     5. REPASSES COMBINADOS (ACOMPANHAMENTO MANUAL)
+     5. REPASSES COMBINADOS (ACOMPANHAMENTO + CONFIRMAÇÃO AUTOMÁTICA)
      ========================================== */
   function badgeStatusRepasse(status) {
     const mapa = {
@@ -1344,7 +1347,11 @@ const AdminPanel = (() => {
                 <textarea id="admRepObs_${idx}" rows="2" placeholder="Anote aqui o andamento manual na planilha..." class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-semibold text-soft-ink">${escaparHtml(r.observacoes)}</textarea>
               </div>
             </div>
-            <div class="flex justify-end">
+            <div class="flex flex-wrap justify-end gap-2">
+              ${(r.status === "Pendente" || r.status === "Em análise") ? `
+                <button type="button" data-ripple onclick="AdminPanel.abrirPreviaRepasse('${r.id}')" class="btn-interactive btn-sheen bg-soft-mint hover:bg-soft-mint-deep text-white text-xs font-bold px-4 py-2 rounded-full cursor-pointer">
+                  Confirmar repasse
+                </button>` : ``}
               <button type="button" data-ripple id="btnAdmSalvarRep_${idx}" onclick="AdminPanel.salvarRepasseAdmin(${idx})" class="btn-interactive btn-sheen bg-soft-pink text-white text-xs font-bold px-4 py-2 rounded-full shadow-soft-btn cursor-pointer">
                 Salvar acompanhamento
               </button>
@@ -1388,6 +1395,119 @@ const AdminPanel = (() => {
         btn.disabled = false;
         btn.textContent = "Salvar acompanhamento";
       }
+    }
+  }
+
+  async function abrirPreviaRepasse(id) {
+    SoundFX.play("click");
+    repasseConfirmIdAtual = id;
+
+    const corpo = document.getElementById("admConfRepCorpo");
+    const sub = document.getElementById("admConfRepSub");
+    const btn = document.getElementById("btnAdmConfRepExecutar");
+
+    if (sub) sub.textContent = `Protocolo ${id}`;
+    if (corpo) corpo.innerHTML = `<div class="py-8 text-center text-xs font-semibold text-soft-muted">Validando CEG, itens e linhas na planilha oficial...</div>`;
+    if (btn) { btn.disabled = true; btn.textContent = "Validando..."; }
+
+    abrirModalSuave("modalAdminConfirmarRepasse");
+
+    try {
+      const res = await postApi(API_URL_INTER, {
+        action: "adminPreviaRepasse",
+        token: getTokenInter(),
+        id
+      });
+
+      if (!res.sucesso || !res.previa) {
+        SoundFX.play("error");
+        if (corpo) {
+          corpo.innerHTML = `
+            <div class="bg-soft-pink-soft border border-soft-pink text-soft-pink-deep rounded-2xl p-4 space-y-1.5">
+              <p class="font-bold">Não foi possível automatizar este repasse</p>
+              <p class="leading-relaxed">${escaparHtml(res.erro || "Erro ao validar na planilha.")}</p>
+              ${res.requerRevisaoManual ? `<p class="text-[11px] font-bold pt-1">Nenhuma célula foi alterada. Faça a conferência manual na planilha.</p>` : ``}
+            </div>`;
+        }
+        if (btn) { btn.disabled = true; btn.textContent = "Revisão manual"; }
+        return;
+      }
+
+      const p = res.previa;
+      const avisosHtml = (p.avisos && p.avisos.length > 0)
+        ? `<div class="bg-soft-yellow-soft border border-soft-yellow-border text-soft-yellow-deep rounded-2xl p-3 space-y-1 font-semibold">${p.avisos.map(a => `<p>⚠️ ${escaparHtml(a)}</p>`).join("")}</div>`
+        : ``;
+
+      if (corpo) {
+        corpo.innerHTML = `
+          <div class="bg-soft-blush/70 border border-soft-pink-border rounded-2xl p-3.5 space-y-1">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-soft-pink-deep">CEG &amp; Itens Transferidos</p>
+            <p class="font-display text-sm font-semibold text-soft-ink">${escaparHtml(p.cegNome)} <span class="text-[11px] font-bold text-soft-muted">(${p.cegTipo === "inter" ? "Internacional" : "Nacional"})</span></p>
+            <p class="font-bold text-soft-pink-deep">Itens: ${escaparHtml(p.itensTransferidos)}</p>
+          </div>
+
+          <div class="bg-soft-bg border border-soft-divider rounded-2xl p-3.5 space-y-1">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-soft-blue-deep">Origem — ${escaparHtml(p.origemJoiner)} (Linha #${p.origemRow})</p>
+            <p class="text-soft-muted"><strong>Antes:</strong> ${escaparHtml(p.origemAntes)}</p>
+            <p class="text-soft-ink"><strong>Depois:</strong> <span class="${p.arquivarOrigem ? "text-rose-700 font-bold" : "font-bold"}">${escaparHtml(p.origemDepois)}</span></p>
+          </div>
+
+          <div class="bg-soft-bg border border-soft-divider rounded-2xl p-3.5 space-y-1">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-soft-lilac-deep">Destinatário — ${escaparHtml(p.destinoJoiner)} (${p.destinoExiste ? "Linha #" + p.destinoRow : "Nova linha #" + p.destinoRow})</p>
+            <p class="text-soft-muted"><strong>Antes:</strong> ${escaparHtml(p.destinoAntes)}</p>
+            <p class="text-soft-mint-deep"><strong>Depois:</strong> <strong>${escaparHtml(p.destinoDepois)}</strong></p>
+          </div>
+
+          <div class="bg-soft-blue-soft/70 border border-soft-blue-border text-soft-blue-deep rounded-2xl p-3 font-semibold leading-relaxed">
+            ${escaparHtml(p.acaoValorDestino)}
+          </div>
+
+          ${avisosHtml}`;
+      }
+
+      if (btn) { btn.disabled = false; btn.textContent = "Confirmar repasse"; }
+    } catch (err) {
+      SoundFX.play("error");
+      if (corpo) corpo.innerHTML = `<div class="bg-soft-pink-soft border border-soft-pink text-soft-pink-deep rounded-2xl p-4 font-bold">Erro: ${escaparHtml(err.message)}</div>`;
+      if (btn) { btn.disabled = true; btn.textContent = "Indisponível"; }
+    }
+  }
+
+  async function executarConfirmacaoRepasse() {
+    if (!repasseConfirmIdAtual) return;
+    const btn = document.getElementById("btnAdmConfRepExecutar");
+    const corpo = document.getElementById("admConfRepCorpo");
+
+    if (btn) { btn.disabled = true; btn.textContent = "Aplicando na planilha..."; }
+
+    try {
+      const res = await postApi(API_URL_INTER, {
+        action: "adminConfirmarRepasse",
+        token: getTokenInter(),
+        id: repasseConfirmIdAtual
+      });
+
+      if (!res.sucesso) {
+        SoundFX.play("error");
+        if (corpo) {
+          corpo.innerHTML += `<div class="bg-soft-pink-soft border border-soft-pink text-soft-pink-deep rounded-2xl p-3 font-bold">${escaparHtml(res.erro || "Erro ao executar repasse.")}</div>`;
+        }
+        mostrarToast(res.erro || "Não foi possível concluir o repasse.", "erro");
+        if (btn) { btn.disabled = false; btn.textContent = "Tentar novamente"; }
+        return;
+      }
+
+      repassesCache = res.repasses || repassesCache;
+      try { sessionStorage.removeItem("bighug_ml_indice_v2"); } catch (e) {}
+      SoundFX.play("success");
+      fecharModalSuave("modalAdminConfirmarRepasse");
+      mostrarToast("Repasse aplicado na planilha e marcado como Concluído!", "sucesso");
+      atualizarBotoesFiltroRepasse();
+      renderizarRepassesAdmin();
+    } catch (err) {
+      SoundFX.play("error");
+      mostrarToast("Erro: " + err.message, "erro");
+      if (btn) { btn.disabled = false; btn.textContent = "Confirmar repasse"; }
     }
   }
 
@@ -1648,8 +1768,8 @@ const AdminPanel = (() => {
     });
   }
 
- return {
-  getTokenInter, getTokenNac, postApi, lerArquivoBase64, pedirConfirmacao,
+  return {
+    getTokenInter, getTokenNac, postApi, lerArquivoBase64, pedirConfirmacao,
     abrir, fazerLogin, sair, trocarAba, executarConfirmacao, formatarWhatsappInput,
     carregarComprovantes, visualizarComprovante, aprovarComprovante, rejeitarComprovante,
     inicializarAbaFotos, carregarFotosCegAdmin, enviarFotoCeg, renomearFotoCeg, excluirFotoCeg,
@@ -1657,7 +1777,7 @@ const AdminPanel = (() => {
     prepararEdicaoSobra, salvarSobraAdmin, carregarSobrasAdmin, filtrarSobrasAdmin, alterarStatusSobra,
     carregarRepassesJoinersAdmin, filtrarRepassesJoinersAdmin, abrirModalAprovarRepasseJoiner,
     salvarModalRepasseJoiner, alterarStatusRepasseJoiner,
-    carregarRepassesAdmin, filtrarRepassesAdmin, salvarRepasseAdmin,
+    carregarRepassesAdmin, filtrarRepassesAdmin, salvarRepasseAdmin, abrirPreviaRepasse, executarConfirmacaoRepasse,
     carregarEquipeAdmin, prepararEdicaoMembro, limparFormMembro, salvarMembroEquipe, moverMembro, excluirMembro,
     carregarLogsAdmin,
     carregarUsuariosAdmin, salvarUsuarioAdmin, excluirUsuarioAdmin
