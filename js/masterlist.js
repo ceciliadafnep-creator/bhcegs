@@ -445,9 +445,7 @@ const MasterlistPublico = (() => {
         </div>
 
         <div class="pt-2.5 border-t border-soft-divider w-full flex items-center justify-between">
-          <div class="flex gap-1.5">
-            ${c.temFrete ? `<span class="text-[10px] font-bold text-soft-muted bg-soft-bg border border-soft-border px-2 py-0.5 rounded-full">Frete</span>` : ``}
-            ${c.temTaxa ? `<span class="text-[10px] font-bold text-soft-yellow-deep bg-soft-yellow-soft border border-soft-yellow-border px-2 py-0.5 rounded-full">Taxa RF</span>` : ``}
+          <div class="flex gap-1.5"
             ${c.layoutCompativel === false ? `<span class="text-[10px] font-bold text-soft-yellow-deep bg-soft-yellow-soft border border-soft-yellow-border px-2 py-0.5 rounded-full">Conferir layout</span>` : ``}
           </div>
           <span class="text-[11px] font-bold text-soft-pink-deep group-hover:translate-x-0.5 transition-transform">Ver tabela →</span>
