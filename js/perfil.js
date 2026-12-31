@@ -214,8 +214,20 @@ const PerfilUsuario = (() => {
 
     const bannerEl = document.getElementById("pfBannerBg");
     if (bannerEl) {
-      const bUrl = conta.perfil && conta.perfil.bannerUrl;
-      bannerEl.style.backgroundImage = bUrl ? `url('${bUrl.replace(/'/g, "\\'")}')` : "";
+      const bUrl = (conta.perfil && conta.perfil.bannerUrl) || "";
+      bannerEl.style.backgroundImage = "";
+      let imgEl = bannerEl.querySelector("img.pf-banner-img");
+      if (bUrl) {
+        if (!imgEl) {
+          imgEl = document.createElement("img");
+          imgEl.className = "pf-banner-img";
+          imgEl.alt = "Banner do perfil";
+          bannerEl.insertBefore(imgEl, bannerEl.firstChild);
+        }
+        imgEl.src = bUrl;
+      } else if (imgEl) {
+        imgEl.remove();
+      }
     }
 
     const avatarEl = document.getElementById("pfAvatarBox");
@@ -237,10 +249,14 @@ const PerfilUsuario = (() => {
     if (nomeEl) nomeEl.textContent = conta.nome || "Minihug";
     if (handleEl) handleEl.textContent = "@" + (conta.handleOficial || "");
     if (bioEl) {
-      const bio = String((conta.perfil && conta.perfil.bio) || "").replace(/\r\n/g, "\n");
+      const bio = String((conta.perfil && conta.perfil.bio) || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
       bioEl.style.whiteSpace = "pre-wrap";
       bioEl.style.wordBreak = "break-word";
-      bioEl.textContent = bio || "Adicione uma bio curta em Editar perfil para deixar sua página com a sua cara.";
+      if (bio) {
+        bioEl.innerHTML = escaparHtml(bio).replace(/\n/g, "<br>");
+      } else {
+        bioEl.textContent = "Adicione uma bio curta em Editar perfil para deixar sua página com a sua cara.";
+      }
       bioEl.classList.toggle("italic", !bio);
       bioEl.style.opacity = bio ? "1" : "0.65";
     }
