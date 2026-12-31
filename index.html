@@ -1248,17 +1248,42 @@
 
       <!-- ABA ACESSOS / STAFF -->
       <div id="adm-sec-acessos" class="hidden space-y-4">
-        <div class="bg-white rounded-3xl border border-soft-border p-5 shadow-card space-y-3">
+        <div class="bg-white rounded-3xl border border-soft-border p-5 shadow-card space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input type="text" id="admUsrLogin" placeholder="Usuário de login (ex: seuuser)" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold">
             <input type="text" id="admUsrNome" placeholder="Nome exibido no histórico" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold">
             <input type="text" id="admUsrCargo" placeholder="Cargo (ex: Staff, GOM)" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold">
-            <input type="password" id="admUsrSenha" placeholder="Senha individual (mín. 4 caracteres)" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold">
+            <input type="password" id="admUsrSenha" placeholder="Senha individual (deixe vazio ao editar)" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold">
           </div>
-          <div class="flex justify-end">
+
+          <div class="bg-soft-bg/75 border border-soft-border rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs font-bold text-soft-ink">Abas que esta Staff pode visualizar</p>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="AdminPanel.marcarTodasPermissoes(true)" class="text-[11px] font-bold text-soft-blue-deep bg-soft-blue-soft border border-soft-blue-border px-2.5 py-1 rounded-full cursor-pointer">Selecionar todas</button>
+                <button type="button" onclick="AdminPanel.marcarTodasPermissoes(false)" class="text-[11px] font-bold text-soft-muted bg-white border border-soft-border px-2.5 py-1 rounded-full cursor-pointer">Limpar</button>
+              </div>
+            </div>
+            <div id="admUsrPermsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-semibold text-soft-ink">
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" value="comprovantes" checked class="rounded border-soft-border text-soft-pink"><span>Comprovantes</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" value="inadimplencia" checked class="rounded border-soft-border text-soft-pink"><span>Inadimplência</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" value="consultar" checked class="rounded border-soft-border text-soft-pink"><span>Consultar @</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" value="masterlist" checked class="rounded border-soft-border text-soft-pink"><span>Masterlist</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" value="sobras" checked class="rounded border-soft-border text-soft-pink"><span>Sobras de CEGs</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" value="repasses-joiners" checked class="rounded border-soft-border text-soft-pink"><span>Lojinha - Joiners</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" value="repasses" checked class="rounded border-soft-border text-soft-pink"><span>Repasses</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" value="usuarios" checked class="rounded border-soft-border text-soft-pink"><span>Usuários cadastrados</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" value="equipe" checked class="rounded border-soft-border text-soft-pink"><span>Nossa equipe</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" value="logs" checked class="rounded border-soft-border text-soft-pink"><span>Histórico</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" value="acessos" checked class="rounded border-soft-border text-soft-pink"><span>Acessos</span></label>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <button type="button" onclick="AdminPanel.limparFormUsuarioAdmin()" class="adm-btn-ghost">Limpar</button>
             <button type="button" data-ripple id="btnAdmSalvarUsr" onclick="AdminPanel.salvarUsuarioAdmin()" class="btn-interactive btn-sheen bg-soft-pink text-white text-xs font-bold px-5 py-2.5 rounded-full shadow-soft-btn cursor-pointer">Salvar Acesso</button>
           </div>
-          <p class="text-[11px] text-soft-faint">Dica: para trocar sua própria senha, digite seu usuário no campo Usuário e coloque a nova senha.</p>
+          <p class="text-[11px] text-soft-faint">Dica: clique em <strong>Editar</strong> em qualquer integrante abaixo para ajustar as abas permitidas sem precisar trocar a senha.</p>
         </div>
         <div id="admListaUsuarios" class="space-y-2.5"></div>
       </div>
@@ -3454,6 +3479,38 @@
     </form>
   </div>
 
+  <!-- MODAL ADMIN: VER PERFIL DO USUÁRIO -->
+  <div id="modalAdminVerPerfil" onclick="if(event.target === this) fecharModalSuave('modalAdminVerPerfil')" class="modal-backdrop hidden fixed inset-0 bg-[#241620]/55 z-[80] flex items-center justify-center p-3 sm:p-5">
+    <div class="modal-panel bg-white rounded-[26px] max-w-lg w-full border border-soft-border shadow-modal overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="relative">
+        <div id="admVpBanner" class="w-full aspect-[3.8/1] bg-soft-pink-soft border-b border-soft-divider overflow-hidden"></div>
+        <button type="button" onclick="fecharModalSuave('modalAdminVerPerfil')" aria-label="Fechar" class="absolute top-3 right-3 w-8 h-8 rounded-xl bg-white/90 border border-soft-border text-soft-muted cursor-pointer flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="px-5 pb-5 overflow-y-auto custom-scroll space-y-4">
+        <div class="flex items-end justify-between gap-3 -mt-9 relative z-10">
+          <div class="flex items-end gap-3 min-w-0">
+            <div id="admVpAvatar" class="w-18 h-18 w-[72px] h-[72px] rounded-full bg-soft-pink-soft border-4 border-white shadow-card overflow-hidden flex items-center justify-center shrink-0"></div>
+            <div class="min-w-0 pb-0.5">
+              <h3 id="admVpNome" class="font-display text-lg font-semibold text-soft-ink truncate leading-tight">Minihug</h3>
+              <span id="admVpHandle" class="inline-block text-xs font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border px-2.5 py-0.5 rounded-full mt-1">@user</span>
+            </div>
+          </div>
+          <span id="admVpStatus" class="text-[10px] font-bold text-soft-mint-deep bg-soft-mint-soft border border-soft-mint-border px-2.5 py-1 rounded-full shrink-0">Ativo</span>
+        </div>
+
+        <p id="admVpBio" class="text-xs sm:text-sm text-soft-muted leading-relaxed whitespace-pre-wrap break-word bg-soft-bg border border-soft-divider rounded-2xl p-3.5"></p>
+
+        <div id="admVpMeta" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs bg-soft-bg border border-soft-divider rounded-2xl p-3.5"></div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-white border-t border-soft-divider flex items-center justify-end gap-2 shrink-0">
+        <button type="button" id="admVpBtnClaims" class="adm-btn-ghost">Ver Claims</button>
+        <button type="button" onclick="fecharModalSuave('modalAdminVerPerfil')" class="adm-btn-primary">Fechar</button>
+      </div>
+    </div>
+  </div>
+
 <!-- Scripts Modulares -->
   <script src="./js/config.js" defer></script>
   <script src="./js/sounds.js" defer></script>
@@ -3467,6 +3524,6 @@
   <script src="./js/perfil.js?v=7" defer></script>
   <script src="./js/inadimplencia.js?v=2" defer></script>
   <script src="./js/admin-masterlist.js?v=1" defer></script>
-  <script src="./js/admin.js?v=8" defer></script>
+  <script src="./js/admin.js?v=9" defer></script>
 </body>
 </html>
