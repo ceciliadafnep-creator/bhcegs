@@ -274,9 +274,11 @@
 
 .pf-bio {
   font-size: 13.5px;
-  line-height: 1.55;
+  line-height: 1.6;
   color: var(--pf-muted);
   max-width: 62ch;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 .pf-member-since {
