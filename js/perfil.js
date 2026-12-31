@@ -155,6 +155,7 @@ const PerfilUsuario = (() => {
   }
 
   function sairParaInicio() {
+    restaurarTemaSalvo();
     document.body.classList.remove("perfil-mode");
     aberto = false;
     editandoPerfil = false;
@@ -195,8 +196,18 @@ const PerfilUsuario = (() => {
     window.scrollTo({ top: 0, behavior: prefereMovimentoReduzido() ? "auto" : "smooth" });
   }
 
+  function restaurarTemaSalvo() {
+    const conta = BigHugAuth.getConta();
+    const temaSiteSalvo = (conta && conta.perfil && conta.perfil.temaSite) || "light";
+    const temaCorSalvo = (conta && conta.perfil && conta.perfil.temaCor) || "pink";
+    BigHugAuth.aplicarTemaSite(temaSiteSalvo);
+    const secPerfil = document.getElementById("view-perfil");
+    if (secPerfil) secPerfil.setAttribute("data-theme", temaCorSalvo);
+  }
+
   function fecharEdicao() {
     SoundFX.play("back");
+    restaurarTemaSalvo();
     alternarModoEdicao(false);
     window.scrollTo({ top: 0, behavior: prefereMovimentoReduzido() ? "auto" : "smooth" });
   }
@@ -306,6 +317,26 @@ const PerfilUsuario = (() => {
     const hidden = document.getElementById("pfCfgTema");
     if (hidden) hidden.value = temaId;
     renderizarSeletorTemas(temaId);
+  }
+
+  function atualizarBotoesTemaSite(temaSite) {
+    const val = (temaSite === "dark") ? "dark" : "light";
+    ["light", "dark"].forEach(k => {
+      const btn = document.getElementById(`pfSiteTheme-${k}`);
+      if (btn) {
+        btn.classList.toggle("is-selected", k === val);
+        btn.setAttribute("aria-pressed", k === val ? "true" : "false");
+      }
+    });
+  }
+
+  function selecionarTemaSitePreview(temaSite) {
+    SoundFX.play("click");
+    const val = (temaSite === "dark") ? "dark" : "light";
+    const hidden = document.getElementById("pfCfgTemaSite");
+    if (hidden) hidden.value = val;
+    atualizarBotoesTemaSite(val);
+    BigHugAuth.aplicarTemaSite(val);
   }
 
   /* ==========================================
@@ -656,11 +687,14 @@ const PerfilUsuario = (() => {
     setVal("pfCfgNome", conta.nome);
     setVal("pfCfgWhatsapp", conta.whatsapp);
     setVal("pfCfgBio", (conta.perfil && conta.perfil.bio) || "");
+    const temaSiteAtual = (conta.perfil && conta.perfil.temaSite === "dark") ? "dark" : "light";
     setVal("pfCfgTema", (conta.perfil && conta.perfil.temaCor) || "pink");
+    setVal("pfCfgTemaSite", temaSiteAtual);
     setVal("pfCfgEmailAtual", conta.email);
     const hBadge = document.getElementById("pfCfgHandleTravado");
     if (hBadge) hBadge.textContent = "@" + (conta.handleOficial || "");
     renderizarSeletorTemas((conta.perfil && conta.perfil.temaCor) || "pink");
+    atualizarBotoesTemaSite(temaSiteAtual);
   }
 
   async function salvarDadosPerfil(evt) {
@@ -672,6 +706,7 @@ const PerfilUsuario = (() => {
     const whatsapp = (document.getElementById("pfCfgWhatsapp")?.value || "").trim();
     const bio = String(document.getElementById("pfCfgBio")?.value || "").replace(/\r\n/g, "\n").trim();
     const temaCor = (document.getElementById("pfCfgTema")?.value || "pink").trim();
+    const temaSite = (document.getElementById("pfCfgTemaSite")?.value === "dark") ? "dark" : "light";
     const btn = document.getElementById("btnPfSalvarPerfil");
 
     if (btn) { btn.disabled = true; btn.textContent = "Salvando..."; }
@@ -683,7 +718,8 @@ const PerfilUsuario = (() => {
         nome,
         whatsapp,
         bio,
-        temaCor
+        temaCor,
+        temaSite
       });
       if (!res.sucesso) {
         SoundFX.play("error");
@@ -1104,6 +1140,7 @@ const PerfilUsuario = (() => {
     trocarAba,
     carregarMinhasClaims,
     selecionarTemaPreview,
+    selecionarTemaSitePreview,
     navegarMes,
     irParaHojeCalendario,
     selecionarDiaCalendario,
