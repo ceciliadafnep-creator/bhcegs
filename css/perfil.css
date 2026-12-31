@@ -1,10 +1,10 @@
 /* ==========================================
-   BIGHUG CEGs â€” ÃREA PESSOAL "MEU PERFIL" (REDESIGN EDITORIAL v3)
+   BIGHUG CEGs — ÁREA PESSOAL "MEU PERFIL" (REDESIGN EDITORIAL v3)
    Arquivo: css/perfil.css
-   - EstÃ©tica clean, minimalista, delicada e moderna
-   - CalendÃ¡rio como protagonista (aba padrÃ£o)
+   - Estética clean, minimalista, delicada e moderna
+   - Calendário como protagonista (aba padrão)
    - Faixa financeira unificada + filtros minimalistas em body.perfil-mode
-   - Editor de recorte com cores prÃ³prias e rodapÃ© fixo garantido
+   - Editor de recorte com cores próprias e rodapé fixo garantido
    ========================================== */
 
 #view-perfil {
@@ -63,7 +63,7 @@
 }
 
 /* ==========================================
-   BOTÃ•ES BASE DO PERFIL
+   BOTÕES BASE DO PERFIL
    ========================================== */
 .pf-topbar {
   display: flex;
@@ -125,7 +125,7 @@
 }
 
 /* ==========================================
-   CABEÃ‡ALHO EDITORIAL DO PERFIL
+   CABEÇALHO EDITORIAL DO PERFIL
    ========================================== */
 .pf-shell {
   background: var(--pf-surface);
@@ -191,16 +191,10 @@
 
 .pf-identity-row {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-@media (min-width: 640px) {
-  .pf-identity-row {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-  }
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .pf-avatar-group {
@@ -293,7 +287,7 @@
   color: var(--pf-faint);
 }
 
-/* NavegaÃ§Ã£o Principal: Controle Segmentado (CalendÃ¡rio | Minhas Claims) */
+/* Navegação Principal: Controle Segmentado (Calendário | Minhas Claims) */
 .pf-nav-footer {
   margin-top: 18px;
   padding-top: 16px;
@@ -358,7 +352,7 @@
 }
 
 /* ==========================================
-   CALENDÃRIO PROTAGONISTA (2 COLUNAS CLEAN)
+   CALENDÁRIO PROTAGONISTA (2 COLUNAS CLEAN)
    ========================================== */
 .pf-card {
   background: var(--pf-surface);
@@ -378,6 +372,12 @@
   grid-template-columns: 1fr;
   gap: 18px;
   align-items: start;
+}
+
+@media (max-width: 899px) {
+  .pf-cal-layout > :nth-child(2) {
+    order: -1;
+  }
 }
 
 @media (min-width: 900px) {
@@ -515,7 +515,7 @@ body.perfil-mode #painelResumo {
   margin-bottom: 18px !important;
 }
 
-/* Transforma os 3 indicadores em uma faixa financeira Ãºnica e limpa */
+/* Transforma os 3 indicadores em uma faixa financeira única e limpa */
 body.perfil-mode #painelResumo > .grid {
   gap: 0 !important;
   background: #FFFFFF;
@@ -600,7 +600,7 @@ body.perfil-mode #paginacaoContainer {
 }
 
 /* ==========================================
-   MODAL EDITOR DE RECORTE (VARIÃVEIS PRÃ“PRIAS + RODAPÃ‰ FIXO)
+   MODAL EDITOR DE RECORTE (VARIÁVEIS PRÓPRIAS + RODAPÉ FIXO)
    ========================================== */
 #modalPerfilRecorte {
   --crop-accent: #E87A9E;
