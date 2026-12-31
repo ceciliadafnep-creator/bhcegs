@@ -81,7 +81,7 @@
     })();
   </script>
   <link rel="stylesheet" href="./css/styles.css?v=5">
-  <link rel="stylesheet" href="./css/perfil.css?v=6">
+  <link rel="stylesheet" href="./css/perfil.css?v=7">
   <link rel="stylesheet" href="./css/admin.css?v=4">
   <link rel="stylesheet" href="./css/theme.css?v=4">
 </head>
@@ -1294,10 +1294,6 @@
         <!-- SHELL EDITORIAL DO PERFIL -->
         <div class="pf-shell">
           <div id="pfBannerBg" class="pf-banner">
-            <button type="button" onclick="PerfilUsuario.dispararUploadImagem('banner')" class="pf-banner-edit-btn">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none"><path d="M3.5 14.5V16.5H5.5L14.2 7.8L12.2 5.8L3.5 14.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-              <span>Editar banner</span>
-            </button>
             <input type="file" id="pfInputBanner" accept="image/jpeg,image/png,image/webp" onchange="PerfilUsuario.processarUploadImagem(this, 'banner')" class="sr-only">
           </div>
 
@@ -1308,17 +1304,6 @@
                   <div id="pfAvatarBox" class="pf-avatar-wrap">
                     <span class="font-display text-3xl font-semibold">BH</span>
                   </div>
-                  <button
-                    type="button"
-                    onclick="PerfilUsuario.dispararUploadImagem('avatar')"
-                    title="Alterar foto de perfil"
-                    aria-label="Alterar foto de perfil"
-                    class="pf-avatar-edit-btn">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none">
-                      <path d="M3.5 7.5C3.5 6.4 4.4 5.5 5.5 5.5H7L8.2 4H11.8L13 5.5H14.5C15.6 5.5 16.5 6.4 16.5 7.5V14.5C16.5 15.6 15.6 16.5 14.5 16.5H5.5C4.4 16.5 3.5 15.6 3.5 14.5V7.5Z" stroke="currentColor" stroke-width="1.5"/>
-                      <circle cx="10" cy="10.8" r="2.5" stroke="currentColor" stroke-width="1.5"/>
-                    </svg>
-                  </button>
                   <input type="file" id="pfInputAvatar" accept="image/jpeg,image/png,image/webp" onchange="PerfilUsuario.processarUploadImagem(this, 'avatar')" class="sr-only">
                 </div>
 
@@ -1330,8 +1315,8 @@
                 </div>
               </div>
 
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="PerfilUsuario.abrirEdicao()" class="pf-btn-ghost">
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="PerfilUsuario.abrirEdicao()" class="pf-btn-ghost whitespace-nowrap">
                   <span>Editar perfil</span>
                 </button>
               </div>
