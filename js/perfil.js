@@ -1,10 +1,9 @@
 /* ==========================================
-   BIGHUG CEGs — ÁREA PESSOAL "MEU PERFIL" (ETAPA 4)
+   BIGHUG CEGs — ÁREA PESSOAL "MEU PERFIL" (REDESIGN + EDITOR DE RECORTE)
    Arquivo: js/perfil.js
-   - Cabeçalho personalizável (Banner, Avatar, Nome, Bio, Tema + @ oficial travado)
-   - Aba 1: Minhas Claims (100% dos dados financeiros, parcelas, multas, extensões, envios e fotos)
-   - Aba 2: Calendário Pessoal (prazos reais das planilhas + extensões + cobranças manuais)
-   - Aba 3: Configurações da Conta (editar dados, trocar e-mail, trocar senha, sair)
+   - Visual clean/editorial com classe body.perfil-mode
+   - Editor interativo de recorte (Canvas nativo, mouse + touch) para Avatar (1:1 circular) e Banner (3.6:1)
+   - Preserva 100% da autenticação, Claims, Calendário e integração com Google Drive
    ========================================== */
 const PerfilUsuario = (() => {
   const MESES_PT = [
@@ -12,11 +11,11 @@ const PerfilUsuario = (() => {
     "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
   ];
   const TEMAS = [
-    { id: "pink", nome: "Rosa", cor: "#F27BA0" },
-    { id: "lilac", nome: "Lilás", cor: "#9E7AE8" },
-    { id: "blue", nome: "Azul", cor: "#6BAEE3" },
-    { id: "mint", nome: "Menta", cor: "#42BA8F" },
-    { id: "yellow", nome: "Amarelo", cor: "#E6A73C" }
+    { id: "pink", nome: "Rosa", cor: "#E87A9E" },
+    { id: "lilac", nome: "Lilás", cor: "#9575DF" },
+    { id: "blue", nome: "Azul", cor: "#68A6DA" },
+    { id: "mint", nome: "Menta", cor: "#45B089" },
+    { id: "yellow", nome: "Amarelo", cor: "#D99B38" }
   ];
 
   let aberto = false;
@@ -27,6 +26,27 @@ const PerfilUsuario = (() => {
   let calAno = new Date().getFullYear();
   let calMes = new Date().getMonth();
   let calDiaSelecionado = "";
+
+  // Estado do Editor de Recorte
+  const cropState = {
+    tipo: "avatar", // "avatar" (1:1) | "banner" (3.6:1)
+    img: null,
+    zoom: 1,
+    minZoom: 1,
+    maxZoom: 3,
+    offsetX: 0,
+    offsetY: 0,
+    dragging: false,
+    startX: 0,
+    startY: 0,
+    startOffX: 0,
+    startOffY: 0,
+    stageW: 0,
+    stageH: 0,
+    cropW: 200,
+    cropH: 200,
+    listenersBound: false
+  };
 
   function escaparHtml(str) {
     return String(str || "")
@@ -55,12 +75,12 @@ const PerfilUsuario = (() => {
 
     SoundFX.play("click");
 
-    // Esconde outras telas
     ["heroSection", "estadoInicial", "paginaInterna", "painelAdmin", "barraVoltarResultados"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.classList.add("hidden");
     });
 
+    document.body.classList.add("perfil-mode");
     const secPerfil = document.getElementById("view-perfil");
     if (secPerfil) secPerfil.classList.remove("hidden", "is-leaving");
     aberto = true;
@@ -77,6 +97,7 @@ const PerfilUsuario = (() => {
   }
 
   function fecharSeAberto() {
+    document.body.classList.remove("perfil-mode");
     if (!aberto) return;
     aberto = false;
     claimsCarregadas = false;
@@ -86,12 +107,18 @@ const PerfilUsuario = (() => {
     if (typeof voltarParaInicio === "function") voltarParaInicio();
   }
 
+  function sairParaInicio() {
+    document.body.classList.remove("perfil-mode");
+    aberto = false;
+    if (typeof voltarParaInicio === "function") voltarParaInicio();
+  }
+
   function isAberto() {
     return aberto;
   }
 
   /* ==========================================
-     CABEÇALHO PERSONALIZÁVEL
+     CABEÇALHO EDITORIAL PERSONALIZÁVEL
      ========================================== */
   function renderizarCabecalhoPerfil() {
     const conta = BigHugAuth.getConta();
@@ -113,7 +140,7 @@ const PerfilUsuario = (() => {
       if (aUrl) {
         avatarEl.innerHTML = `<img src="${escaparHtml(aUrl)}" alt="${escaparHtml(conta.nome)}" class="w-full h-full object-cover">`;
       } else {
-        avatarEl.innerHTML = `<span class="font-display text-3xl font-semibold text-soft-pink-deep">${escaparHtml(obterIniciais(conta.nome))}</span>`;
+        avatarEl.innerHTML = `<span class="font-display text-3xl font-semibold" style="color:var(--pf-accent-deep)">${escaparHtml(obterIniciais(conta.nome))}</span>`;
       }
     }
 
@@ -125,12 +152,22 @@ const PerfilUsuario = (() => {
     if (handleEl) handleEl.textContent = "@" + (conta.handleOficial || "");
     if (bioEl) {
       const bio = (conta.perfil && conta.perfil.bio) || "";
-      bioEl.textContent = bio || "Personalize sua bio, foto e tema na aba Configurações ♡";
+      bioEl.textContent = bio || "Adicione uma bio curta na aba Configurações para deixar o perfil com a sua cara.";
       bioEl.classList.toggle("italic", !bio);
-      bioEl.classList.toggle("text-soft-faint", !bio);
+      bioEl.style.opacity = bio ? "1" : "0.65";
     }
 
     renderizarSeletorTemas(tema);
+  }
+
+  function atualizarContadoresAbas() {
+    const cClaims = document.getElementById("pfTabCountClaims");
+    const cCal = document.getElementById("pfTabCountCal");
+    if (cClaims) cClaims.textContent = String(Array.isArray(cacheDados) ? cacheDados.length : 0);
+    if (cCal) {
+      const pendentesCal = eventosCalendario.filter(e => !e.pago).length;
+      cCal.textContent = String(pendentesCal);
+    }
   }
 
   function renderizarSeletorTemas(temaAtual) {
@@ -180,7 +217,6 @@ const PerfilUsuario = (() => {
     if (secCal) secCal.classList.toggle("hidden", aba !== "calendario");
     if (secCfg) secCfg.classList.toggle("hidden", aba !== "config");
 
-    // Controla a visibilidade dos containers compartilhados de Claims
     const mostrarClaimsDom = (aba === "claims") && claimsCarregadas && Array.isArray(cacheDados) && cacheDados.length > 0;
     if (painelResumo) painelResumo.classList.toggle("hidden", !mostrarClaimsDom);
     if (resultados) resultados.classList.toggle("hidden", aba !== "claims");
@@ -189,16 +225,12 @@ const PerfilUsuario = (() => {
       renderizarPaginacao();
     }
 
-    if (aba === "calendario") {
-      renderizarCalendario();
-    }
-    if (aba === "config") {
-      preencherFormularioConfig();
-    }
+    if (aba === "calendario") renderizarCalendario();
+    if (aba === "config") preencherFormularioConfig();
   }
 
   /* ==========================================
-     ABA 1: MINHAS CLAIMS (100% DOS DADOS FINANCEIROS)
+     ABA 1: MINHAS CLAIMS
      ========================================== */
   async function carregarMinhasClaims() {
     if (carregandoClaims) return;
@@ -248,13 +280,12 @@ const PerfilUsuario = (() => {
         mostrarToast(res.avisoNacional, "aviso");
       }
 
-      // Usa exatamente o mesmo motor financeiro e visual do app.js
       const totalCegs = typeof aplicarPacoteClaimsAutenticado === "function"
         ? aplicarPacoteClaimsAutenticado(res, { modoPerfil: true })
         : 0;
 
-      // Extrai eventos oficiais para o Calendário Pessoal
       extrairEventosCalendarioDeCache();
+      atualizarContadoresAbas();
 
       if (totalCegs === 0) {
         if (painelResumo) painelResumo.classList.add("hidden");
@@ -268,9 +299,7 @@ const PerfilUsuario = (() => {
         }
       }
 
-      if (abaAtual === "calendario") {
-        renderizarCalendario();
-      }
+      if (abaAtual === "calendario") renderizarCalendario();
     } catch (err) {
       if (loading) loading.classList.add("hidden");
       mostrarToast("Erro ao carregar suas Claims: " + err.message, "erro");
@@ -280,15 +309,13 @@ const PerfilUsuario = (() => {
   }
 
   /* ==========================================
-     ABA 2: CALENDÁRIO PESSOAL (DADOS OFICIAIS)
+     ABA 2: CALENDÁRIO PESSOAL (2 COLUNAS CLEAN)
      ========================================== */
   function extrairChaveDataISO(parcela) {
-    // 1. Prioriza vencimentoIso oficial
     const iso = String(parcela.vencimentoIso || "").trim();
     const mIso = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
     if (mIso) return `${mIso[1]}-${mIso[2]}-${mIso[3]}`;
 
-    // 2. Fallback: texto de limite efetivo / prazo (DD/MM/YYYY)
     const txt = String(parcela.limiteEfetivoTexto || parcela.prazoOriginalTexto || parcela.prazo || "").trim();
     const mDMY = txt.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
     if (mDMY) {
@@ -328,13 +355,9 @@ const PerfilUsuario = (() => {
         const diffMs = dtEv.getTime() - hojeMs;
 
         let status = "avencer";
-        if (p.pago) {
-          status = "pago";
-        } else if (p.temMulta || p.vencida || diffMs < 0) {
-          status = "vencido";
-        } else if (diffMs <= cincoDiasMs) {
-          status = "proximo";
-        }
+        if (p.pago) status = "pago";
+        else if (p.temMulta || p.vencida || diffMs < 0) status = "vencido";
+        else if (diffMs <= cincoDiasMs) status = "proximo";
 
         const valorFinal = (!p.pago && p.temMulta && p.valorAtualizadoFormatado)
           ? p.valorAtualizadoFormatado
@@ -349,11 +372,12 @@ const PerfilUsuario = (() => {
           status,
           pago: Boolean(p.pago),
           temMulta: Boolean(!p.pago && p.temMulta),
-          extensaoAtiva: Boolean(!p.pago && p.extensaoAtiva),
-          prazoTexto: p.limiteEfetivoTexto || p.prazoOriginalTexto || p.prazo || ""
+          extensaoAtiva: Boolean(!p.pago && p.extensaoAtiva)
         });
       });
     });
+
+    eventosCalendario.sort((a, b) => a.dataChave.localeCompare(b.dataChave));
   }
 
   function navegarMes(delta) {
@@ -379,13 +403,40 @@ const PerfilUsuario = (() => {
     renderizarCalendario();
   }
 
+  function renderizarCardEventoCal(ev, mostrarData = false) {
+    const badge = ev.pago
+      ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-soft-mint-soft text-soft-mint-deep border border-soft-mint-border">Pago</span>`
+      : ev.status === "vencido"
+        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full inad-badge-multa border">${ev.temMulta ? "Multa" : "Vencido"}</span>`
+        : ev.status === "proximo"
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-soft-yellow-soft text-soft-yellow-deep border border-soft-yellow-border">Próximo</span>`
+          : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-soft-blue-soft text-soft-blue-deep border border-soft-blue-border">${ev.extensaoAtiva ? "Estendido" : "A vencer"}</span>`;
+
+    const [a, m, d] = ev.dataChave.split("-");
+    return `
+      <div class="bg-[#FAF7F8] border border-[#EFE4E8] rounded-2xl p-3.5 flex items-center justify-between gap-3">
+        <div class="min-w-0 space-y-0.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            ${mostrarData ? `<span class="text-[10px] font-extrabold text-soft-muted">${d}/${m}</span>` : ""}
+            <span class="text-xs font-bold text-soft-ink truncate">${escaparHtml(ev.ceg)}</span>
+            ${badge}
+          </div>
+          <p class="text-[11px] font-semibold text-soft-muted">${escaparHtml(ev.categoria)} · <strong class="text-soft-ink">${escaparHtml(ev.valor)}</strong></p>
+        </div>
+        ${!ev.pago ? `
+          <button type="button" onclick="abrirModalPagamento()" class="pf-btn-ghost shrink-0 !py-1.5 !px-3 !text-[11px]">
+            Pagar
+          </button>` : ``}
+      </div>`;
+  }
+
   function renderizarCalendario() {
     const tituloEl = document.getElementById("pfCalMesTitulo");
     const gradeEl = document.getElementById("pfCalGrade");
     const detalhesEl = document.getElementById("pfCalDetalhes");
     if (!tituloEl || !gradeEl || !detalhesEl) return;
 
-    tituloEl.textContent = `${MESES_PT[calMes]} de ${calAno}`;
+    tituloEl.textContent = `${MESES_PT[calMes]} ${calAno}`;
 
     const mapaPorDia = {};
     eventosCalendario.forEach(ev => {
@@ -409,27 +460,36 @@ const PerfilUsuario = (() => {
       const isToday = chave === hojeChave;
       const isSelected = chave === calDiaSelecionado;
 
-      const dotsHtml = evs.slice(0, 5).map(e => `<span class="pf-cal-dot pf-dot-${e.status}"></span>`).join("");
-      const extraCount = evs.length > 5 ? `<span class="text-[9px] font-bold text-soft-muted">+${evs.length - 5}</span>` : "";
+      const dotsHtml = evs.slice(0, 4).map(e => `<span class="pf-cal-dot pf-dot-${e.status}"></span>`).join("");
+      const extraCount = evs.length > 4 ? `<span class="text-[9px] font-bold text-soft-faint">+${evs.length - 4}</span>` : "";
 
       html += `
         <button
           type="button"
           onclick="PerfilUsuario.selecionarDiaCalendario('${chave}')"
           class="pf-cal-day ${isToday ? "is-today" : ""} ${isSelected ? "is-selected" : ""}">
-          <span class="text-xs font-extrabold ${isToday ? "text-soft-pink-deep" : "text-soft-ink"} tabular-nums">${d}</span>
+          <span class="pf-cal-num tabular-nums">${d}</span>
           <div class="pf-cal-dots">${dotsHtml}${extraCount}</div>
         </button>`;
     }
 
     gradeEl.innerHTML = html;
 
-    // Painel de detalhes do dia selecionado
     if (!calDiaSelecionado) {
-      const totalMes = Object.keys(mapaPorDia).filter(k => k.startsWith(`${calAno}-${String(calMes + 1).padStart(2, "0")}-`)).length;
-      detalhesEl.innerHTML = eventosCalendario.length === 0
-        ? `<p class="text-xs font-semibold text-soft-muted text-center py-4">Nenhum vencimento registrado nas suas Claims no momento. Assim que você participar de uma CEG, os prazos aparecerão aqui automaticamente! ♡</p>`
-        : `<p class="text-xs font-semibold text-soft-muted text-center py-4">${totalMes > 0 ? `Você tem prazos em <strong>${totalMes}</strong> dia(s) neste mês. Toque em uma data marcada para ver os detalhes.` : "Nenhum vencimento marcado neste mês. Use as setas para navegar entre os meses."}</p>`;
+      const pendentes = eventosCalendario.filter(e => !e.pago).slice(0, 5);
+      if (pendentes.length === 0) {
+        detalhesEl.innerHTML = `
+          <div class="space-y-1.5">
+            <p class="text-xs font-extrabold text-soft-ink">Próximos vencimentos</p>
+            <p class="text-xs text-soft-muted leading-relaxed">Nenhum vencimento pendente no momento. Toque em qualquer data do calendário para consultar detalhes.</p>
+          </div>`;
+      } else {
+        detalhesEl.innerHTML = `
+          <div class="space-y-2.5">
+            <p class="text-xs font-extrabold text-soft-ink">Próximos vencimentos (${pendentes.length})</p>
+            ${pendentes.map(ev => renderizarCardEventoCal(ev, true)).join("")}
+          </div>`;
+      }
       return;
     }
 
@@ -439,9 +499,9 @@ const PerfilUsuario = (() => {
 
     if (evsDia.length === 0) {
       detalhesEl.innerHTML = `
-        <div class="text-center py-4">
-          <p class="text-xs font-bold text-soft-ink">${dataFmt}</p>
-          <p class="text-xs text-soft-muted mt-1">Nenhum vencimento registrado para esta data.</p>
+        <div class="space-y-1.5">
+          <p class="text-xs font-extrabold text-soft-ink">${dataFmt}</p>
+          <p class="text-xs text-soft-muted">Nenhum vencimento registrado para esta data.</p>
         </div>`;
       return;
     }
@@ -449,36 +509,12 @@ const PerfilUsuario = (() => {
     detalhesEl.innerHTML = `
       <div class="space-y-2.5">
         <p class="text-xs font-extrabold text-soft-ink">Vencimentos em ${dataFmt} (${evsDia.length})</p>
-        ${evsDia.map(ev => {
-          const badge = ev.pago
-            ? `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-soft-mint-soft text-soft-mint-deep border border-soft-mint-border">Pago</span>`
-            : ev.status === "vencido"
-              ? `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full inad-badge-multa border">${ev.temMulta ? "Com multa" : "Vencido"}</span>`
-              : ev.status === "proximo"
-                ? `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-soft-yellow-soft text-soft-yellow-deep border border-soft-yellow-border">Próximo</span>`
-                : `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-soft-blue-soft text-soft-blue-deep border border-soft-blue-border">${ev.extensaoAtiva ? "Prazo estendido" : "A vencer"}</span>`;
-
-          return `
-            <div class="bg-soft-bg border border-soft-divider rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <div class="min-w-0 space-y-0.5">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-xs font-bold text-soft-ink">${escaparHtml(ev.ceg)}</span>
-                  <span class="text-[10px] font-bold text-soft-muted bg-white border border-soft-border px-2 py-0.5 rounded-full">${escaparHtml(ev.cegTipo)}</span>
-                  ${badge}
-                </div>
-                <p class="text-[11px] font-semibold text-soft-muted">${escaparHtml(ev.categoria)} • <strong class="text-soft-ink">${escaparHtml(ev.valor)}</strong></p>
-              </div>
-              ${!ev.pago ? `
-                <button type="button" onclick="abrirModalPagamento()" class="btn-interactive text-[11px] font-bold bg-soft-pink text-white px-3.5 py-1.5 rounded-full shadow-soft-btn cursor-pointer shrink-0">
-                  Pagar
-                </button>` : ``}
-            </div>`;
-        }).join("")}
+        ${evsDia.map(ev => renderizarCardEventoCal(ev, false)).join("")}
       </div>`;
   }
 
   /* ==========================================
-     ABA 3: CONFIGURAÇÕES DA CONTA & UPLOADS
+     ABA 3: CONFIGURAÇÕES DA CONTA
      ========================================== */
   function preencherFormularioConfig() {
     const conta = BigHugAuth.getConta();
@@ -529,7 +565,7 @@ const PerfilUsuario = (() => {
       SoundFX.play("error");
       mostrarToast("Erro de conexão: " + err.message, "erro");
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = "Salvar alterações do perfil"; }
+      if (btn) { btn.disabled = false; btn.textContent = "Salvar alterações"; }
     }
   }
 
@@ -598,7 +634,7 @@ const PerfilUsuario = (() => {
       return;
     }
 
-    if (btn) { btn.disabled = true; btn.textContent = "Alterando senha..."; }
+    if (btn) { btn.disabled = true; btn.textContent = "Alterando..."; }
 
     try {
       const [atualDeriv, novaDeriv] = await Promise.all([
@@ -632,6 +668,11 @@ const PerfilUsuario = (() => {
     }
   }
 
+  /* ==========================================
+     EDITOR DE RECORTE INTERATIVO (AVATAR 1:1 & BANNER 3.6:1)
+     - Mouse + Touch (Pointer Events)
+     - Zoom (slider, +/-, roda do mouse) + Centralizar + Pré-visualização ao vivo
+     ========================================== */
   function dispararUploadImagem(tipo) {
     SoundFX.play("click");
     const input = document.getElementById(tipo === "banner" ? "pfInputBanner" : "pfInputAvatar");
@@ -641,7 +682,7 @@ const PerfilUsuario = (() => {
     }
   }
 
-  async function processarUploadImagem(input, tipo) {
+  function processarUploadImagem(input, tipo) {
     const file = input && input.files && input.files[0];
     if (!file) return;
 
@@ -652,53 +693,285 @@ const PerfilUsuario = (() => {
       return;
     }
 
-    const maxBytes = tipo === "banner" ? (4 * 1024 * 1024) : (2 * 1024 * 1024);
-    if (file.size > maxBytes) {
+    // Limite de leitura inicial (15 MB) — a imagem final recortada é otimizada abaixo de 2 MB / 4 MB
+    if (file.size > 15 * 1024 * 1024) {
       SoundFX.play("error");
-      mostrarToast(`Imagem muito grande. Limite: ${tipo === "banner" ? "4 MB" : "2 MB"}.`, "erro");
+      mostrarToast("Arquivo muito grande para abrir no editor.", "erro");
       return;
     }
 
-    mostrarToast(`Enviando ${tipo === "banner" ? "banner" : "foto de perfil"}...`, "aviso");
-
     const reader = new FileReader();
-    reader.onload = async (e) => {
-      const base64 = String(e.target.result || "").split(",")[1];
-      if (!base64) return;
-      try {
-        const token = BigHugAuth.getToken();
-        const res = await BigHugAuth.postHub({
-          action: "contaUploadImagemPerfil",
-          userToken: token,
-          tipo,
-          base64
-        });
-        if (!res.sucesso) {
-          SoundFX.play("error");
-          mostrarToast(res.erro || "Erro ao enviar imagem.", "erro");
-          return;
-        }
-        const conta = BigHugAuth.getConta();
-        if (conta) {
-          conta.perfil = conta.perfil || {};
-          if (tipo === "banner") conta.perfil.bannerUrl = res.url;
-          else conta.perfil.avatarUrl = res.url;
-          BigHugAuth.atualizarContaLocal(conta, token);
-        }
-        renderizarCabecalhoPerfil();
-        SoundFX.play("success");
-        mostrarToast(`${tipo === "banner" ? "Banner" : "Foto de perfil"} atualizado!`, "sucesso");
-      } catch (err) {
-        SoundFX.play("error");
-        mostrarToast("Erro ao enviar imagem: " + err.message, "erro");
-      }
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => abrirModalRecorte(img, tipo);
+      img.onerror = () => mostrarToast("Não foi possível carregar esta imagem.", "erro");
+      img.src = e.target.result;
     };
     reader.readAsDataURL(file);
+  }
+
+  function abrirModalRecorte(img, tipo) {
+    cropState.tipo = tipo === "banner" ? "banner" : "avatar";
+    cropState.img = img;
+    cropState.zoom = 1;
+    cropState.offsetX = 0;
+    cropState.offsetY = 0;
+
+    const titulo = document.getElementById("pfCropTitulo");
+    const sub = document.getElementById("pfCropSub");
+    const prevWrap = document.getElementById("pfCropPreviewWrap");
+
+    if (titulo) titulo.textContent = cropState.tipo === "banner" ? "Ajustar banner do perfil" : "Ajustar foto de perfil";
+    if (sub) sub.textContent = "Arraste para posicionar e use o zoom para enquadrar.";
+    if (prevWrap) {
+      prevWrap.className = cropState.tipo === "banner" ? "pf-crop-preview-banner" : "pf-crop-preview-avatar";
+    }
+
+    const slider = document.getElementById("pfCropZoomRange");
+    if (slider) slider.value = "1";
+    const zoomLbl = document.getElementById("pfCropZoomLabel");
+    if (zoomLbl) zoomLbl.textContent = "100%";
+
+    abrirModalSuave("modalPerfilRecorte");
+
+    setTimeout(() => {
+      inicializarCanvasRecorte();
+      desenharRecorte();
+    }, 60);
+  }
+
+  function inicializarCanvasRecorte() {
+    const stage = document.getElementById("pfCropStage");
+    const canvas = document.getElementById("pfCropCanvas");
+    if (!stage || !canvas || !cropState.img) return;
+
+    const rect = stage.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cropState.stageW = Math.max(260, Math.round(rect.width));
+    cropState.stageH = Math.max(220, Math.round(rect.height));
+
+    canvas.width = cropState.stageW * dpr;
+    canvas.height = cropState.stageH * dpr;
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Define a janela de recorte proporcional
+    if (cropState.tipo === "banner") {
+      const maxW = cropState.stageW - 32;
+      const maxH = cropState.stageH - 48;
+      const ratio = 3.6;
+      let w = maxW;
+      let h = w / ratio;
+      if (h > maxH) { h = maxH; w = h * ratio; }
+      cropState.cropW = Math.round(w);
+      cropState.cropH = Math.round(h);
+    } else {
+      const lado = Math.round(Math.min(cropState.stageW - 48, cropState.stageH - 36, 224));
+      cropState.cropW = lado;
+      cropState.cropH = lado;
+    }
+
+    // Escala mínima para cobrir 100% da área de recorte
+    const img = cropState.img;
+    cropState.minZoom = Math.max(cropState.cropW / img.width, cropState.cropH / img.height);
+    cropState.zoom = 1;
+    cropState.offsetX = 0;
+    cropState.offsetY = 0;
+
+    if (!cropState.listenersBound) {
+      cropState.listenersBound = true;
+
+      stage.addEventListener("pointerdown", (e) => {
+        cropState.dragging = true;
+        cropState.startX = e.clientX;
+        cropState.startY = e.clientY;
+        cropState.startOffX = cropState.offsetX;
+        cropState.startOffY = cropState.offsetY;
+        stage.setPointerCapture?.(e.pointerId);
+      });
+
+      stage.addEventListener("pointermove", (e) => {
+        if (!cropState.dragging) return;
+        cropState.offsetX = cropState.startOffX + (e.clientX - cropState.startX);
+        cropState.offsetY = cropState.startOffY + (e.clientY - cropState.startY);
+        limitarOffsetsRecorte();
+        desenharRecorte();
+      });
+
+      const endDrag = () => { cropState.dragging = false; };
+      stage.addEventListener("pointerup", endDrag);
+      stage.addEventListener("pointercancel", endDrag);
+
+      stage.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.12 : -0.12;
+        ajustarZoomRecorte(cropState.zoom + delta);
+      }, { passive: false });
+    }
+  }
+
+  function limitarOffsetsRecorte() {
+    if (!cropState.img) return;
+    const scale = cropState.minZoom * cropState.zoom;
+    const drawW = cropState.img.width * scale;
+    const drawH = cropState.img.height * scale;
+    const maxOffX = Math.max(0, (drawW - cropState.cropW) / 2);
+    const maxOffY = Math.max(0, (drawH - cropState.cropH) / 2);
+    cropState.offsetX = Math.min(maxOffX, Math.max(-maxOffX, cropState.offsetX));
+    cropState.offsetY = Math.min(maxOffY, Math.max(-maxOffY, cropState.offsetY));
+  }
+
+  function ajustarZoomRecorte(novoZoom) {
+    const z = Math.min(cropState.maxZoom, Math.max(1, Number(novoZoom) || 1));
+    cropState.zoom = z;
+    limitarOffsetsRecorte();
+    const slider = document.getElementById("pfCropZoomRange");
+    if (slider) slider.value = String(z.toFixed(2));
+    const lbl = document.getElementById("pfCropZoomLabel");
+    if (lbl) lbl.textContent = `${Math.round(z * 100)}%`;
+    desenharRecorte();
+  }
+
+  function centralizarRecorte() {
+    SoundFX.play("click");
+    cropState.zoom = 1;
+    cropState.offsetX = 0;
+    cropState.offsetY = 0;
+    ajustarZoomRecorte(1);
+  }
+
+  function desenharRecorte() {
+    const canvas = document.getElementById("pfCropCanvas");
+    if (!canvas || !cropState.img) return;
+    const ctx = canvas.getContext("2d");
+    const { stageW, stageH, cropW, cropH, img, minZoom, zoom, offsetX, offsetY, tipo } = cropState;
+
+    ctx.clearRect(0, 0, stageW, stageH);
+
+    const scale = minZoom * zoom;
+    const drawW = img.width * scale;
+    const drawH = img.height * scale;
+    const x = (stageW - drawW) / 2 + offsetX;
+    const y = (stageH - drawH) / 2 + offsetY;
+
+    ctx.drawImage(img, x, y, drawW, drawH);
+
+    // Máscara escura fora da área de recorte
+    const cx = (stageW - cropW) / 2;
+    const cy = (stageH - cropH) / 2;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(24, 16, 21, 0.58)";
+    ctx.beginPath();
+    ctx.rect(0, 0, stageW, stageH);
+    if (tipo === "avatar") {
+      ctx.arc(stageW / 2, stageH / 2, cropW / 2, 0, Math.PI * 2, true);
+    } else {
+      ctx.rect(cx + cropW, cy, -cropW, cropH);
+    }
+    ctx.fill("evenodd");
+
+    // Borda guia limpa
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    if (tipo === "avatar") {
+      ctx.arc(stageW / 2, stageH / 2, cropW / 2, 0, Math.PI * 2);
+    } else {
+      ctx.rect(cx, cy, cropW, cropH);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    atualizarPreviewRecorte();
+  }
+
+  function atualizarPreviewRecorte() {
+    const prevCanvas = document.getElementById("pfCropPreviewCanvas");
+    if (!prevCanvas || !cropState.img) return;
+    const { tipo, img, minZoom, zoom, offsetX, offsetY, cropW, cropH } = cropState;
+
+    const outW = tipo === "banner" ? 288 : 112;
+    const outH = tipo === "banner" ? 80 : 112;
+    if (prevCanvas.width !== outW) prevCanvas.width = outW;
+    if (prevCanvas.height !== outH) prevCanvas.height = outH;
+
+    const ctx = prevCanvas.getContext("2d");
+    ctx.clearRect(0, 0, outW, outH);
+
+    const scale = minZoom * zoom;
+    const sx = ((img.width * scale - cropW) / 2 - offsetX) / scale;
+    const sy = ((img.height * scale - cropH) / 2 - offsetY) / scale;
+    const sw = cropW / scale;
+    const sh = cropH / scale;
+
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+  }
+
+  async function confirmarRecorteEEnviar() {
+    if (!cropState.img) return;
+    const btn = document.getElementById("btnPfCropConfirmar");
+    const { tipo, img, minZoom, zoom, offsetX, offsetY, cropW, cropH } = cropState;
+
+    const outW = tipo === "banner" ? 1440 : 512;
+    const outH = tipo === "banner" ? 400 : 512;
+
+    const off = document.createElement("canvas");
+    off.width = outW;
+    off.height = outH;
+    const ctx = off.getContext("2d");
+
+    const scale = minZoom * zoom;
+    const sx = ((img.width * scale - cropW) / 2 - offsetX) / scale;
+    const sy = ((img.height * scale - cropH) / 2 - offsetY) / scale;
+    const sw = cropW / scale;
+    const sh = cropH / scale;
+
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+
+    const dataUrl = off.toDataURL("image/jpeg", 0.9);
+    const base64 = dataUrl.split(",")[1];
+
+    if (btn) { btn.disabled = true; btn.textContent = "Salvando..."; }
+
+    try {
+      const token = BigHugAuth.getToken();
+      const res = await BigHugAuth.postHub({
+        action: "contaUploadImagemPerfil",
+        userToken: token,
+        tipo,
+        base64
+      });
+
+      if (!res.sucesso) {
+        SoundFX.play("error");
+        mostrarToast(res.erro || "Erro ao salvar imagem.", "erro");
+        return;
+      }
+
+      const conta = BigHugAuth.getConta();
+      if (conta) {
+        conta.perfil = conta.perfil || {};
+        if (tipo === "banner") conta.perfil.bannerUrl = res.url;
+        else conta.perfil.avatarUrl = res.url;
+        BigHugAuth.atualizarContaLocal(conta, token);
+      }
+      renderizarCabecalhoPerfil();
+      fecharModalSuave("modalPerfilRecorte");
+      SoundFX.play("success");
+      mostrarToast(`${tipo === "banner" ? "Banner" : "Foto de perfil"} atualizado com sucesso!`, "sucesso");
+    } catch (err) {
+      SoundFX.play("error");
+      mostrarToast("Erro ao enviar imagem: " + err.message, "erro");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Salvar recorte"; }
+    }
   }
 
   return {
     abrir,
     fecharSeAberto,
+    sairParaInicio,
     isAberto,
     trocarAba,
     carregarMinhasClaims,
@@ -710,6 +983,9 @@ const PerfilUsuario = (() => {
     alterarEmail,
     alterarSenha,
     dispararUploadImagem,
-    processarUploadImagem
+    processarUploadImagem,
+    ajustarZoomRecorte,
+    centralizarRecorte,
+    confirmarRecorteEEnviar
   };
 })();
