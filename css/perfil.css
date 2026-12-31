@@ -1,0 +1,236 @@
+/* ==========================================
+   BIGHUG CEGs â€” ÃREA PESSOAL "MEU PERFIL" (ETAPA 4)
+   Arquivo: css/perfil.css
+   Visual exclusivo: moderno, delicado, estilo profile card / stationery
+   ========================================== */
+
+#view-perfil {
+  --pf-accent: #F27BA0;
+  --pf-accent-deep: #C94A74;
+  --pf-soft: #FFF2F6;
+  --pf-border: #F7D2DF;
+  --pf-grad: linear-gradient(135deg, #FFD6E2 0%, #FFEAF1 48%, #E6D8FF 100%);
+}
+
+#view-perfil[data-theme="lilac"] {
+  --pf-accent: #9E7AE8;
+  --pf-accent-deep: #6F4EC2;
+  --pf-soft: #F6F2FF;
+  --pf-border: #E1D2FC;
+  --pf-grad: linear-gradient(135deg, #E6D8FF 0%, #F4ECFF 50%, #CFE2F3 100%);
+}
+
+#view-perfil[data-theme="blue"] {
+  --pf-accent: #6BAEE3;
+  --pf-accent-deep: #3F79AD;
+  --pf-soft: #F1F7FD;
+  --pf-border: #D3E5F7;
+  --pf-grad: linear-gradient(135deg, #CFE2F3 0%, #EBF5FE 50%, #CAF2E0 100%);
+}
+
+#view-perfil[data-theme="mint"] {
+  --pf-accent: #42BA8F;
+  --pf-accent-deep: #21825F;
+  --pf-soft: #EFFBF6;
+  --pf-border: #C8EAD9;
+  --pf-grad: linear-gradient(135deg, #CAF2E0 0%, #ECFAF4 50%, #FFF2CC 100%);
+}
+
+#view-perfil[data-theme="yellow"] {
+  --pf-accent: #E6A73C;
+  --pf-accent-deep: #A96F1A;
+  --pf-soft: #FFFBF0;
+  --pf-border: #F6E2AE;
+  --pf-grad: linear-gradient(135deg, #FFF2CC 0%, #FFF9E6 50%, #FFC4CF 100%);
+}
+
+.pf-hero-card {
+  background: #FFFFFF;
+  border: 1px solid var(--pf-border);
+  border-radius: 32px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px -18px rgba(96, 56, 77, 0.22);
+}
+
+.pf-banner {
+  position: relative;
+  height: 156px;
+  background: var(--pf-grad);
+  background-size: cover;
+  background-position: center;
+}
+
+@media (min-width: 640px) {
+  .pf-banner {
+    height: 192px;
+  }
+}
+
+.pf-banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(67, 45, 58, 0.04) 0%, rgba(67, 45, 58, 0.22) 100%);
+  pointer-events: none;
+}
+
+.pf-avatar-wrap {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  margin-top: -48px;
+  border-radius: 28px;
+  background: var(--pf-soft);
+  border: 4px solid #FFFFFF;
+  box-shadow: 0 10px 24px -10px rgba(67, 45, 58, 0.28);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .pf-avatar-wrap {
+    width: 112px;
+    height: 112px;
+    margin-top: -56px;
+    border-radius: 32px;
+  }
+}
+
+.pf-handle-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--pf-accent-deep);
+  background: var(--pf-soft);
+  border: 1px solid var(--pf-border);
+  padding: 3px 11px;
+  border-radius: 999px;
+}
+
+.pf-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  color: #7D6373;
+  background: #FFFBF9;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.pf-tab-btn:hover {
+  background: var(--pf-soft);
+  color: var(--pf-accent-deep);
+  border-color: var(--pf-border);
+}
+
+.pf-tab-btn.is-active {
+  background: var(--pf-accent);
+  color: #FFFFFF;
+  border-color: var(--pf-accent);
+  box-shadow: 0 6px 16px -6px rgba(67, 45, 58, 0.3);
+}
+
+.pf-theme-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 0 0 1.5px #E5D4DC;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pf-theme-dot:hover {
+  transform: scale(1.1);
+}
+
+.pf-theme-dot.is-selected {
+  box-shadow: 0 0 0 2.5px #432D3A;
+  transform: scale(1.08);
+}
+
+/* ==========================================
+   CALENDÃRIO PESSOAL
+   ========================================== */
+.pf-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pf-cal-dow {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #A991A0;
+  padding: 6px 0;
+}
+
+.pf-cal-day {
+  position: relative;
+  min-height: 58px;
+  border-radius: 16px;
+  border: 1px solid #F1E2E8;
+  background: #FFFBF9;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.pf-cal-day:hover {
+  background: var(--pf-soft);
+  border-color: var(--pf-border);
+  transform: translateY(-1px);
+}
+
+.pf-cal-day.is-empty {
+  background: transparent;
+  border-color: transparent;
+  cursor: default;
+  pointer-events: none;
+}
+
+.pf-cal-day.is-today {
+  border-color: var(--pf-accent);
+  background: var(--pf-soft);
+}
+
+.pf-cal-day.is-selected {
+  border-color: var(--pf-accent-deep);
+  box-shadow: 0 0 0 2px var(--pf-border);
+  background: #FFFFFF;
+}
+
+.pf-cal-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.pf-cal-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+}
+
+.pf-dot-pago { background: #42BA8F; }
+.pf-dot-proximo { background: #E6A73C; }
+.pf-dot-vencido { background: #CE1614; }
+.pf-dot-avencer { background: #6BAEE3; }
