@@ -1,15 +1,18 @@
 /* ==========================================
-   BIGHUG CEGs — ÁREA PESSOAL "MEU PERFIL" (REDESIGN + EDITOR DE RECORTE)
+   BIGHUG CEGs — ÁREA PESSOAL "MEU PERFIL" (REDESIGN EDITORIAL v3)
    Arquivo: js/perfil.js
-   - Visual clean/editorial com classe body.perfil-mode
-   - Editor interativo de recorte (Canvas nativo, mouse + touch) para Avatar (1:1 circular) e Banner (3.6:1)
-   - Preserva 100% da autenticação, Claims, Calendário e integração com Google Drive
+   - Calendário como aba padrão (inclusive ao reabrir / recarregar)
+   - Navegação principal limpa: Calendário | Minhas Claims
+   - Botão "Editar perfil" abre área própria de edição (perfil, e-mail, senha)
+   - Data discreta "Na BigHug desde [data]" baseada no primeiro login
+   - Editor de recorte interativo (Avatar 1:1 & Banner 3.8:1) com rodapé fixo
    ========================================== */
 const PerfilUsuario = (() => {
   const MESES_PT = [
     "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
     "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
   ];
+  const MESES_CURTOS = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"];
   const TEMAS = [
     { id: "pink", nome: "Rosa", cor: "#E87A9E" },
     { id: "lilac", nome: "Lilás", cor: "#9575DF" },
@@ -19,7 +22,8 @@ const PerfilUsuario = (() => {
   ];
 
   let aberto = false;
-  let abaAtual = "claims";
+  let editandoPerfil = false;
+  let abaAtual = "calendario";
   let claimsCarregadas = false;
   let carregandoClaims = false;
   let eventosCalendario = [];
@@ -27,9 +31,8 @@ const PerfilUsuario = (() => {
   let calMes = new Date().getMonth();
   let calDiaSelecionado = "";
 
-  // Estado do Editor de Recorte
   const cropState = {
-    tipo: "avatar", // "avatar" (1:1) | "banner" (3.6:1)
+    tipo: "avatar",
     img: null,
     zoom: 1,
     minZoom: 1,
@@ -64,6 +67,18 @@ const PerfilUsuario = (() => {
     return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
   }
 
+  function formatarDataEntradaExtenso(rawStr) {
+    const s = String(rawStr || "").trim();
+    if (!s) return "";
+    const m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (!m) return s.split(" ")[0];
+    const dia = parseInt(m[1], 10);
+    const mesIdx = parseInt(m[2], 10) - 1;
+    const ano = m[3];
+    if (mesIdx < 0 || mesIdx > 11) return `${m[1]}/${m[2]}/${ano}`;
+    return `${dia} de ${MESES_PT[mesIdx].toLowerCase()} de ${ano}`;
+  }
+
   /* ==========================================
      ABRIR / FECHAR ÁREA DO PERFIL
      ========================================== */
@@ -84,10 +99,13 @@ const PerfilUsuario = (() => {
     const secPerfil = document.getElementById("view-perfil");
     if (secPerfil) secPerfil.classList.remove("hidden", "is-leaving");
     aberto = true;
+    editandoPerfil = false;
+    abaAtual = "calendario"; // Calendário sempre selecionado por padrão
 
+    alternarModoEdicao(false);
     renderizarCabecalhoPerfil();
     preencherFormularioConfig();
-    trocarAba(abaAtual || "claims", true);
+    trocarAba("calendario", true);
 
     window.scrollTo({ top: 0, behavior: prefereMovimentoReduzido() ? "auto" : "smooth" });
 
@@ -100,6 +118,7 @@ const PerfilUsuario = (() => {
     document.body.classList.remove("perfil-mode");
     if (!aberto) return;
     aberto = false;
+    editandoPerfil = false;
     claimsCarregadas = false;
     eventosCalendario = [];
     const secPerfil = document.getElementById("view-perfil");
@@ -110,11 +129,48 @@ const PerfilUsuario = (() => {
   function sairParaInicio() {
     document.body.classList.remove("perfil-mode");
     aberto = false;
+    editandoPerfil = false;
     if (typeof voltarParaInicio === "function") voltarParaInicio();
   }
 
   function isAberto() {
     return aberto;
+  }
+
+  /* ==========================================
+     MODO DEDICADO "EDITAR PERFIL"
+     ========================================== */
+  function alternarModoEdicao(ativar) {
+    editandoPerfil = Boolean(ativar);
+    const mainView = document.getElementById("pf-main-view");
+    const editView = document.getElementById("pf-edit-view");
+    const painelResumo = document.getElementById("painelResumo");
+    const resultados = document.getElementById("resultados");
+    const paginacao = document.getElementById("paginacaoContainer");
+
+    if (mainView) mainView.classList.toggle("hidden", editandoPerfil);
+    if (editView) editView.classList.toggle("hidden", !editandoPerfil);
+
+    if (editandoPerfil) {
+      if (painelResumo) painelResumo.classList.add("hidden");
+      if (resultados) resultados.classList.add("hidden");
+      if (paginacao) paginacao.classList.add("hidden");
+      preencherFormularioConfig();
+    } else {
+      trocarAba(abaAtual || "calendario", true);
+    }
+  }
+
+  function abrirEdicao() {
+    SoundFX.play("click");
+    alternarModoEdicao(true);
+    window.scrollTo({ top: 0, behavior: prefereMovimentoReduzido() ? "auto" : "smooth" });
+  }
+
+  function fecharEdicao() {
+    SoundFX.play("back");
+    alternarModoEdicao(false);
+    window.scrollTo({ top: 0, behavior: prefereMovimentoReduzido() ? "auto" : "smooth" });
   }
 
   /* ==========================================
@@ -147,14 +203,26 @@ const PerfilUsuario = (() => {
     const nomeEl = document.getElementById("pfNomeExibicao");
     const handleEl = document.getElementById("pfHandleOficial");
     const bioEl = document.getElementById("pfBioTexto");
+    const sinceWrap = document.getElementById("pfMemberSinceWrap");
+    const sinceTxt = document.getElementById("pfMemberSinceTexto");
 
     if (nomeEl) nomeEl.textContent = conta.nome || "Minihug";
     if (handleEl) handleEl.textContent = "@" + (conta.handleOficial || "");
     if (bioEl) {
       const bio = (conta.perfil && conta.perfil.bio) || "";
-      bioEl.textContent = bio || "Adicione uma bio curta na aba Configurações para deixar o perfil com a sua cara.";
+      bioEl.textContent = bio || "Adicione uma bio curta em Editar perfil para deixar sua página com a sua cara.";
       bioEl.classList.toggle("italic", !bio);
       bioEl.style.opacity = bio ? "1" : "0.65";
+    }
+
+    const dataEntradaFmt = formatarDataEntradaExtenso(conta.primeiroLoginEm);
+    if (sinceWrap && sinceTxt) {
+      if (dataEntradaFmt) {
+        sinceTxt.textContent = `Na BigHug desde ${dataEntradaFmt}`;
+        sinceWrap.classList.remove("hidden");
+      } else {
+        sinceWrap.classList.add("hidden");
+      }
     }
 
     renderizarSeletorTemas(tema);
@@ -195,42 +263,40 @@ const PerfilUsuario = (() => {
   }
 
   /* ==========================================
-     NAVEGAÇÃO ENTRE AS 3 ABAS DO PERFIL
+     NAVEGAÇÃO PRINCIPAL: CALENDÁRIO | MINHAS CLAIMS
      ========================================== */
   function trocarAba(aba, silencioso = false) {
     if (!silencioso) SoundFX.play("filter");
-    abaAtual = aba;
+    abaAtual = (aba === "claims") ? "claims" : "calendario";
 
-    ["claims", "calendario", "config"].forEach(k => {
+    ["calendario", "claims"].forEach(k => {
       const btn = document.getElementById(`pf-tab-${k}`);
-      if (btn) btn.classList.toggle("is-active", k === aba);
+      if (btn) btn.classList.toggle("is-active", k === abaAtual);
     });
 
-    const secClaims = document.getElementById("pf-sec-claims");
     const secCal = document.getElementById("pf-sec-calendario");
-    const secCfg = document.getElementById("pf-sec-config");
+    const secClaims = document.getElementById("pf-sec-claims");
     const painelResumo = document.getElementById("painelResumo");
     const resultados = document.getElementById("resultados");
     const paginacao = document.getElementById("paginacaoContainer");
 
-    if (secClaims) secClaims.classList.toggle("hidden", aba !== "claims");
-    if (secCal) secCal.classList.toggle("hidden", aba !== "calendario");
-    if (secCfg) secCfg.classList.toggle("hidden", aba !== "config");
+    if (secCal) secCal.classList.toggle("hidden", abaAtual !== "calendario");
+    if (secClaims) secClaims.classList.toggle("hidden", abaAtual !== "claims");
 
-    const mostrarClaimsDom = (aba === "claims") && claimsCarregadas && Array.isArray(cacheDados) && cacheDados.length > 0;
+    const mostrarClaimsDom = !editandoPerfil && (abaAtual === "claims") && claimsCarregadas && Array.isArray(cacheDados) && cacheDados.length > 0;
     if (painelResumo) painelResumo.classList.toggle("hidden", !mostrarClaimsDom);
-    if (resultados) resultados.classList.toggle("hidden", aba !== "claims");
-    if (paginacao && aba !== "claims") paginacao.classList.add("hidden");
-    else if (aba === "claims" && mostrarClaimsDom && typeof renderizarPaginacao === "function") {
+    if (resultados) resultados.classList.toggle("hidden", editandoPerfil || abaAtual !== "claims");
+    if (paginacao && (editandoPerfil || abaAtual !== "claims")) {
+      paginacao.classList.add("hidden");
+    } else if (mostrarClaimsDom && typeof renderizarPaginacao === "function") {
       renderizarPaginacao();
     }
 
-    if (aba === "calendario") renderizarCalendario();
-    if (aba === "config") preencherFormularioConfig();
+    if (abaAtual === "calendario") renderizarCalendario();
   }
 
   /* ==========================================
-     ABA 1: MINHAS CLAIMS
+     CARREGAMENTO DAS CLAIMS (ALIMENTA CALENDÁRIO E MINHAS CLAIMS)
      ========================================== */
   async function carregarMinhasClaims() {
     if (carregandoClaims) return;
@@ -248,7 +314,9 @@ const PerfilUsuario = (() => {
     if (painelResumo) painelResumo.classList.add("hidden");
     if (paginacao) paginacao.classList.add("hidden");
     if (resultados) resultados.innerHTML = "";
-    if (loading && abaAtual === "claims") loading.classList.remove("hidden", "is-leaving");
+    if (loading && !editandoPerfil && abaAtual === "claims") {
+      loading.classList.remove("hidden", "is-leaving");
+    }
 
     try {
       const res = await BigHugAuth.postHub({
@@ -289,14 +357,16 @@ const PerfilUsuario = (() => {
 
       if (totalCegs === 0) {
         if (painelResumo) painelResumo.classList.add("hidden");
-        if (vazioBox && abaAtual === "claims") vazioBox.classList.remove("hidden");
+        if (vazioBox) vazioBox.classList.remove("hidden");
       } else {
         if (vazioBox) vazioBox.classList.add("hidden");
-        if (abaAtual !== "claims") {
-          if (painelResumo) painelResumo.classList.add("hidden");
-          if (resultados) resultados.classList.add("hidden");
-          if (paginacao) paginacao.classList.add("hidden");
-        }
+      }
+
+      // Garante visibilidade correta conforme a aba ativa (Calendário é o padrão)
+      if (editandoPerfil || abaAtual !== "claims") {
+        if (painelResumo) painelResumo.classList.add("hidden");
+        if (resultados) resultados.classList.add("hidden");
+        if (paginacao) paginacao.classList.add("hidden");
       }
 
       if (abaAtual === "calendario") renderizarCalendario();
@@ -309,7 +379,7 @@ const PerfilUsuario = (() => {
   }
 
   /* ==========================================
-     ABA 2: CALENDÁRIO PESSOAL (2 COLUNAS CLEAN)
+     CALENDÁRIO PESSOAL (PROTAGONISTA)
      ========================================== */
   function extrairChaveDataISO(parcela) {
     const iso = String(parcela.vencimentoIso || "").trim();
@@ -399,11 +469,11 @@ const PerfilUsuario = (() => {
 
   function selecionarDiaCalendario(dataChave) {
     SoundFX.play("click");
-    calDiaSelecionado = dataChave;
+    calDiaSelecionado = (calDiaSelecionado === dataChave) ? "" : dataChave;
     renderizarCalendario();
   }
 
-  function renderizarCardEventoCal(ev, mostrarData = false) {
+  function renderizarCardEventoCal(ev) {
     const badge = ev.pago
       ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-soft-mint-soft text-soft-mint-deep border border-soft-mint-border">Pago</span>`
       : ev.status === "vencido"
@@ -412,12 +482,17 @@ const PerfilUsuario = (() => {
           ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-soft-yellow-soft text-soft-yellow-deep border border-soft-yellow-border">Próximo</span>`
           : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-soft-blue-soft text-soft-blue-deep border border-soft-blue-border">${ev.extensaoAtiva ? "Estendido" : "A vencer"}</span>`;
 
-    const [a, m, d] = ev.dataChave.split("-");
+    const [, m, d] = ev.dataChave.split("-");
+    const mesCurto = MESES_CURTOS[Math.max(0, Math.min(11, parseInt(m, 10) - 1))] || m;
+
     return `
-      <div class="bg-[#FAF7F8] border border-[#EFE4E8] rounded-2xl p-3.5 flex items-center justify-between gap-3">
-        <div class="min-w-0 space-y-0.5">
+      <div class="pf-agenda-item">
+        <div class="pf-date-pill">
+          <span class="pf-date-pill-day tabular-nums">${d}</span>
+          <span class="pf-date-pill-mon">${mesCurto}</span>
+        </div>
+        <div class="min-w-0 flex-1 space-y-0.5">
           <div class="flex items-center gap-1.5 flex-wrap">
-            ${mostrarData ? `<span class="text-[10px] font-extrabold text-soft-muted">${d}/${m}</span>` : ""}
             <span class="text-xs font-bold text-soft-ink truncate">${escaparHtml(ev.ceg)}</span>
             ${badge}
           </div>
@@ -476,7 +551,11 @@ const PerfilUsuario = (() => {
     gradeEl.innerHTML = html;
 
     if (!calDiaSelecionado) {
-      const pendentes = eventosCalendario.filter(e => !e.pago).slice(0, 5);
+      if (!claimsCarregadas && carregandoClaims) {
+        detalhesEl.innerHTML = `<p class="text-xs font-semibold text-soft-muted">Carregando seus vencimentos...</p>`;
+        return;
+      }
+      const pendentes = eventosCalendario.filter(e => !e.pago).slice(0, 6);
       if (pendentes.length === 0) {
         detalhesEl.innerHTML = `
           <div class="space-y-1.5">
@@ -486,8 +565,10 @@ const PerfilUsuario = (() => {
       } else {
         detalhesEl.innerHTML = `
           <div class="space-y-2.5">
-            <p class="text-xs font-extrabold text-soft-ink">Próximos vencimentos (${pendentes.length})</p>
-            ${pendentes.map(ev => renderizarCardEventoCal(ev, true)).join("")}
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-extrabold text-soft-ink">Próximos vencimentos (${pendentes.length})</p>
+            </div>
+            ${pendentes.map(ev => renderizarCardEventoCal(ev)).join("")}
           </div>`;
       }
       return;
@@ -499,8 +580,11 @@ const PerfilUsuario = (() => {
 
     if (evsDia.length === 0) {
       detalhesEl.innerHTML = `
-        <div class="space-y-1.5">
-          <p class="text-xs font-extrabold text-soft-ink">${dataFmt}</p>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-extrabold text-soft-ink">${dataFmt}</p>
+            <button type="button" onclick="PerfilUsuario.selecionarDiaCalendario('')" class="text-[11px] font-bold text-soft-muted hover:text-soft-ink cursor-pointer">Ver próximos</button>
+          </div>
           <p class="text-xs text-soft-muted">Nenhum vencimento registrado para esta data.</p>
         </div>`;
       return;
@@ -508,13 +592,16 @@ const PerfilUsuario = (() => {
 
     detalhesEl.innerHTML = `
       <div class="space-y-2.5">
-        <p class="text-xs font-extrabold text-soft-ink">Vencimentos em ${dataFmt} (${evsDia.length})</p>
-        ${evsDia.map(ev => renderizarCardEventoCal(ev, false)).join("")}
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs font-extrabold text-soft-ink">Vencimentos em ${dataFmt} (${evsDia.length})</p>
+          <button type="button" onclick="PerfilUsuario.selecionarDiaCalendario('')" class="text-[11px] font-bold text-soft-muted hover:text-soft-ink cursor-pointer">Ver próximos</button>
+        </div>
+        ${evsDia.map(ev => renderizarCardEventoCal(ev)).join("")}
       </div>`;
   }
 
   /* ==========================================
-     ABA 3: CONFIGURAÇÕES DA CONTA
+     CONFIGURAÇÕES DA CONTA (ÁREA DEDICADA "EDITAR PERFIL")
      ========================================== */
   function preencherFormularioConfig() {
     const conta = BigHugAuth.getConta();
@@ -669,9 +756,7 @@ const PerfilUsuario = (() => {
   }
 
   /* ==========================================
-     EDITOR DE RECORTE INTERATIVO (AVATAR 1:1 & BANNER 3.6:1)
-     - Mouse + Touch (Pointer Events)
-     - Zoom (slider, +/-, roda do mouse) + Centralizar + Pré-visualização ao vivo
+     EDITOR DE RECORTE INTERATIVO (AVATAR 1:1 & BANNER 3.8:1)
      ========================================== */
   function dispararUploadImagem(tipo) {
     SoundFX.play("click");
@@ -693,7 +778,6 @@ const PerfilUsuario = (() => {
       return;
     }
 
-    // Limite de leitura inicial (15 MB) — a imagem final recortada é otimizada abaixo de 2 MB / 4 MB
     if (file.size > 15 * 1024 * 1024) {
       SoundFX.play("error");
       mostrarToast("Arquivo muito grande para abrir no editor.", "erro");
@@ -748,30 +832,28 @@ const PerfilUsuario = (() => {
     const rect = stage.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     cropState.stageW = Math.max(260, Math.round(rect.width));
-    cropState.stageH = Math.max(220, Math.round(rect.height));
+    cropState.stageH = Math.max(200, Math.round(rect.height));
 
     canvas.width = cropState.stageW * dpr;
     canvas.height = cropState.stageH * dpr;
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Define a janela de recorte proporcional
     if (cropState.tipo === "banner") {
       const maxW = cropState.stageW - 32;
-      const maxH = cropState.stageH - 48;
-      const ratio = 3.6;
+      const maxH = cropState.stageH - 44;
+      const ratio = 3.8;
       let w = maxW;
       let h = w / ratio;
       if (h > maxH) { h = maxH; w = h * ratio; }
       cropState.cropW = Math.round(w);
       cropState.cropH = Math.round(h);
     } else {
-      const lado = Math.round(Math.min(cropState.stageW - 48, cropState.stageH - 36, 224));
+      const lado = Math.round(Math.min(cropState.stageW - 48, cropState.stageH - 32, 212));
       cropState.cropW = lado;
       cropState.cropH = lado;
     }
 
-    // Escala mínima para cobrir 100% da área de recorte
     const img = cropState.img;
     cropState.minZoom = Math.max(cropState.cropW / img.width, cropState.cropH / img.height);
     cropState.zoom = 1;
@@ -856,7 +938,6 @@ const PerfilUsuario = (() => {
 
     ctx.drawImage(img, x, y, drawW, drawH);
 
-    // Máscara escura fora da área de recorte
     const cx = (stageW - cropW) / 2;
     const cy = (stageH - cropH) / 2;
 
@@ -871,7 +952,6 @@ const PerfilUsuario = (() => {
     }
     ctx.fill("evenodd");
 
-    // Borda guia limpa
     ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
     ctx.lineWidth = 1.8;
     ctx.beginPath();
@@ -891,8 +971,8 @@ const PerfilUsuario = (() => {
     if (!prevCanvas || !cropState.img) return;
     const { tipo, img, minZoom, zoom, offsetX, offsetY, cropW, cropH } = cropState;
 
-    const outW = tipo === "banner" ? 288 : 112;
-    const outH = tipo === "banner" ? 80 : 112;
+    const outW = tipo === "banner" ? 280 : 104;
+    const outH = tipo === "banner" ? 76 : 104;
     if (prevCanvas.width !== outW) prevCanvas.width = outW;
     if (prevCanvas.height !== outH) prevCanvas.height = outH;
 
@@ -913,7 +993,7 @@ const PerfilUsuario = (() => {
     const btn = document.getElementById("btnPfCropConfirmar");
     const { tipo, img, minZoom, zoom, offsetX, offsetY, cropW, cropH } = cropState;
 
-    const outW = tipo === "banner" ? 1440 : 512;
+    const outW = tipo === "banner" ? 1520 : 512;
     const outH = tipo === "banner" ? 400 : 512;
 
     const off = document.createElement("canvas");
@@ -973,6 +1053,8 @@ const PerfilUsuario = (() => {
     fecharSeAberto,
     sairParaInicio,
     isAberto,
+    abrirEdicao,
+    fecharEdicao,
     trocarAba,
     carregarMinhasClaims,
     selecionarTemaPreview,
