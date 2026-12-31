@@ -240,9 +240,31 @@ const AdminPanel = (() => {
   /* ==========================================
      NAVEGAÇÃO ENTRE ABAS DO PAINEL
      ========================================== */
+  const META_ABAS = {
+    comprovantes: { titulo: "Comprovantes", sub: "Aprove ou rejeite comprovantes enviados pelas joiners" },
+    inadimplencia: { titulo: "Inadimplência", sub: "Multas, extensões de prazo, cobranças manuais e lotes" },
+    consultar: { titulo: "Consultar @", sub: "Consulte todas as Claims, valores, prazos e envios de qualquer @" },
+    masterlist: { titulo: "Masterlist", sub: "Edite pagamentos, prazos, participantes e fotos dos sets" },
+    sobras: { titulo: "Sobras de CEGs", sub: "Publique e gerencie sobras oficiais na Lojinha BigHug" },
+    "repasses-joiners": { titulo: "Repasses de Joiners", sub: "Modere e publique anúncios de repasses enviados por joiners" },
+    repasses: { titulo: "Repasses", sub: "Analise e efetive transferências combinadas nas planilhas" },
+    usuarios: { titulo: "Usuários cadastrados", sub: "Gerencie contas, recuperações administrativas e @ oficiais" },
+    equipe: { titulo: "Nossa equipe", sub: "Gerencie os integrantes exibidos na página pública da equipe" },
+    logs: { titulo: "Histórico", sub: "Registro de auditoria das ações realizadas no painel" },
+    acessos: { titulo: "Acessos da Staff", sub: "Gerencie usuários e senhas da equipe administrativa" }
+  };
+
+  let admConsultaCarregada = false;
+  let admUsuariosCache = [];
+  let admUsuariosStatusFiltro = "Todos";
+  let admUsuariosBusca = "";
+  let admRecUserId = "";
+  let admRecHandle = "";
+  let admCorrUserId = "";
+
   function trocarAba(aba, silencioso = false) {
     if (!silencioso) SoundFX.play("filter");
-    const abas = ["comprovantes", "inadimplencia", "masterlist", "sobras", "repasses-joiners", "repasses", "equipe", "logs", "acessos"];
+    const abas = ["comprovantes", "inadimplencia", "consultar", "masterlist", "sobras", "repasses-joiners", "repasses", "usuarios", "equipe", "logs", "acessos"];
     if (!abas.includes(aba)) aba = "comprovantes";
     abaAtual = aba;
 
@@ -250,13 +272,30 @@ const AdminPanel = (() => {
       const btn = document.getElementById(`adm-tab-${a}`);
       const sec = document.getElementById(`adm-sec-${a}`);
       const ativo = a === aba;
-      if (btn) {
-        btn.className = ativo
-          ? "filtro-btn shrink-0 inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-full border bg-soft-pink text-white border-soft-pink shadow-soft-btn cursor-pointer"
-          : "filtro-btn shrink-0 inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-full border bg-soft-bg hover:bg-soft-pink-soft text-soft-muted hover:text-soft-pink-deep border-transparent hover:border-soft-pink-border cursor-pointer";
-      }
+      if (btn) btn.classList.toggle("is-active", ativo);
       if (sec) sec.classList.toggle("hidden", !ativo);
     });
+
+    const selMob = document.getElementById("admMobileNavSelect");
+    if (selMob && selMob.value !== aba) selMob.value = aba;
+
+    const meta = META_ABAS[aba] || META_ABAS.comprovantes;
+    const tEl = document.getElementById("admSecaoTitulo");
+    const sEl = document.getElementById("admSecaoSub");
+    if (tEl) tEl.textContent = meta.titulo;
+    if (sEl) sEl.textContent = meta.sub;
+
+    // Controla exibição dos resultados da aba "Consultar @"
+    const painelResumo = document.getElementById("painelResumo");
+    const resultados = document.getElementById("resultados");
+    const paginacao = document.getElementById("paginacaoContainer");
+    const mostrarResultados = (aba === "consultar") && admConsultaCarregada && Array.isArray(cacheDados) && cacheDados.length > 0;
+
+    document.body.classList.toggle("perfil-mode", aba === "consultar");
+    if (painelResumo) painelResumo.classList.toggle("hidden", !mostrarResultados);
+    if (resultados) resultados.classList.toggle("hidden", aba !== "consultar");
+    if (paginacao && !mostrarResultados) paginacao.classList.add("hidden");
+    else if (mostrarResultados && typeof renderizarPaginacao === "function") renderizarPaginacao();
 
     if (aba === "comprovantes") carregarComprovantes(statusComprovanteAtual);
     else if (aba === "inadimplencia" && typeof AdminInadimplencia !== "undefined") AdminInadimplencia.inicializar();
@@ -264,6 +303,7 @@ const AdminPanel = (() => {
     else if (aba === "sobras") inicializarAbaSobras();
     else if (aba === "repasses-joiners") carregarRepassesJoinersAdmin();
     else if (aba === "repasses") carregarRepassesAdmin();
+    else if (aba === "usuarios") carregarUsuariosCadastrados();
     else if (aba === "equipe") carregarEquipeAdmin();
     else if (aba === "logs") carregarLogsAdmin();
     else if (aba === "acessos") carregarUsuariosAdmin();
@@ -1768,8 +1808,348 @@ const AdminPanel = (() => {
     });
   }
 
+
+  /* ==========================================
+     ETAPA 5A: CONSULTAR @ (RESTRITO AO ADMIN)
+     ========================================== */
+  async function consultarHandleAdmin(evt) {
+    if (evt) evt.preventDefault();
+    const input = document.getElementById("admConsultarInput");
+    const handle = String(input?.value || "").trim();
+    const btn = document.getElementById("btnAdmConsultar");
+    const statusBox = document.getElementById("admConsultarStatus");
+    const loading = document.getElementById("loading");
+    const painelResumo = document.getElementById("painelResumo");
+    const resultados = document.getElementById("resultados");
+    const paginacao = document.getElementById("paginacaoContainer");
+
+    if (!handle) {
+      SoundFX.play("error");
+      mostrarToast("Digite um @ para consultar.", "aviso");
+      input?.focus();
+      return;
+    }
+
+    SoundFX.play("click");
+    if (btn) { btn.disabled = true; btn.textContent = "Consultando..."; }
+    if (statusBox) { statusBox.classList.add("hidden"); statusBox.innerHTML = ""; }
+    if (painelResumo) painelResumo.classList.add("hidden");
+    if (paginacao) paginacao.classList.add("hidden");
+    if (resultados) resultados.innerHTML = "";
+    if (loading) loading.classList.remove("hidden", "is-leaving");
+
+    try {
+      const res = await postApi(API_URL_INTER, {
+        action: "adminConsultarClaimsPorHandle",
+        token: getTokenInter(),
+        handle
+      });
+
+      if (loading) loading.classList.add("hidden");
+
+      if (!res.sucesso) {
+        SoundFX.play("error");
+        mostrarToast(res.erro || "Erro ao consultar @.", "erro");
+        return;
+      }
+
+      admConsultaCarregada = true;
+      document.body.classList.add("perfil-mode");
+
+      if (res.avisoNacional) mostrarToast(res.avisoNacional, "aviso");
+
+      const total = typeof aplicarPacoteClaimsAutenticado === "function"
+        ? aplicarPacoteClaimsAutenticado(res, { modoAdmin: true })
+        : 0;
+
+      if (statusBox) {
+        statusBox.classList.remove("hidden");
+        if (total === 0) {
+          statusBox.innerHTML = `
+            <div class="adm-card text-center py-8 space-y-1.5">
+              <p class="font-display text-base font-semibold text-soft-ink">Nenhuma caixinha encontrada para @${escaparHtml(res.handle)}</p>
+              <p class="text-xs text-soft-muted">Verifique se o @ está escrito exatamente como nas planilhas.</p>
+            </div>`;
+        } else {
+          statusBox.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-[#FAF7F8] border border-[#EFE4E8] rounded-2xl px-4 py-2.5 text-xs">
+              <span class="font-semibold text-soft-muted">Exibindo resultados oficiais para <strong class="text-soft-pink-deep">@${escaparHtml(res.handle)}</strong> (${total} ${total === 1 ? "CEG" : "CEGs"})</span>
+              <button type="button" onclick="AdminPanel.limparConsultaAdmin()" class="text-[11px] font-bold text-soft-muted hover:text-soft-pink-deep cursor-pointer">Limpar busca</button>
+            </div>`;
+        }
+      }
+    } catch (err) {
+      if (loading) loading.classList.add("hidden");
+      SoundFX.play("error");
+      mostrarToast("Erro ao consultar: " + err.message, "erro");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Consultar"; }
+    }
+  }
+
+  function limparConsultaAdmin() {
+    admConsultaCarregada = false;
+    const input = document.getElementById("admConsultarInput");
+    const statusBox = document.getElementById("admConsultarStatus");
+    const painelResumo = document.getElementById("painelResumo");
+    const resultados = document.getElementById("resultados");
+    const paginacao = document.getElementById("paginacaoContainer");
+    if (input) input.value = "";
+    if (statusBox) { statusBox.classList.add("hidden"); statusBox.innerHTML = ""; }
+    if (painelResumo) painelResumo.classList.add("hidden");
+    if (paginacao) paginacao.classList.add("hidden");
+    if (resultados) resultados.innerHTML = "";
+    input?.focus();
+  }
+
+  /* ==========================================
+     ETAPA 5B: USUÁRIOS CADASTRADOS (CONTAS & RECUPERAÇÃO)
+     ========================================== */
+  async function carregarUsuariosCadastrados() {
+    const listaEl = document.getElementById("admListaUsuariosCadastrados");
+    if (!listaEl) return;
+    listaEl.innerHTML = `<div class="adm-card text-center py-8 text-xs font-semibold text-soft-muted">Carregando usuários cadastrados...</div>`;
+
+    try {
+      const res = await postApi(API_URL_INTER, {
+        action: "adminListarUsuarios",
+        token: getTokenInter(),
+        filtros: { status: "Todos", busca: "" }
+      });
+      admUsuariosCache = Array.isArray(res.usuarios) ? res.usuarios : [];
+      renderizarUsuariosCadastrados();
+    } catch (err) {
+      listaEl.innerHTML = `<div class="adm-card text-center py-8 text-xs font-bold text-soft-pink-deep">Erro ao carregar usuários: ${escaparHtml(err.message)}</div>`;
+    }
+  }
+
+  function filtrarUsuariosStatus(status) {
+    SoundFX.play("filter");
+    admUsuariosStatusFiltro = status;
+    renderizarUsuariosCadastrados();
+  }
+
+  function buscarUsuariosCadastrados(texto) {
+    admUsuariosBusca = String(texto || "").trim().toLowerCase();
+    renderizarUsuariosCadastrados();
+  }
+
+  function renderizarUsuariosCadastrados() {
+    const listaEl = document.getElementById("admListaUsuariosCadastrados");
+    const countEl = document.getElementById("admUsuariosTotalBadge");
+    if (!listaEl) return;
+
+    ["Todos", "Ativo", "EmRecuperacao", "Bloqueado"].forEach(st => {
+      const b = document.getElementById(`adm-usr-st-${st}`);
+      if (!b) return;
+      const ativo = st === admUsuariosStatusFiltro;
+      b.className = ativo
+        ? "text-xs font-bold px-3.5 py-1.5 rounded-full bg-soft-pink text-white cursor-pointer"
+        : "text-xs font-bold px-3.5 py-1.5 rounded-full bg-white text-soft-muted hover:bg-soft-pink-soft border border-soft-border cursor-pointer";
+    });
+
+    const filtrados = admUsuariosCache.filter(u => {
+      if (admUsuariosStatusFiltro !== "Todos" && u.statusConta !== admUsuariosStatusFiltro) return false;
+      if (admUsuariosBusca) {
+        const alvo = `${u.nome} @${u.handleOficial} ${u.email} ${u.userId}`.toLowerCase();
+        if (!alvo.includes(admUsuariosBusca)) return false;
+      }
+      return true;
+    });
+
+    if (countEl) countEl.textContent = `${filtrados.length} de ${admUsuariosCache.length}`;
+
+    if (filtrados.length === 0) {
+      listaEl.innerHTML = `<div class="adm-card text-center py-8 text-xs font-semibold text-soft-muted">Nenhum usuário encontrado neste filtro.</div>`;
+      return;
+    }
+
+    listaEl.innerHTML = filtrados.map(u => {
+      const stBadge = u.statusConta === "Ativo"
+        ? `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-soft-mint-soft text-soft-mint-deep border border-soft-mint-border">Ativo</span>`
+        : u.statusConta === "EmRecuperacao"
+          ? `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-soft-yellow-soft text-soft-yellow-deep border border-soft-yellow-border">Em recuperação</span>`
+          : `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full inad-badge-multa border">Bloqueado</span>`;
+
+      const uidJs = String(u.userId || "").replace(/'/g, "\\'");
+      const handleJs = String(u.handleOficial || "").replace(/'/g, "\\'");
+      const stJs = String(u.statusConta || "Ativo").replace(/'/g, "\\'");
+
+      return `
+        <div class="adm-user-card">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-display text-sm font-semibold text-soft-ink">${escaparHtml(u.nome || "Sem nome")}</span>
+                <span class="text-xs font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border px-2.5 py-0.5 rounded-full">@${escaparHtml(u.handleOficial)}</span>
+                ${stBadge}
+              </div>
+              <p class="text-[11px] font-semibold text-soft-muted mt-1 break-all">
+                ${u.email ? escaparHtml(u.email) : "<span class='italic text-soft-faint'>Sem e-mail (em recuperação)</span>"}
+                ${u.whatsapp ? ` · ${escaparHtml(u.whatsapp)}` : ""}
+              </p>
+              <p class="text-[10px] font-semibold text-soft-faint mt-1">
+                Entrada: ${escaparHtml(u.primeiroLoginEm || u.criadoEm || "—")} · Último login: ${escaparHtml(u.ultimoLoginEm || "—")} · ID: ${escaparHtml(u.userId)}
+              </p>
+              ${u.motivoStatus ? `<p class="text-[11px] font-semibold text-soft-yellow-deep mt-1">Motivo: ${escaparHtml(u.motivoStatus)}</p>` : ""}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button type="button" onclick="AdminPanel.consultarHandleRapido('${handleJs}')" class="adm-btn-ghost !py-1.5 !px-3 !text-[11px]">
+                Ver Claims
+              </button>
+              <button type="button" onclick="AdminPanel.abrirModalRecuperacaoAdmin('${uidJs}', '${handleJs}')" class="adm-btn-ghost !py-1.5 !px-3 !text-[11px]">
+                Recuperar conta
+              </button>
+              <button type="button" onclick="AdminPanel.abrirModalCorrigirHandleAdmin('${uidJs}', '${handleJs}')" class="adm-btn-ghost !py-1.5 !px-3 !text-[11px]">
+                Corrigir @
+              </button>
+              <button type="button" onclick="AdminPanel.alternarStatusContaAdmin('${uidJs}', '${handleJs}', '${stJs}')" class="adm-btn-ghost !py-1.5 !px-3 !text-[11px]">
+                ${u.statusConta === "Bloqueado" ? "Reativar" : "Bloquear"}
+              </button>
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  function consultarHandleRapido(handle) {
+    trocarAba("consultar");
+    const input = document.getElementById("admConsultarInput");
+    if (input) input.value = "@" + String(handle || "").replace(/^@+/, "");
+    consultarHandleAdmin(null);
+  }
+
+  function abrirModalRecuperacaoAdmin(uid, handle) {
+    admRecUserId = uid;
+    admRecHandle = handle;
+    const sub = document.getElementById("admRecSub");
+    const formWrap = document.getElementById("admRecFormWrap");
+    const resWrap = document.getElementById("admRecResultadoWrap");
+    const motivoEl = document.getElementById("admRecMotivo");
+    if (sub) sub.textContent = `Conta: @${handle} (${uid})`;
+    if (motivoEl) motivoEl.value = "";
+    if (formWrap) formWrap.classList.remove("hidden");
+    if (resWrap) resWrap.classList.add("hidden");
+    abrirModalSuave("modalAdminRecuperarConta");
+  }
+
+  async function executarRecuperacaoAdmin(evt) {
+    if (evt) evt.preventDefault();
+    const motivo = String(document.getElementById("admRecMotivo")?.value || "").trim() || "Recuperação administrativa";
+    const btn = document.getElementById("btnAdmRecGerar");
+    if (btn) { btn.disabled = true; btn.textContent = "Gerando código..."; }
+
+    try {
+      const res = await postApi(API_URL_INTER, {
+        action: "adminIniciarRecuperacaoConta",
+        token: getTokenInter(),
+        userId: admRecUserId,
+        handle: admRecHandle,
+        motivo
+      });
+      if (!res.sucesso) {
+        SoundFX.play("error");
+        mostrarToast(res.erro || "Erro ao iniciar recuperação.", "erro");
+        return;
+      }
+
+      document.getElementById("admRecFormWrap")?.classList.add("hidden");
+      document.getElementById("admRecResultadoWrap")?.classList.remove("hidden");
+      const codEl = document.getElementById("admRecCodigoGerado");
+      if (codEl) codEl.textContent = res.codigoRecuperacao || "";
+      SoundFX.play("success");
+      mostrarToast("Recuperação iniciada! Sessões antigas foram revogadas.", "sucesso");
+      carregarUsuariosCadastrados();
+    } catch (err) {
+      SoundFX.play("error");
+      mostrarToast("Erro: " + err.message, "erro");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Gerar código de recuperação"; }
+    }
+  }
+
+  function copiarCodigoRecuperacaoAdmin() {
+    const cod = document.getElementById("admRecCodigoGerado")?.textContent || "";
+    if (!cod) return;
+    navigator.clipboard?.writeText(cod).then(() => {
+      SoundFX.play("click");
+      mostrarToast("Código copiado! Envie para a titular.", "sucesso");
+    });
+  }
+
+  function abrirModalCorrigirHandleAdmin(uid, handleAtual) {
+    admCorrUserId = uid;
+    const sub = document.getElementById("admCorrSub");
+    const inp = document.getElementById("admCorrNovoHandle");
+    const mot = document.getElementById("admCorrMotivo");
+    if (sub) sub.textContent = `Atual: @${handleAtual} (${uid})`;
+    if (inp) inp.value = handleAtual;
+    if (mot) mot.value = "";
+    abrirModalSuave("modalAdminCorrigirHandle");
+  }
+
+  async function executarCorrigirHandleAdmin(evt) {
+    if (evt) evt.preventDefault();
+    const novoHandle = String(document.getElementById("admCorrNovoHandle")?.value || "").trim();
+    const motivo = String(document.getElementById("admCorrMotivo")?.value || "").trim();
+    const btn = document.getElementById("btnAdmCorrSalvar");
+    if (!novoHandle) return;
+
+    if (btn) { btn.disabled = true; btn.textContent = "Salvando..."; }
+    try {
+      const res = await postApi(API_URL_INTER, {
+        action: "adminCorrigirHandleUsuario",
+        token: getTokenInter(),
+        userId: admCorrUserId,
+        novoHandle,
+        motivo
+      });
+      if (!res.sucesso) {
+        SoundFX.play("error");
+        mostrarToast(res.erro || "Erro ao corrigir @.", "erro");
+        return;
+      }
+      fecharModalSuave("modalAdminCorrigirHandle");
+      SoundFX.play("success");
+      mostrarToast(`@ atualizado para @${res.handleOficial}!`, "sucesso");
+      carregarUsuariosCadastrados();
+    } catch (err) {
+      SoundFX.play("error");
+      mostrarToast("Erro: " + err.message, "erro");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Salvar novo @"; }
+    }
+  }
+
+  function alternarStatusContaAdmin(uid, handle, statusAtual) {
+    const novoStatus = statusAtual === "Bloqueado" ? "Ativo" : "Bloqueado";
+    const acaoTxt = novoStatus === "Bloqueado" ? "bloquear" : "reativar";
+    pedirConfirmacao(
+      `${novoStatus === "Bloqueado" ? "Bloquear" : "Reativar"} conta`,
+      `Deseja ${acaoTxt} a conta @${handle}? ${novoStatus === "Bloqueado" ? "A sessão ativa será encerrada imediatamente." : ""}`,
+      async () => {
+        const res = await postApi(API_URL_INTER, {
+          action: "adminAlterarStatusContaUsuario",
+          token: getTokenInter(),
+          userId: uid,
+          status: novoStatus,
+          motivo: novoStatus === "Bloqueado" ? "Bloqueado pela Staff" : ""
+        });
+        if (!res.sucesso) throw new Error(res.erro || "Erro ao alterar status.");
+        mostrarToast(`Conta @${handle} marcada como ${novoStatus}.`, "sucesso");
+        carregarUsuariosCadastrados();
+      },
+      novoStatus === "Bloqueado"
+    );
+  }
+
   return {
     getTokenInter, getTokenNac, postApi, lerArquivoBase64, pedirConfirmacao,
+    consultarHandleAdmin, limparConsultaAdmin, consultarHandleRapido,
+    carregarUsuariosCadastrados, filtrarUsuariosStatus, buscarUsuariosCadastrados,
+    abrirModalRecuperacaoAdmin, executarRecuperacaoAdmin, copiarCodigoRecuperacaoAdmin,
+    abrirModalCorrigirHandleAdmin, executarCorrigirHandleAdmin, alternarStatusContaAdmin,
     abrir, fazerLogin, sair, trocarAba, executarConfirmacao, formatarWhatsappInput,
     carregarComprovantes, visualizarComprovante, aprovarComprovante, rejeitarComprovante,
     inicializarAbaFotos, carregarFotosCegAdmin, enviarFotoCeg, renomearFotoCeg, excluirFotoCeg,
