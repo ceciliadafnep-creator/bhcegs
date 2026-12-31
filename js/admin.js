@@ -114,6 +114,15 @@ const AdminPanel = (() => {
       .replace(/'/g, "&#39;");
   }
 
+  function escaparJs(str) {
+    return String(str || "")
+      .replace(/\\/g, "\\\\")
+      .replace(/'/g, "\\'")
+      .replace(/"/g, '\\"')
+      .replace(/\n/g, "\\n")
+      .replace(/\r/g, "");
+  }
+
   function normalizarBusca(str) {
     return String(str || "")
       .toLowerCase()
