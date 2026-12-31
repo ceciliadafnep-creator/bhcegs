@@ -1957,7 +1957,7 @@ const AdminPanel = (() => {
 
     try {
       const res = await postApi(API_URL_INTER, {
-        action: "adminListarUsuarios",
+        action: "adminListarContasUsuarios",
         token: getTokenInter(),
         filtros: { status: "Todos", busca: "" }
       });
