@@ -193,10 +193,50 @@ const AdminPanel = (() => {
     fecharPainelParaInicio();
   }
 
+  let origDomAnchors = null;
+
+  function montarResultadosNoAdmin() {
+    const mount = document.getElementById("admConsultarResultadosMount");
+    const painelResumo = document.getElementById("painelResumo");
+    const resultados = document.getElementById("resultados");
+    const paginacao = document.getElementById("paginacaoContainer");
+    if (!mount || !painelResumo || !resultados || !paginacao) return;
+
+    if (!origDomAnchors) {
+      origDomAnchors = {
+        painelResumo: { parent: painelResumo.parentNode, next: painelResumo.nextSibling },
+        resultados: { parent: resultados.parentNode, next: resultados.nextSibling },
+        paginacao: { parent: paginacao.parentNode, next: paginacao.nextSibling }
+      };
+    }
+
+    if (painelResumo.parentNode !== mount) mount.appendChild(painelResumo);
+    if (resultados.parentNode !== mount) mount.appendChild(resultados);
+    if (paginacao.parentNode !== mount) mount.appendChild(paginacao);
+  }
+
+  function restaurarResultadosParaHome() {
+    if (!origDomAnchors) return;
+    ["painelResumo", "resultados", "paginacaoContainer"].forEach(id => {
+      const key = id === "paginacaoContainer" ? "paginacao" : id;
+      const el = document.getElementById(id);
+      const anc = origDomAnchors[key];
+      if (el && anc && anc.parent && el.parentNode !== anc.parent) {
+        anc.parent.insertBefore(el, anc.next || null);
+      }
+    });
+  }
+
   function fecharPainelParaInicio() {
+    restaurarResultadosParaHome();
+    document.body.classList.remove("admin-mode", "perfil-mode");
     const painel = document.getElementById("painelAdmin");
     if (painel) painel.classList.add("hidden");
     voltarParaInicio();
+  }
+
+  function verSite() {
+    fecharPainelParaInicio();
   }
 
   async function mostrarTelaPainel() {
@@ -205,6 +245,7 @@ const AdminPanel = (() => {
     const resDiv = document.getElementById("resultados");
     if (resDiv) resDiv.innerHTML = "";
 
+    document.body.classList.add("admin-mode");
     const painel = document.getElementById("painelAdmin");
     const badgeNome = document.getElementById("adminBadgeNome");
     if (badgeNome) badgeNome.textContent = getAdminName();
@@ -246,7 +287,7 @@ const AdminPanel = (() => {
     consultar: { titulo: "Consultar @", sub: "Consulte todas as Claims, valores, prazos e envios de qualquer @" },
     masterlist: { titulo: "Masterlist", sub: "Edite pagamentos, prazos, participantes e fotos dos sets" },
     sobras: { titulo: "Sobras de CEGs", sub: "Publique e gerencie sobras oficiais na Lojinha BigHug" },
-    "repasses-joiners": { titulo: "Repasses de Joiners", sub: "Modere e publique anúncios de repasses enviados por joiners" },
+    "repasses-joiners": { titulo: "Lojinha Bighug - Joiners", sub: "Modere e publique anúncios de repasses enviados por joiners" },
     repasses: { titulo: "Repasses", sub: "Analise e efetive transferências combinadas nas planilhas" },
     usuarios: { titulo: "Usuários cadastrados", sub: "Gerencie contas, recuperações administrativas e @ oficiais" },
     equipe: { titulo: "Nossa equipe", sub: "Gerencie os integrantes exibidos na página pública da equipe" },
@@ -290,6 +331,9 @@ const AdminPanel = (() => {
     const resultados = document.getElementById("resultados");
     const paginacao = document.getElementById("paginacaoContainer");
     const mostrarResultados = (aba === "consultar") && admConsultaCarregada && Array.isArray(cacheDados) && cacheDados.length > 0;
+
+    if (aba === "consultar") montarResultadosNoAdmin();
+    else restaurarResultadosParaHome();
 
     document.body.classList.toggle("perfil-mode", aba === "consultar");
     if (painelResumo) painelResumo.classList.toggle("hidden", !mostrarResultados);
@@ -1854,6 +1898,7 @@ const AdminPanel = (() => {
       }
 
       admConsultaCarregada = true;
+      montarResultadosNoAdmin();
       document.body.classList.add("perfil-mode");
 
       if (res.avisoNacional) mostrarToast(res.avisoNacional, "aviso");
@@ -2150,7 +2195,7 @@ const AdminPanel = (() => {
     carregarUsuariosCadastrados, filtrarUsuariosStatus, buscarUsuariosCadastrados,
     abrirModalRecuperacaoAdmin, executarRecuperacaoAdmin, copiarCodigoRecuperacaoAdmin,
     abrirModalCorrigirHandleAdmin, executarCorrigirHandleAdmin, alternarStatusContaAdmin,
-    abrir, fazerLogin, sair, trocarAba, executarConfirmacao, formatarWhatsappInput,
+    abrir, fazerLogin, sair, verSite, trocarAba, executarConfirmacao, formatarWhatsappInput,
     carregarComprovantes, visualizarComprovante, aprovarComprovante, rejeitarComprovante,
     inicializarAbaFotos, carregarFotosCegAdmin, enviarFotoCeg, renomearFotoCeg, excluirFotoCeg,
     inicializarAbaSobras, filtrarCegSobra, buscarCegSobra, selecionarCegSobra, limparFormSobra,
