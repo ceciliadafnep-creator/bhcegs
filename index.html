@@ -297,31 +297,8 @@
         </span>
       </button>
 
-      <!-- REPASSES, NOSSA EQUIPE, FEEDBACKS E MASTERLIST -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <button
-          type="button"
-          data-ripple
-          onclick="abrirPaginaInterna('repasses')"
-          style="--delay: 500ms;"
-          class="welcome-card-anim btn-interactive group text-left bg-white hover:bg-soft-pink-soft/35 rounded-3xl border border-soft-border hover:border-soft-pink-border p-5 flex items-start gap-3.5 shadow-card hover:shadow-card-hover cursor-pointer">
-          <div class="w-11 h-11 rounded-2xl bg-soft-pink-soft border border-soft-pink-border flex items-center justify-center shrink-0 icon-nudge">
-            <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none">
-              <path d="M6.5 11H21.5L22.5 21.5C22.6 22.8 21.6 23.8 20.3 23.8H7.7C6.4 23.8 5.4 22.8 5.5 21.5L6.5 11Z" fill="#FFC4CF" stroke="#7A4E63" stroke-width="1.5" stroke-linejoin="round"/>
-              <path d="M10.5 11V8.8C10.5 6.9 12 5.4 14 5.4C16 5.4 17.5 6.9 17.5 8.8V11" stroke="#7A4E63" stroke-width="1.5" stroke-linecap="round"/>
-              <path d="M14 16.8C12 14.5 9.2 14.5 9.2 16.8C9.2 19.1 12 19.1 14 16.8Z" fill="#FFF2CC" stroke="#7A4E63" stroke-width="1.2" stroke-linejoin="round"/>
-              <path d="M14 16.8C16 14.5 18.8 14.5 18.8 16.8C18.8 19.1 16 19.1 14 16.8Z" fill="#FFF2CC" stroke="#7A4E63" stroke-width="1.2" stroke-linejoin="round"/>
-              <circle cx="14" cy="16.8" r="1.4" fill="#F27BA0" stroke="#7A4E63" stroke-width="1.1"/>
-            </svg>
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center justify-between gap-2">
-              <h2 class="font-display text-[15px] font-semibold text-soft-ink group-hover:text-soft-pink-deep transition-colors">Repasses</h2>
-              <svg class="w-4 h-4 text-soft-faint group-hover:text-soft-pink-deep transition-all group-hover:translate-x-0.5 shrink-0" viewBox="0 0 20 20" fill="none"><path d="M5 10H15M15 10L10.5 5.5M15 10L10.5 14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </div>
-            <p class="text-xs text-soft-muted mt-1 leading-relaxed">Registre um repasse combinado com outra pessoa da comunidade.</p>
-          </div>
-        </button>
+      <!-- NOSSA EQUIPE, FEEDBACKS E MASTERLIST -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
         <button
           type="button"
@@ -487,199 +464,6 @@
 
        <!-- GRADE DE ANÚNCIOS -->
         <div id="listaItensVenda" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4"></div>
-      </div>
-
-      <!-- VIEW 1: REPASSES (REGISTRO DE REPASSE COMBINADO) -->
-      <div id="view-repasses" class="hidden space-y-5">
-        <div class="ceg-card-enter bg-white rounded-[28px] border border-soft-border shadow-card p-6 md:p-8 relative overflow-hidden" style="--delay: 0ms;">
-          <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-soft-pink-pastel via-soft-lilac-pastel to-soft-blue-pastel"></div>
-          <div class="flex flex-col sm:flex-row sm:items-center gap-4">
-            <div class="w-14 h-14 rounded-2xl bg-soft-pink-soft border border-soft-pink-border flex items-center justify-center shrink-0">
-              <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none">
-                <path d="M6.5 11H21.5L22.5 21.5C22.6 22.8 21.6 23.8 20.3 23.8H7.7C6.4 23.8 5.4 22.8 5.5 21.5L6.5 11Z" fill="#FFC4CF" stroke="#7A4E63" stroke-width="1.5" stroke-linejoin="round"/>
-                <path d="M10.5 11V8.8C10.5 6.9 12 5.4 14 5.4C16 5.4 17.5 6.9 17.5 8.8V11" stroke="#7A4E63" stroke-width="1.5" stroke-linecap="round"/>
-                <circle cx="14" cy="17" r="2.2" fill="#FFF2CC" stroke="#7A4E63" stroke-width="1.3"/>
-              </svg>
-            </div>
-            <div>
-              <span class="inline-block text-[11px] font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border px-3 py-0.5 rounded-full mb-1.5">Registro de Repasse</span>
-              <h2 class="font-display text-2xl sm:text-3xl font-semibold text-soft-ink">Repasses</h2>
-              <p class="text-sm text-soft-muted mt-1">Já combinou um repasse com alguém da comunidade? Registre abaixo os dados para a equipe da BigHug acompanhar.</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- FORMULÁRIO DE REGISTRO -->
-        <form id="repFormContainer" onsubmit="RepassesPublico.enviarFormulario(event)" class="space-y-5">
-          <!-- ETAPA 1: QUEM ESTÁ ENVIANDO -->
-          <div class="ceg-card-enter bg-white rounded-[28px] border border-soft-border shadow-card p-5 sm:p-6 space-y-4" style="--delay: 70ms;">
-            <div class="flex items-center gap-2.5">
-              <span class="w-7 h-7 rounded-full bg-soft-blue-soft border border-soft-blue-border text-soft-blue-deep font-display text-xs font-semibold inline-flex items-center justify-center shrink-0">1</span>
-              <div>
-                <h3 class="font-display text-base font-semibold text-soft-ink">Quem está enviando o repasse</h3>
-                <p class="text-xs text-soft-muted">Dados da pessoa que está repassando o item</p>
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label for="repEnviaNome" class="block text-xs font-bold text-soft-ink mb-1.5">Nome + @ *</label>
-                <input
-                  type="text"
-                  id="repEnviaNome"
-                  required
-                  placeholder="Ex: Nome @seuuser"
-                  class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-4 py-2.5 text-sm font-semibold text-soft-ink transition-colors">
-              </div>
-              <div>
-                <label for="repEnviaWhatsapp" class="block text-xs font-bold text-soft-ink mb-1.5">Número do WhatsApp *</label>
-                <input
-                  type="tel"
-                  id="repEnviaWhatsapp"
-                  required
-                  inputmode="numeric"
-                  oninput="RepassesPublico.formatarWhatsappInput(this)"
-                  placeholder="(11) 99999-9999"
-                  class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-4 py-2.5 text-sm font-semibold text-soft-ink transition-colors">
-              </div>
-            </div>
-          </div>
-
-          <!-- ETAPA 2: INFORMAÇÕES DO REPASSE (CEG + ITENS) -->
-          <div id="repCegGridWrapper" class="ceg-card-enter bg-white rounded-[28px] border border-soft-border shadow-card p-5 sm:p-6 space-y-4" style="--delay: 130ms;">
-            <div class="flex items-center gap-2.5">
-              <span class="w-7 h-7 rounded-full bg-soft-pink-soft border border-soft-pink-border text-soft-pink-deep font-display text-xs font-semibold inline-flex items-center justify-center shrink-0">2</span>
-              <div>
-                <h3 class="font-display text-base font-semibold text-soft-ink">Informações do repasse</h3>
-                <p class="text-xs text-soft-muted">Selecione a CEG no grid abaixo e informe os itens</p>
-              </div>
-            </div>
-
-            <div class="space-y-3">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <button type="button" id="repCegFiltro-todos" onclick="RepassesPublico.filtrarTipo('todos')">Todas</button>
-                  <button type="button" id="repCegFiltro-nacional" onclick="RepassesPublico.filtrarTipo('nacional')">Nacionais</button>
-                  <button type="button" id="repCegFiltro-inter" onclick="RepassesPublico.filtrarTipo('inter')">Internacionais</button>
-                </div>
-                <input
-                  type="text"
-                  id="repCegBusca"
-                  oninput="RepassesPublico.atualizarBusca(this.value)"
-                  placeholder="Filtrar CEG pelo nome..."
-                  class="w-full sm:w-56 rounded-full border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-1.5 text-xs font-semibold text-soft-ink">
-              </div>
-
-              <div id="repCegSelecionadaBadge" class="bg-soft-blush/70 border border-soft-pink-border/70 rounded-2xl px-3.5 py-2 text-xs">
-                <span class="text-soft-faint">Nenhuma CEG selecionada ainda</span>
-              </div>
-
-              <div id="repCegGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-72 overflow-y-auto custom-scroll p-1"></div>
-            </div>
-
-            <div class="pt-2 border-t border-soft-divider space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label for="repItens" class="block text-xs font-bold text-soft-ink">Itens que serão repassados *</label>
-                <button
-                  type="button"
-                  onclick="RepassesPublico.carregarItensPlanilha()"
-                  class="text-[11px] font-bold text-soft-blue-deep bg-soft-blue-soft hover:bg-soft-blue-pastel/60 border border-soft-blue-border px-3 py-1 rounded-full cursor-pointer">
-                  Carregar itens da planilha
-                </button>
-              </div>
-
-              <div id="repChipsItensBox"></div>
-
-              <textarea
-                id="repItens"
-                rows="3"
-                required
-                placeholder="Selecione os itens carregados acima ou digite aqui caso necessário..."
-                class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-4 py-2.5 text-sm font-semibold text-soft-ink transition-colors"></textarea>
-            </div>
-          </div>
-
-          <!-- ETAPA 3: QUEM VAI RECEBER + OBSERVAÇÃO -->
-          <div class="ceg-card-enter bg-white rounded-[28px] border border-soft-border shadow-card p-5 sm:p-6 space-y-4" style="--delay: 190ms;">
-            <div class="flex items-center gap-2.5">
-              <span class="w-7 h-7 rounded-full bg-soft-lilac-soft border border-soft-lilac-border text-soft-lilac-deep font-display text-xs font-semibold inline-flex items-center justify-center shrink-0">3</span>
-              <div>
-                <h3 class="font-display text-base font-semibold text-soft-ink">Quem vai receber o repasse</h3>
-                <p class="text-xs text-soft-muted">Dados da pessoa que vai assumir o item</p>
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label for="repRecebeNome" class="block text-xs font-bold text-soft-ink mb-1.5">Nome + @ *</label>
-                <input
-                  type="text"
-                  id="repRecebeNome"
-                  required
-                  placeholder="Ex: Nome @seuuser"
-                  class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-4 py-2.5 text-sm font-semibold text-soft-ink transition-colors">
-              </div>
-              <div>
-                <label for="repRecebeWhatsapp" class="block text-xs font-bold text-soft-ink mb-1.5">Número do WhatsApp *</label>
-                <input
-                  type="tel"
-                  id="repRecebeWhatsapp"
-                  required
-                  inputmode="numeric"
-                  oninput="RepassesPublico.formatarWhatsappInput(this)"
-                  placeholder="(11) 99999-9999"
-                  class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-4 py-2.5 text-sm font-semibold text-soft-ink transition-colors">
-              </div>
-            </div>
-
-            <div>
-              <label for="repObservacaoUsuario" class="block text-xs font-bold text-soft-ink mb-1.5">Observações (opcional)</label>
-              <textarea
-                id="repObservacaoUsuario"
-                rows="2"
-                placeholder="Alguma informação extra que a equipe da BigHug precise saber..."
-                class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-4 py-2.5 text-sm font-semibold text-soft-ink transition-colors"></textarea>
-            </div>
-
-            <div id="repAlertaBloqueio" class="hidden bg-soft-pink-soft border border-soft-pink text-soft-pink-deep rounded-2xl px-4 py-3 text-xs font-semibold leading-relaxed"></div>
-
-            <p class="text-[11px] text-soft-faint leading-relaxed">
-              Os números de WhatsApp ficam visíveis apenas para a Staff da BigHug no Painel Administrativo. O repasse só é liberado para análise se o pagamento na CEG selecionada estiver quitado.
-            </p>
-
-            <div class="pt-1 flex justify-end">
-              <button
-                type="submit"
-                id="btnEnviarRepasse"
-                data-ripple
-                class="btn-interactive btn-sheen w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-soft-pink hover:bg-soft-pink-hover text-white font-display font-medium text-sm px-7 py-3 rounded-2xl shadow-soft-btn cursor-pointer disabled:opacity-70 disabled:cursor-wait">
-                <span>Registrar Repasse</span>
-              </button>
-            </div>
-          </div>
-        </form>
-
-        <!-- CONFIRMAÇÃO DE ENVIO -->
-        <div id="repSucessoContainer" class="hidden bg-white rounded-[28px] border border-soft-mint-border shadow-card p-8 text-center space-y-4">
-          <div class="w-14 h-14 rounded-2xl bg-soft-mint-soft border border-soft-mint-border flex items-center justify-center mx-auto success-pop">
-            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none">
-              <circle cx="14" cy="14" r="9.5" fill="#CAF2E0" stroke="#21825F" stroke-width="1.6"/>
-              <path d="M9.8 14.3L12.7 17.2L18.4 11.2" stroke="#21825F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
-          <div>
-            <span id="repSucessoProtocolo" class="inline-block text-[11px] font-bold text-soft-mint-deep bg-soft-mint-soft border border-soft-mint-border px-3 py-0.5 rounded-full mb-2"></span>
-            <h3 class="font-display text-xl font-semibold text-soft-ink">Repasse registrado com sucesso!</h3>
-            <p class="text-xs text-soft-muted mt-1 max-w-md mx-auto">Sua solicitação já chegou no Painel Administrativo da BigHug. A equipe fará a atualização manualmente na planilha.</p>
-          </div>
-          <div id="repSucessoResumo" class="bg-soft-bg border border-soft-divider rounded-2xl p-4 text-xs text-soft-muted text-left max-w-md mx-auto space-y-1.5"></div>
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
-            <button type="button" data-ripple onclick="RepassesPublico.novoRegistro()" class="btn-interactive btn-sheen w-full sm:w-auto bg-soft-pink text-white font-display text-sm px-6 py-2.5 rounded-2xl shadow-soft-btn cursor-pointer">
-              Registrar outro repasse
-            </button>
-            <button type="button" data-ripple onclick="voltarParaInicio()" class="btn-interactive w-full sm:w-auto bg-soft-bg text-soft-ink border border-soft-border font-display text-sm px-6 py-2.5 rounded-2xl cursor-pointer">
-              Voltar ao início
-            </button>
-          </div>
-        </div>
       </div>
 
       <!-- VIEW 2: NOSSA EQUIPE (DINÂMICA) -->
@@ -3512,17 +3296,112 @@
     </div>
   </div>
 
+  <!-- MODAL PERFIL: SOLICITAR REPASSE (INTEGRADO EM MINHAS CLAIMS) -->
+  <div id="modalPerfilRepasse" onclick="if(event.target === this) { event.stopPropagation(); fecharModalSuave('modalPerfilRepasse'); }" class="modal-backdrop hidden fixed inset-0 bg-[#241620]/55 z-[80] flex items-center justify-center p-3 sm:p-5">
+    <div onclick="event.stopPropagation()" class="modal-panel bg-white rounded-[28px] max-w-lg w-full border border-soft-border shadow-modal overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-5 py-4 bg-gradient-to-r from-soft-lilac-soft/80 via-soft-bg to-soft-pink-soft/70 border-b border-soft-divider flex items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <h3 class="font-display text-base sm:text-lg font-semibold text-soft-ink leading-tight">Solicitar Repasse</h3>
+          <p class="text-[11px] font-semibold text-soft-muted mt-0.5">Selecione os itens desta CEG e informe quem vai receber</p>
+        </div>
+        <button type="button" onclick="event.stopPropagation(); fecharModalSuave('modalPerfilRepasse')" aria-label="Fechar" class="w-8 h-8 rounded-xl bg-white border border-soft-border text-soft-muted cursor-pointer shrink-0">✕</button>
+      </div>
+
+      <!-- ETAPA 1: SELEÇÃO DE ITENS + DESTINATÁRIO -->
+      <form id="pfRepEtapa1" onsubmit="PerfilUsuario.avancarResumoRepasse(event)" class="flex flex-col flex-1 min-h-0">
+        <div class="p-5 overflow-y-auto custom-scroll flex-1 space-y-4">
+          <!-- Contexto fixo da CEG (somente leitura) -->
+          <div class="bg-soft-bg border border-soft-border rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-soft-faint">CEG de origem</p>
+              <p id="pfRepCegNome" class="font-display text-sm font-semibold text-soft-ink truncate mt-0.5"></p>
+            </div>
+            <span id="pfRepCegTipo" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-soft-blue-soft text-soft-blue-deep border border-soft-blue-border shrink-0">Nacional</span>
+          </div>
+
+          <!-- Lista de itens com os 4 estados -->
+          <div class="space-y-2">
+            <p class="text-xs font-bold text-soft-ink">1. Selecione os itens que deseja repassar *</p>
+            <div id="pfRepListaItens" class="space-y-2 max-h-56 overflow-y-auto custom-scroll pr-0.5"></div>
+            <p id="pfRepResumoSelecionados" class="text-[11px] font-semibold text-soft-muted"></p>
+          </div>
+
+          <!-- Dados de quem receberá -->
+          <div class="space-y-3 pt-2 border-t border-soft-divider">
+            <p class="text-xs font-bold text-soft-ink">2. Dados de quem receberá o repasse *</p>
+            <div>
+              <label for="pfRepRecebeNome" class="block text-[11px] font-bold text-soft-ink mb-1">Nome de quem receberá *</label>
+              <input type="text" id="pfRepRecebeNome" required placeholder="Ex: Maria Clara" class="w-full rounded-xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="pfRepRecebeHandle" class="block text-[11px] font-bold text-soft-ink mb-1">@ de quem receberá *</label>
+                <input type="text" id="pfRepRecebeHandle" required placeholder="@user" class="w-full rounded-xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+              </div>
+              <div>
+                <label for="pfRepRecebeWhatsapp" class="block text-[11px] font-bold text-soft-ink mb-1">WhatsApp de quem receberá *</label>
+                <input type="tel" id="pfRepRecebeWhatsapp" required inputmode="numeric" oninput="BigHugAuth.formatarWhatsappInput(this)" placeholder="(11) 99999-9999" class="w-full rounded-xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+              </div>
+            </div>
+            <div>
+              <label for="pfRepObs" class="block text-[11px] font-bold text-soft-ink mb-1">Observações (opcional)</label>
+              <textarea id="pfRepObs" rows="2" placeholder="Alguma informação extra para a Staff..." class="w-full rounded-xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2 text-xs font-semibold text-soft-ink"></textarea>
+            </div>
+          </div>
+
+          <p id="pfRepErro" class="hidden text-xs font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border rounded-xl px-3.5 py-2.5 leading-relaxed"></p>
+        </div>
+
+        <div class="px-5 py-4 bg-white border-t border-soft-divider grid grid-cols-2 gap-2.5 shrink-0">
+          <button type="button" onclick="event.stopPropagation(); fecharModalSuave('modalPerfilRepasse')" class="pf-crop-btn-cancel">Cancelar</button>
+          <button type="submit" id="btnPfRepAvancar" class="pf-crop-btn-save disabled:opacity-50 disabled:cursor-not-allowed">Revisar solicitação</button>
+        </div>
+      </form>
+
+      <!-- ETAPA 2: RESUMO E CONFIRMAÇÃO -->
+      <div id="pfRepEtapa2" class="hidden flex flex-col flex-1 min-h-0">
+        <div class="p-5 overflow-y-auto custom-scroll flex-1 space-y-4">
+          <div class="bg-soft-lilac-soft/65 border border-soft-lilac-border rounded-2xl p-3.5 text-xs text-soft-lilac-deep font-semibold leading-relaxed">
+            Confira atentamente os dados abaixo antes de enviar. A solicitação será encaminhada para análise administrativa da Staff.
+          </div>
+          <div id="pfRepResumoConfirmacao" class="bg-soft-bg border border-soft-divider rounded-2xl p-4 text-xs space-y-2 leading-relaxed"></div>
+        </div>
+
+        <div class="px-5 py-4 bg-white border-t border-soft-divider grid grid-cols-2 gap-2.5 shrink-0">
+          <button type="button" onclick="PerfilUsuario.voltarEdicaoRepasse()" class="pf-crop-btn-cancel">Voltar e editar</button>
+          <button type="button" id="btnPfRepConfirmar" onclick="PerfilUsuario.confirmarEnvioRepasse()" class="pf-crop-btn-save">Confirmar solicitação</button>
+        </div>
+      </div>
+
+      <!-- ETAPA 3: CONFIRMAÇÃO DE ENVIO -->
+      <div id="pfRepEtapaSucesso" class="hidden p-6 text-center space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-soft-mint-soft border border-soft-mint-border flex items-center justify-center mx-auto success-pop">
+          <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="9.5" fill="#CAF2E0" stroke="#21825F" stroke-width="1.6"/>
+            <path d="M9.8 14.3L12.7 17.2L18.4 11.2" stroke="#21825F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <span id="pfRepSucessoProtocolo" class="inline-block text-[11px] font-bold text-soft-mint-deep bg-soft-mint-soft border border-soft-mint-border px-3 py-0.5 rounded-full mb-2"></span>
+          <h4 class="font-display text-lg font-semibold text-soft-ink">Solicitação enviada!</h4>
+          <p class="text-xs text-soft-muted mt-1 leading-relaxed">Seu pedido de repasse foi encaminhado para análise administrativa da Staff BigHug.</p>
+        </div>
+        <div id="pfRepSucessoResumo" class="bg-soft-bg border border-soft-divider rounded-2xl p-3.5 text-xs text-soft-muted text-left space-y-1"></div>
+        <button type="button" onclick="event.stopPropagation(); fecharModalSuave('modalPerfilRepasse')" class="pf-crop-btn-save w-full">Fechar</button>
+      </div>
+    </div>
+  </div>
+
 <!-- Scripts Modulares -->
   <script src="./js/config.js" defer></script>
   <script src="./js/sounds.js" defer></script>
   <script src="./js/ui.js" defer></script>
   <script src="./js/auth.js?v=2" defer></script>
   <script src="./js/lightbox.js" defer></script>
-  <script src="./js/repasses.js?v=2" defer></script>
   <script src="./js/vendas.js?v=4" defer></script>
   <script src="./js/masterlist.js?v=3" defer></script>
-  <script src="./js/app.js?v=4" defer></script>
-  <script src="./js/perfil.js?v=7" defer></script>
+  <script src="./js/app.js?v=5" defer></script>
+  <script src="./js/perfil.js?v=8" defer></script>
   <script src="./js/inadimplencia.js?v=2" defer></script>
   <script src="./js/admin-masterlist.js?v=1" defer></script>
   <script src="./js/admin.js?v=10" defer></script>
