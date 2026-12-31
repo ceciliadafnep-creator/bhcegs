@@ -215,3 +215,10 @@ body.admin-mode > div.max-w-5xl {
 #admConsultarResultadosMount #painelResumo {
   margin-bottom: 0 !important;
 }
+
+/* Garante cor visÃ­vel nos botÃµes de confirmaÃ§Ã£o dos modais de contas do Admin */
+#modalAdminRecuperarConta,
+#modalAdminCorrigirHandle {
+  --crop-accent: #E87A9E;
+  --crop-accent-hover: #D9658B;
+}
