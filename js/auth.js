@@ -43,12 +43,18 @@ const BigHugAuth = (() => {
     return Boolean(getToken() && getConta());
   }
 
+  function aplicarTemaSite(tema) {
+    const valor = (String(tema || "").trim().toLowerCase() === "dark") ? "dark" : "light";
+    document.documentElement.dataset.siteTheme = valor;
+  }
+
   function salvarSessao(token, conta, persistir = true) {
     limparSessaoLocal();
     contaAtual = conta || null;
     const storage = persistir ? localStorage : sessionStorage;
     if (token) storage.setItem(KEY_USER_TOKEN, token);
     if (conta) storage.setItem(KEY_USER_CONTA, JSON.stringify(conta));
+    aplicarTemaSite(conta && conta.perfil ? conta.perfil.temaSite : "light");
     atualizarHeroConta();
   }
 
@@ -64,6 +70,7 @@ const BigHugAuth = (() => {
     localStorage.removeItem(KEY_USER_CONTA);
     sessionStorage.removeItem(KEY_USER_TOKEN);
     sessionStorage.removeItem(KEY_USER_CONTA);
+    aplicarTemaSite("light");
   }
 
   /* ==========================================
@@ -428,6 +435,8 @@ const BigHugAuth = (() => {
   }
 
   function init() {
+    const c = getConta();
+    aplicarTemaSite(getToken() && c && c.perfil ? c.perfil.temaSite : "light");
     atualizarHeroConta();
     if (getToken()) {
       validarSessaoSilenciosa();
@@ -444,6 +453,7 @@ const BigHugAuth = (() => {
     postHub,
     derivarSenhaCliente,
     atualizarContaLocal,
+    aplicarTemaSite,
     atualizarHeroConta,
     formatarWhatsappInput,
     abrirModalCadastro,
