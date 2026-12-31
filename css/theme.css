@@ -1,9 +1,9 @@
 /* ==========================================
-   BIGHUG CEGs â€” TEMA DO SITE (MODO CLARO & MODO ESCURO)
+   BIGHUG CEGs — TEMA DO SITE (MODO CLARO & MODO ESCURO)
    Arquivo: css/theme.css
-   - Modo claro permanece 100% intacto (padrÃ£o)
+   - Modo claro permanece 100% intacto (padrão)
    - Modo escuro ativado exclusivamente via html[data-site-theme="dark"]
-   - Paleta kawaii & minimalista em grafite, ameixa, carvÃ£o roxo e pastÃ©is suaves
+   - Paleta kawaii & minimalista em grafite, ameixa, carvão roxo e pastéis suaves
    - Totalmente independente dos 5 temas de destaque do perfil (pink, lilac, blue, mint, yellow)
    ========================================== */
 
@@ -63,7 +63,7 @@
 }
 
 /* ==========================================
-   MODO ESCURO â€” VARIÃVEIS E BASE GLOBAL
+   MODO ESCURO — VARIÁVEIS E BASE GLOBAL
    ========================================== */
 html[data-site-theme="dark"] {
   color-scheme: dark;
@@ -122,7 +122,7 @@ html[data-site-theme="dark"] .soft-backdrop {
     #16121A !important;
 }
 
-/* Barra superior e rodapÃ© */
+/* Barra superior e rodapé */
 html[data-site-theme="dark"] nav {
   background-color: rgba(22, 18, 26, 0.88) !important;
   border-color: var(--dk-border) !important;
@@ -134,7 +134,7 @@ html[data-site-theme="dark"] footer {
 }
 
 /* ==========================================
-   SUPERFÃCIES, GRADIENTES E BORDAS (TAILWIND)
+   SUPERFÍCIES, GRADIENTES E BORDAS (TAILWIND)
    ========================================== */
 html[data-site-theme="dark"] .bg-white,
 html[data-site-theme="dark"] .bg-white\/95,
@@ -287,7 +287,7 @@ html[data-site-theme="dark"] .inad-badge-multa {
   color: var(--dk-danger-text) !important;
 }
 
-/* Hovers delicados (mantÃªm a base ameixa/carvÃ£o com brilho pastel sutil, sem ficar marrom/barrento) */
+/* Hovers delicados (mantêm a base ameixa/carvão com brilho pastel sutil, sem ficar marrom/barrento) */
 html[data-site-theme="dark"] .hover\:bg-soft-pink-soft:hover,
 html[data-site-theme="dark"] .hover\:bg-soft-pink-soft\/35:hover,
 html[data-site-theme="dark"] .hover\:bg-soft-pink-soft\/75:hover {
@@ -312,7 +312,7 @@ html[data-site-theme="dark"] .hover\:bg-soft-yellow-soft\/60:hover {
   background-color: #2B2528 !important;
 }
 
-/* Restaura cores pastel de tÃ­tulo, seta e borda no hover (igual ao modo claro!) */
+/* Restaura cores pastel de título, seta e borda no hover (igual ao modo claro!) */
 html[data-site-theme="dark"] .group:hover .group-hover\:text-soft-pink-deep {
   color: var(--dk-pink-text) !important;
 }
@@ -582,7 +582,7 @@ html[data-site-theme="dark"] .pf-range::-webkit-slider-thumb {
   border-color: var(--dk-surface);
 }
 
-/* AcordeÃµes de Regras */
+/* Acordeões de Regras */
 html[data-site-theme="dark"] .regras-accordion {
   background: var(--dk-surface) !important;
   border-color: var(--dk-border) !important;
@@ -597,7 +597,7 @@ html[data-site-theme="dark"] .regras-content {
   color: var(--dk-muted) !important;
 }
 
-/* Tabelas (Masterlist, Admin Masterlist, InadimplÃªncia) */
+/* Tabelas (Masterlist, Admin Masterlist, Inadimplência) */
 html[data-site-theme="dark"] table {
   color: var(--dk-ink);
 }
@@ -628,4 +628,26 @@ html[data-site-theme="dark"] .custom-scroll::-webkit-scrollbar-thumb {
 
 html[data-site-theme="dark"] .custom-scroll::-webkit-scrollbar-track {
   background: #1B1622;
+}
+
+/* ==========================================
+   CARDS EXPANDIDOS DE CEG (MINHAS CLAIMS) — MODO ESCURO CLEAN
+   ========================================== */
+html[data-site-theme="dark"] .ceg-card .detalhes-inner > div {
+  background-color: #1B1622 !important;
+}
+
+html[data-site-theme="dark"] .ceg-card .detalhes-inner .bg-soft-mint-soft\/75 {
+  background-color: var(--dk-surface) !important;
+  border-color: var(--dk-mint-border) !important;
+}
+
+html[data-site-theme="dark"] .ceg-card .detalhes-inner .bg-soft-yellow-soft\/90 {
+  background-color: var(--dk-surface) !important;
+  border-color: var(--dk-yellow-border) !important;
+}
+
+html[data-site-theme="dark"] .ceg-card .detalhes-inner .bg-soft-yellow-soft\/90:hover {
+  background-color: var(--dk-surface-2) !important;
+  border-color: var(--dk-yellow) !important;
 }
