@@ -1,7 +1,10 @@
 /* ==========================================
-   BIGHUG CEGs â€” ÃREA PESSOAL "MEU PERFIL" (REDESIGN CLEAN & MINIMALISTA)
+   BIGHUG CEGs â€” ÃREA PESSOAL "MEU PERFIL" (REDESIGN EDITORIAL v3)
    Arquivo: css/perfil.css
-   DireÃ§Ã£o: clean, minimalista, delicada e moderna â€” sem excesso de sombras ou gradientes
+   - EstÃ©tica clean, minimalista, delicada e moderna
+   - CalendÃ¡rio como protagonista (aba padrÃ£o)
+   - Faixa financeira unificada + filtros minimalistas em body.perfil-mode
+   - Editor de recorte com cores prÃ³prias e rodapÃ© fixo garantido
    ========================================== */
 
 #view-perfil {
@@ -59,7 +62,9 @@
   --pf-banner-bg: #FAF1D8;
 }
 
-/* Topbar minimalista do perfil */
+/* ==========================================
+   BOTÃ•ES BASE DO PERFIL
+   ========================================== */
 .pf-topbar {
   display: flex;
   align-items: center;
@@ -70,12 +75,13 @@
 .pf-btn-ghost {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   font-size: 12px;
   font-weight: 700;
-  color: var(--pf-muted);
-  background: var(--pf-surface);
-  border: 1px solid var(--pf-border);
+  color: var(--pf-muted, #7C6672);
+  background: var(--pf-surface, #FFFFFF);
+  border: 1px solid var(--pf-border, #EFE4E8);
   padding: 7px 14px;
   border-radius: 999px;
   cursor: pointer;
@@ -83,9 +89,9 @@
 }
 
 .pf-btn-ghost:hover {
-  background: var(--pf-soft);
-  border-color: var(--pf-border-strong);
-  color: var(--pf-accent-deep);
+  background: var(--pf-soft, #FDF4F7);
+  border-color: var(--pf-border-strong, #E4CFD7);
+  color: var(--pf-accent-deep, #B84A6F);
 }
 
 .pf-btn-primary {
@@ -96,8 +102,8 @@
   font-size: 13px;
   font-weight: 700;
   color: #FFFFFF;
-  background: var(--pf-accent);
-  border: 1px solid var(--pf-accent);
+  background: var(--pf-accent, #E87A9E);
+  border: 1px solid var(--pf-accent, #E87A9E);
   padding: 10px 20px;
   border-radius: 14px;
   cursor: pointer;
@@ -105,7 +111,8 @@
 }
 
 .pf-btn-primary:hover {
-  background: var(--pf-accent-hover);
+  background: var(--pf-accent-hover, #D9658B);
+  border-color: var(--pf-accent-hover, #D9658B);
 }
 
 .pf-btn-primary:active {
@@ -118,7 +125,7 @@
 }
 
 /* ==========================================
-   SHELL EDITORIAL DO PERFIL (BANNER + AVATAR + ABAS)
+   CABEÃ‡ALHO EDITORIAL DO PERFIL
    ========================================== */
 .pf-shell {
   background: var(--pf-surface);
@@ -130,9 +137,9 @@
 .pf-banner {
   position: relative;
   width: 100%;
-  aspect-ratio: 3.6 / 1;
-  min-height: 130px;
-  max-height: 260px;
+  aspect-ratio: 3.8 / 1;
+  min-height: 124px;
+  max-height: 236px;
   background-color: var(--pf-banner-bg);
   background-size: cover;
   background-position: center;
@@ -142,14 +149,14 @@
 @media (max-width: 639px) {
   .pf-banner {
     aspect-ratio: 2.6 / 1;
-    min-height: 120px;
+    min-height: 112px;
   }
 }
 
 .pf-banner-edit-btn {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: 12px;
+  right: 12px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -170,12 +177,12 @@
 }
 
 .pf-header-body {
-  padding: 0 24px 0;
+  padding: 0 22px 20px;
 }
 
 @media (min-width: 640px) {
   .pf-header-body {
-    padding: 0 32px 0;
+    padding: 0 32px 24px;
   }
 }
 
@@ -202,9 +209,9 @@
 
 .pf-avatar-wrap {
   position: relative;
-  width: 88px;
-  height: 88px;
-  margin-top: -44px;
+  width: 86px;
+  height: 86px;
+  margin-top: -43px;
   border-radius: 9999px;
   background: var(--pf-soft);
   border: 4px solid #FFFFFF;
@@ -218,9 +225,9 @@
 
 @media (min-width: 640px) {
   .pf-avatar-wrap {
-    width: 108px;
-    height: 108px;
-    margin-top: -54px;
+    width: 102px;
+    height: 102px;
+    margin-top: -51px;
   }
 }
 
@@ -228,8 +235,8 @@
   position: absolute;
   bottom: 2px;
   right: 2px;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 9999px;
   background: #FFFFFF;
   color: var(--pf-accent-deep);
@@ -249,7 +256,6 @@
 .pf-handle-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
   font-size: 12px;
   font-weight: 700;
   color: var(--pf-accent-deep);
@@ -259,26 +265,52 @@
   border-radius: 999px;
 }
 
-.pf-bio {
+.pf-bio-block {
   margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pf-bio {
   font-size: 13.5px;
-  line-height: 1.6;
+  line-height: 1.55;
   color: var(--pf-muted);
   max-width: 62ch;
 }
 
-/* Abas em linha editorial (underline limpo) */
-.pf-tabs-bar {
-  margin-top: 20px;
+.pf-member-since {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--pf-faint);
+}
+
+/* NavegaÃ§Ã£o Principal: Controle Segmentado (CalendÃ¡rio | Minhas Claims) */
+.pf-nav-footer {
+  margin-top: 18px;
+  padding-top: 16px;
   border-top: 1px solid var(--pf-border);
   display: flex;
   align-items: center;
-  gap: 4px;
-  overflow-x: auto;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-.pf-tab-btn {
-  position: relative;
+.pf-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--pf-surface-alt);
+  border: 1px solid var(--pf-border);
+  padding: 4px;
+  border-radius: 14px;
+}
+
+.pf-seg-btn {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -286,33 +318,25 @@
   font-weight: 700;
   color: var(--pf-muted);
   background: transparent;
-  border: none;
-  padding: 13px 16px;
+  border: 1px solid transparent;
+  padding: 8px 16px;
+  border-radius: 10px;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 0.16s ease;
+  transition: all 0.16s ease;
 }
 
-.pf-tab-btn:hover {
+.pf-seg-btn:hover {
   color: var(--pf-ink);
 }
 
-.pf-tab-btn.is-active {
+.pf-seg-btn.is-active {
+  background: #FFFFFF;
   color: var(--pf-accent-deep);
+  border-color: var(--pf-border);
 }
 
-.pf-tab-btn.is-active::after {
-  content: "";
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 0;
-  height: 2.5px;
-  border-radius: 999px;
-  background: var(--pf-accent);
-}
-
-.pf-tab-count {
+.pf-seg-count {
   font-size: 11px;
   font-weight: 800;
   padding: 1px 7px;
@@ -322,54 +346,14 @@
   border: 1px solid var(--pf-border);
 }
 
-.pf-tab-btn.is-active .pf-tab-count {
+.pf-seg-btn.is-active .pf-seg-count {
   background: var(--pf-soft);
   color: var(--pf-accent-deep);
   border-color: var(--pf-border-strong);
 }
 
 /* ==========================================
-   HARMONIZAÃ‡ÃƒO VISUAL QUANDO O PERFIL ESTÃ ABERTO
-   (Deixa #painelResumo e #resultados com a mesma estÃ©tica clean do perfil)
-   ========================================== */
-body.perfil-mode #painelResumo [data-stat-card] {
-  box-shadow: none !important;
-  border-radius: 20px !important;
-  border-color: #EFE4E8 !important;
-  background: #FFFFFF !important;
-}
-
-body.perfil-mode #painelResumo [data-stat-card]:hover {
-  border-color: #E4CFD7 !important;
-  transform: translateY(-1px);
-}
-
-body.perfil-mode #filterBarBox {
-  box-shadow: none !important;
-  border-radius: 20px !important;
-  border-color: #EFE4E8 !important;
-  padding: 8px 10px !important;
-}
-
-body.perfil-mode #resultados .ceg-card {
-  box-shadow: none !important;
-  border-radius: 22px !important;
-  border-color: #EFE4E8 !important;
-  transition: border-color 0.18s ease !important;
-}
-
-body.perfil-mode #resultados .ceg-card:hover {
-  border-color: #E4CFD7 !important;
-}
-
-body.perfil-mode #paginacaoContainer {
-  box-shadow: none !important;
-  border-radius: 20px !important;
-  border-color: #EFE4E8 !important;
-}
-
-/* ==========================================
-   CALENDÃRIO PESSOAL (LAYOUT 2 COLUNAS CLEAN)
+   CALENDÃRIO PROTAGONISTA (2 COLUNAS CLEAN)
    ========================================== */
 .pf-card {
   background: var(--pf-surface);
@@ -387,14 +371,14 @@ body.perfil-mode #paginacaoContainer {
 .pf-cal-layout {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 20px;
+  gap: 18px;
   align-items: start;
 }
 
 @media (min-width: 900px) {
   .pf-cal-layout {
-    grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
-    gap: 24px;
+    grid-template-columns: minmax(0, 1.38fr) minmax(290px, 1fr);
+    gap: 20px;
   }
 }
 
@@ -413,7 +397,7 @@ body.perfil-mode #paginacaoContainer {
 }
 
 .pf-cal-day {
-  min-height: 54px;
+  min-height: 56px;
   border-radius: 14px;
   border: 1px solid transparent;
   background: var(--pf-surface-alt);
@@ -478,6 +462,119 @@ body.perfil-mode #paginacaoContainer {
 .pf-dot-vencido { background: #CE1614; }
 .pf-dot-avencer { background: #6BAEE3; }
 
+/* Timeline de Vencimentos */
+.pf-agenda-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--pf-surface-alt);
+  border: 1px solid var(--pf-border);
+}
+
+.pf-date-pill {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid var(--pf-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1.05;
+}
+
+.pf-date-pill-day {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--pf-ink);
+}
+
+.pf-date-pill-mon {
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--pf-accent-deep);
+  letter-spacing: 0.04em;
+}
+
+/* ==========================================
+   MINHAS CLAIMS REDESENHADAS (body.perfil-mode)
+   - Faixa financeira unificada (1 barra limpa em vez de 3 caixas soltas)
+   - Filtros minimalistas + cards refinados
+   ========================================== */
+body.perfil-mode #painelResumo {
+  margin-bottom: 18px !important;
+}
+
+/* Transforma os 3 indicadores em uma faixa financeira Ãºnica e limpa */
+body.perfil-mode #painelResumo > .grid {
+  gap: 0 !important;
+  background: #FFFFFF;
+  border: 1px solid #EFE4E8;
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+body.perfil-mode #painelResumo [data-stat-card] {
+  box-shadow: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 18px 22px !important;
+  transform: none !important;
+}
+
+body.perfil-mode #painelResumo [data-stat-card] + [data-stat-card] {
+  border-top: 1px solid #F3E9ED !important;
+}
+
+@media (min-width: 1024px) {
+  body.perfil-mode #painelResumo [data-stat-card] + [data-stat-card] {
+    border-top: none !important;
+    border-left: 1px solid #F3E9ED !important;
+  }
+}
+
+body.perfil-mode #painelResumo [data-stat-card]:hover {
+  background: #FDF8FA !important;
+}
+
+/* Barra de filtros minimalista */
+body.perfil-mode #filterBarBox {
+  box-shadow: none !important;
+  border-radius: 18px !important;
+  border-color: #EFE4E8 !important;
+  background: #FFFFFF !important;
+  padding: 8px 12px !important;
+}
+
+body.perfil-mode #filterBarBox .filtro-btn {
+  box-shadow: none !important;
+  border-radius: 10px !important;
+  padding: 7px 12px !important;
+}
+
+body.perfil-mode #resultados .ceg-card {
+  box-shadow: none !important;
+  border-radius: 22px !important;
+  border-color: #EFE4E8 !important;
+  transition: border-color 0.18s ease !important;
+}
+
+body.perfil-mode #resultados .ceg-card:hover {
+  border-color: #DFC7D1 !important;
+}
+
+body.perfil-mode #paginacaoContainer {
+  box-shadow: none !important;
+  border-radius: 18px !important;
+  border-color: #EFE4E8 !important;
+}
+
 /* Seletor de Temas */
 .pf-theme-dot {
   width: 28px;
@@ -498,18 +595,29 @@ body.perfil-mode #paginacaoContainer {
 }
 
 /* ==========================================
-   MODAL EDITOR DE RECORTE (AVATAR 1:1 & BANNER 3.6:1)
+   MODAL EDITOR DE RECORTE (VARIÃVEIS PRÃ“PRIAS + RODAPÃ‰ FIXO)
    ========================================== */
+#modalPerfilRecorte {
+  --crop-accent: #E87A9E;
+  --crop-accent-hover: #D9658B;
+}
+
 .pf-crop-stage {
   position: relative;
   width: 100%;
-  height: 280px;
+  height: 250px;
   background: #241A20;
   border-radius: 18px;
   overflow: hidden;
   touch-action: none;
   user-select: none;
   cursor: grab;
+}
+
+@media (min-width: 640px) {
+  .pf-crop-stage {
+    height: 270px;
+  }
 }
 
 .pf-crop-stage:active {
@@ -523,22 +631,22 @@ body.perfil-mode #paginacaoContainer {
 }
 
 .pf-crop-preview-avatar {
-  width: 56px;
-  height: 56px;
+  width: 52px;
+  height: 52px;
   border-radius: 9999px;
-  border: 2px solid var(--pf-border-strong);
+  border: 2px solid #E4CFD7;
   overflow: hidden;
-  background: var(--pf-soft);
+  background: #FDF4F7;
   flex-shrink: 0;
 }
 
 .pf-crop-preview-banner {
-  width: 144px;
-  height: 40px;
+  width: 140px;
+  height: 38px;
   border-radius: 10px;
-  border: 1px solid var(--pf-border-strong);
+  border: 1px solid #E4CFD7;
   overflow: hidden;
-  background: var(--pf-banner-bg);
+  background: #F9EBF0;
   flex-shrink: 0;
 }
 
@@ -562,4 +670,48 @@ body.perfil-mode #paginacaoContainer {
   border: 2px solid #FFFFFF;
   box-shadow: 0 1px 4px rgba(61, 43, 53, 0.25);
   cursor: pointer;
+}
+
+.pf-crop-btn-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #5C4652;
+  background: #FAF7F8;
+  border: 1px solid #E6D8DE;
+  padding: 11px 16px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.pf-crop-btn-cancel:hover {
+  background: #F3E9ED;
+}
+
+.pf-crop-btn-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: var(--crop-accent);
+  border: 1px solid var(--crop-accent);
+  padding: 11px 16px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.pf-crop-btn-save:hover {
+  background: var(--crop-accent-hover);
+  border-color: var(--crop-accent-hover);
+}
+
+.pf-crop-btn-save:disabled {
+  opacity: 0.65;
+  cursor: wait;
 }
