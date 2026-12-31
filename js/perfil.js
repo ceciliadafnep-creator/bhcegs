@@ -1130,6 +1130,304 @@ const PerfilUsuario = (() => {
     }
   }
 
+
+  /* ==========================================
+     REPASSE INTEGRADO EM MINHAS CLAIMS (MODAL 2 ETAPAS)
+     ========================================== */
+  let repEstado = {
+    cegNome: "",
+    cegTipo: "nacional",
+    itensCard: "",
+    itensLista: [],
+    selecionados: [], // array de índices em itensLista
+    requestId: "",
+    enviando: false
+  };
+
+  function repGerarRequestId() {
+    if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
+    return "req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 10);
+  }
+
+  function repMostrarEtapa(etapa) {
+    ["pfRepEtapa1", "pfRepEtapa2", "pfRepEtapaSucesso"].forEach(id => {
+      document.getElementById(id)?.classList.toggle("hidden", id !== etapa);
+    });
+  }
+
+  function repExibirErro(msg) {
+    const el = document.getElementById("pfRepErro");
+    if (!el) return;
+    if (!msg) {
+      el.classList.add("hidden");
+      el.textContent = "";
+    } else {
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+  }
+
+  async function abrirModalRepasseCeg(cegNome, cegTipo, itensCardTexto) {
+    if (typeof BigHugAuth === "undefined" || !BigHugAuth.isLogado()) {
+      mostrarToast("Faça login para solicitar um repasse.", "aviso");
+      return;
+    }
+
+    SoundFX.play("click");
+    repEstado = {
+      cegNome: String(cegNome || "").trim(),
+      cegTipo: String(cegTipo || "nacional").toLowerCase() === "inter" ? "inter" : "nacional",
+      itensCard: String(itensCardTexto || "").trim(),
+      itensLista: [],
+      selecionados: [],
+      requestId: repGerarRequestId(),
+      enviando: false
+    };
+
+    const tituloCeg = document.getElementById("pfRepCegNome");
+    const badgeTipo = document.getElementById("pfRepCegTipo");
+    const listaEl = document.getElementById("pfRepListaItens");
+    const resumoSel = document.getElementById("pfRepResumoSelecionados");
+    const btnAvancar = document.getElementById("btnPfRepAvancar");
+
+    if (tituloCeg) tituloCeg.textContent = repEstado.cegNome;
+    if (badgeTipo) {
+      badgeTipo.textContent = repEstado.cegTipo === "inter" ? "Internacional" : "Nacional";
+      badgeTipo.className = repEstado.cegTipo === "inter"
+        ? "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-soft-lilac-soft text-soft-lilac-deep border border-soft-lilac-border shrink-0"
+        : "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-soft-blue-soft text-soft-blue-deep border border-soft-blue-border shrink-0";
+    }
+
+    ["pfRepRecebeNome", "pfRepRecebeHandle", "pfRepRecebeWhatsapp", "pfRepObs"].forEach(id => {
+      const inp = document.getElementById(id);
+      if (inp) inp.value = "";
+    });
+    repExibirErro("");
+    if (resumoSel) resumoSel.textContent = "Nenhum item selecionado";
+    if (btnAvancar) btnAvancar.disabled = true;
+    if (listaEl) {
+      listaEl.innerHTML = `<div class="py-5 text-center text-xs font-semibold text-soft-muted">Verificando itens elegíveis na planilha...</div>`;
+    }
+
+    repMostrarEtapa("pfRepEtapa1");
+    abrirModalSuave("modalPerfilRepasse");
+
+    try {
+      const res = await BigHugAuth.postHub({
+        action: "perfilListarItensElegiveisRepasse",
+        userToken: BigHugAuth.getToken(),
+        cegTipo: repEstado.cegTipo,
+        cegNome: repEstado.cegNome,
+        itensCard: repEstado.itensCard
+      });
+
+      if (!res.sucesso) {
+        if (listaEl) {
+          listaEl.innerHTML = `<div class="p-3.5 rounded-2xl bg-soft-pink-soft border border-soft-pink-border text-xs font-semibold text-soft-pink-deep">${escaparHtml(res.erro || "Não foi possível carregar os itens.")}</div>`;
+        }
+        return;
+      }
+
+      repEstado.cegNome = res.cegNome || repEstado.cegNome;
+      if (tituloCeg) tituloCeg.textContent = repEstado.cegNome;
+      repEstado.itensLista = Array.isArray(res.itens) ? res.itens : [];
+      renderizarItensRepasseModal();
+    } catch (err) {
+      if (listaEl) {
+        listaEl.innerHTML = `<div class="p-3.5 rounded-2xl bg-soft-pink-soft border border-soft-pink-border text-xs font-semibold text-soft-pink-deep">Erro ao verificar itens: ${escaparHtml(err.message)}</div>`;
+      }
+    }
+  }
+
+  function renderizarItensRepasseModal() {
+    const listaEl = document.getElementById("pfRepListaItens");
+    const resumoSel = document.getElementById("pfRepResumoSelecionados");
+    const btnAvancar = document.getElementById("btnPfRepAvancar");
+    if (!listaEl) return;
+
+    const itens = repEstado.itensLista || [];
+    const elegiveis = itens.filter(it => it.elegivel);
+
+    if (itens.length === 0) {
+      listaEl.innerHTML = `<div class="p-4 rounded-2xl bg-soft-bg border border-soft-divider text-center text-xs font-semibold text-soft-muted">Nenhum item encontrado para você nesta CEG.</div>`;
+      if (resumoSel) resumoSel.textContent = "Nenhum item disponível para repasse";
+      if (btnAvancar) btnAvancar.disabled = true;
+      return;
+    }
+
+    const badgePorStatus = (st) => {
+      if (st === "disponivel") return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-soft-mint-soft text-soft-mint-deep border border-soft-mint-border">Disponível</span>`;
+      if (st === "pagamento_pendente") return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-soft-pink-soft text-soft-pink-deep border border-soft-pink-border">Pagamento pendente</span>`;
+      if (st === "repasse_em_andamento") return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-soft-yellow-soft text-soft-yellow-deep border border-soft-yellow-border">Repasse em andamento</span>`;
+      return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-soft-bg text-soft-muted border border-soft-border">Indisponível</span>`;
+    };
+
+    listaEl.innerHTML = itens.map((it, idx) => {
+      const checked = repEstado.selecionados.includes(idx);
+      const disabled = !it.elegivel;
+      return `
+        <label class="flex items-start gap-3 p-3 rounded-2xl border transition-colors ${
+          disabled
+            ? "bg-soft-bg/60 border-soft-divider opacity-75 cursor-not-allowed"
+            : checked
+              ? "bg-soft-pink-soft/65 border-soft-pink cursor-pointer"
+              : "bg-white border-soft-border hover:border-soft-pink-border cursor-pointer"
+        }">
+          <input
+            type="checkbox"
+            ${checked ? "checked" : ""}
+            ${disabled ? "disabled" : ""}
+            onchange="PerfilUsuario.alternarItemRepasse(${idx}, this.checked)"
+            class="mt-0.5 rounded border-soft-border text-soft-pink focus:ring-soft-pink shrink-0">
+          <div class="flex-1 min-w-0 space-y-1">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-bold text-soft-ink break-words">${escaparHtml(it.item)}</span>
+              ${badgePorStatus(it.status)}
+            </div>
+            <p class="text-[11px] font-semibold ${disabled ? "text-soft-muted" : "text-soft-mint-deep"} leading-snug">${escaparHtml(it.motivo || "")}</p>
+          </div>
+        </label>`;
+    }).join("");
+
+    if (elegiveis.length === 0) {
+      listaEl.innerHTML += `<div class="mt-2 p-3 rounded-2xl bg-soft-yellow-soft/80 border border-soft-yellow-border text-[11px] font-semibold text-soft-yellow-deep">Não há itens disponíveis para repasse nesta CEG no momento.</div>`;
+    }
+
+    const nomesSel = repEstado.selecionados.map(i => repEstado.itensLista[i]?.item).filter(Boolean);
+    if (resumoSel) {
+      resumoSel.innerHTML = nomesSel.length > 0
+        ? `Selecionados (${nomesSel.length}): <strong class="text-soft-pink-deep">${escaparHtml(nomesSel.join(", "))}</strong>`
+        : (elegiveis.length > 0 ? "Selecione um ou mais itens disponíveis acima" : "Nenhum item elegível para repasse");
+    }
+    if (btnAvancar) {
+      btnAvancar.disabled = (elegiveis.length === 0 || nomesSel.length === 0);
+    }
+  }
+
+  function alternarItemRepasse(idx, marcado) {
+    const it = repEstado.itensLista[idx];
+    if (!it || !it.elegivel) return;
+    SoundFX.play("click");
+    if (marcado) {
+      if (!repEstado.selecionados.includes(idx)) repEstado.selecionados.push(idx);
+    } else {
+      repEstado.selecionados = repEstado.selecionados.filter(i => i !== idx);
+    }
+    repExibirErro("");
+    renderizarItensRepasseModal();
+  }
+
+  function avancarResumoRepasse(evt) {
+    if (evt) evt.preventDefault();
+    repExibirErro("");
+
+    const itensSel = repEstado.selecionados.map(i => repEstado.itensLista[i]).filter(Boolean);
+    if (itensSel.length === 0) {
+      repExibirErro("Selecione pelo menos um item disponível para repassar.");
+      return;
+    }
+
+    const recebeNome = String(document.getElementById("pfRepRecebeNome")?.value || "").trim();
+    const recebeHandleRaw = String(document.getElementById("pfRepRecebeHandle")?.value || "").trim();
+    const recebeHandleLimpo = recebeHandleRaw.toLowerCase().replace(/^@+/, "");
+    const recebeWhatsapp = String(document.getElementById("pfRepRecebeWhatsapp")?.value || "").trim();
+    const obs = String(document.getElementById("pfRepObs")?.value || "").trim();
+
+    if (recebeNome.length < 2) {
+      repExibirErro("Informe o nome de quem receberá o repasse.");
+      return;
+    }
+    if (!/^[a-z0-9._-]{2,40}$/.test(recebeHandleLimpo)) {
+      repExibirErro("Informe um @ válido de quem receberá o repasse.");
+      return;
+    }
+    const digWpp = recebeWhatsapp.replace(/\D/g, "");
+    if (digWpp.length < 10 || digWpp.length > 13) {
+      repExibirErro("Informe um número de WhatsApp válido (com DDD) de quem receberá.");
+      return;
+    }
+
+    const resumoBox = document.getElementById("pfRepResumoConfirmacao");
+    if (resumoBox) {
+      resumoBox.innerHTML = `
+        <div><span class="text-soft-faint">CEG de origem:</span> <strong class="text-soft-ink">${escaparHtml(repEstado.cegNome)}</strong> <span class="text-[10px] font-bold text-soft-muted">(${repEstado.cegTipo === "inter" ? "Internacional" : "Nacional"})</span></div>
+        <div><span class="text-soft-faint">Itens selecionados:</span> <strong class="text-soft-pink-deep">${escaparHtml(itensSel.map(x => x.item).join(", "))}</strong></div>
+        <div class="pt-2 border-t border-soft-divider"><span class="text-soft-faint">Nome de quem receberá:</span> <strong class="text-soft-ink">${escaparHtml(recebeNome)}</strong></div>
+        <div><span class="text-soft-faint">@ de quem receberá:</span> <strong class="text-soft-ink">@${escaparHtml(recebeHandleLimpo)}</strong></div>
+        <div><span class="text-soft-faint">WhatsApp de quem receberá:</span> <strong class="text-soft-ink">${escaparHtml(recebeWhatsapp)}</strong></div>
+        ${obs ? `<div class="pt-2 border-t border-soft-divider"><span class="text-soft-faint">Observações:</span> <span class="text-soft-ink">${escaparHtml(obs)}</span></div>` : ""}
+      `;
+    }
+
+    SoundFX.play("click");
+    repMostrarEtapa("pfRepEtapa2");
+  }
+
+  function voltarEdicaoRepasse() {
+    SoundFX.play("back");
+    repExibirErro("");
+    repMostrarEtapa("pfRepEtapa1");
+  }
+
+  async function confirmarEnvioRepasse() {
+    if (repEstado.enviando) return;
+    const itensSel = repEstado.selecionados.map(i => repEstado.itensLista[i]).filter(Boolean);
+    if (itensSel.length === 0) return;
+
+    const recebeNome = String(document.getElementById("pfRepRecebeNome")?.value || "").trim();
+    const recebeHandle = String(document.getElementById("pfRepRecebeHandle")?.value || "").trim().toLowerCase().replace(/^@+/, "");
+    const recebeWhatsapp = String(document.getElementById("pfRepRecebeWhatsapp")?.value || "").trim();
+    const observacaoUsuario = String(document.getElementById("pfRepObs")?.value || "").trim();
+    const btn = document.getElementById("btnPfRepConfirmar");
+
+    repEstado.enviando = true;
+    if (btn) { btn.disabled = true; btn.textContent = "Enviando solicitação..."; }
+
+    try {
+      const res = await BigHugAuth.postHub({
+        action: "perfilRegistrarRepasse",
+        userToken: BigHugAuth.getToken(),
+        cegTipo: repEstado.cegTipo,
+        cegNome: repEstado.cegNome,
+        itens: itensSel.map(x => ({ rowIndex: x.rowIndex, item: x.item })),
+        recebeNome,
+        recebeHandle,
+        recebeWhatsapp,
+        observacaoUsuario,
+        requestId: repEstado.requestId
+      });
+
+      if (!res.sucesso) {
+        SoundFX.play("error");
+        repMostrarEtapa("pfRepEtapa1");
+        repExibirErro(res.erro || "Não foi possível registrar o repasse.");
+        return;
+      }
+
+      const protoEl = document.getElementById("pfRepSucessoProtocolo");
+      const detEl = document.getElementById("pfRepSucessoResumo");
+      if (protoEl) protoEl.textContent = `Protocolo ${res.id || ""}`;
+      if (detEl) {
+        detEl.innerHTML = `
+          <div><strong class="text-soft-ink">CEG:</strong> ${escaparHtml(res.cegNome || repEstado.cegNome)}</div>
+          <div><strong class="text-soft-ink">Itens:</strong> ${escaparHtml(res.itens || itensSel.map(x => x.item).join(", "))}</div>
+          <div><strong class="text-soft-ink">Destinatário:</strong> ${escaparHtml(res.recebeNome || (recebeNome + " @" + recebeHandle))}</div>
+        `;
+      }
+
+      SoundFX.play("success");
+      repMostrarEtapa("pfRepEtapaSucesso");
+      mostrarToast("Solicitação de repasse encaminhada para análise administrativa!", "sucesso");
+    } catch (err) {
+      SoundFX.play("error");
+      repMostrarEtapa("pfRepEtapa1");
+      repExibirErro("Erro de conexão: " + err.message);
+    } finally {
+      repEstado.enviando = false;
+      if (btn) { btn.disabled = false; btn.textContent = "Confirmar solicitação"; }
+    }
+  }
+
   return {
     abrir,
     fecharSeAberto,
@@ -1151,6 +1449,11 @@ const PerfilUsuario = (() => {
     processarUploadImagem,
     ajustarZoomRecorte,
     centralizarRecorte,
-    confirmarRecorteEEnviar
+    confirmarRecorteEEnviar,
+    abrirModalRepasseCeg,
+    alternarItemRepasse,
+    avancarResumoRepasse,
+    voltarEdicaoRepasse,
+    confirmarEnvioRepasse
   };
 })();
