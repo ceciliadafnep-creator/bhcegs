@@ -473,7 +473,7 @@ async function abrirPaginaInterna(pagina) {
   const painelResumo = document.getElementById("painelResumo");
   const resultadosDiv = document.getElementById("resultados");
   const paginacaoContainer = document.getElementById("paginacaoContainer");
-  const views = ["vendas", "repasses", "equipe", "feedbacks", "masterlist"];
+  const views = ["vendas", "equipe", "feedbacks", "masterlist"];
 
   if (painelAdmin && !painelAdmin.classList.contains("hidden")) {
     painelAdmin.classList.add("hidden");
@@ -1528,14 +1528,24 @@ function renderizarCards(lista, atrasoBase = 0) {
                   <strong class="text-soft-ink font-semibold truncate">${item.user}</strong>
                 </span>
 
-                <button
-                  type="button"
-                  data-ripple
-                  onclick="event.stopPropagation(); abrirModalFoto('${cegNomeEscapado}', '${item.tipo}', '${userEscapado}')"
-                  class="btn-interactive group inline-flex items-center gap-1.5 bg-white hover:bg-soft-pink-soft text-soft-pink-deep font-bold text-[11px] px-3 py-1.5 rounded-full border border-soft-pink-border cursor-pointer shrink-0">
-                  <span class="icon-nudge inline-flex">${SOFT_ICONS.camera}</span>
-                  <span>Ver Fotos</span>
-                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${(!document.body.classList.contains("admin-mode") && typeof BigHugAuth !== "undefined" && BigHugAuth.isLogado() && typeof PerfilUsuario !== "undefined") ? `
+                  <button
+                    type="button"
+                    data-ripple
+                    onclick="event.stopPropagation(); PerfilUsuario.abrirModalRepasseCeg('${cegNomeEscapado}', '${item.tipo}', '${String(item.item || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;").replace(/\n/g, " ")}')"
+                    class="btn-interactive inline-flex items-center gap-1 bg-white hover:bg-soft-lilac-soft text-soft-lilac-deep font-bold text-[11px] px-3 py-1.5 rounded-full border border-soft-lilac-border cursor-pointer shrink-0">
+                    <span>Repassar</span>
+                  </button>` : ""}
+                  <button
+                    type="button"
+                    data-ripple
+                    onclick="event.stopPropagation(); abrirModalFoto('${cegNomeEscapado}', '${item.tipo}', '${userEscapado}')"
+                    class="btn-interactive group inline-flex items-center gap-1.5 bg-white hover:bg-soft-pink-soft text-soft-pink-deep font-bold text-[11px] px-3 py-1.5 rounded-full border border-soft-pink-border cursor-pointer shrink-0">
+                    <span class="icon-nudge inline-flex">${SOFT_ICONS.camera}</span>
+                    <span>Ver Fotos</span>
+                  </button>
+                </div>
               </div>
 
               ${bannerEnvioHTML}
