@@ -66,9 +66,24 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@1,9..144,100,600;1,9..144,100,700&family=Fredoka:wght@400;500;600&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var tok = localStorage.getItem("bh_usr_tok_v1") || sessionStorage.getItem("bh_usr_tok_v1");
+        if (!tok) { document.documentElement.dataset.siteTheme = "light"; return; }
+        var raw = localStorage.getItem("bh_usr_conta_v1") || sessionStorage.getItem("bh_usr_conta_v1");
+        var conta = raw ? JSON.parse(raw) : null;
+        var tema = (conta && conta.perfil && conta.perfil.temaSite === "dark") ? "dark" : "light";
+        document.documentElement.dataset.siteTheme = tema;
+      } catch (e) {
+        document.documentElement.dataset.siteTheme = "light";
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="./css/styles.css?v=5">
   <link rel="stylesheet" href="./css/perfil.css?v=6">
   <link rel="stylesheet" href="./css/admin.css?v=4">
+  <link rel="stylesheet" href="./css/theme.css?v=1">
 </head>
 <body class="min-h-screen flex flex-col relative selection:bg-soft-pink-pastel/60 selection:text-soft-ink">
 
@@ -1462,6 +1477,38 @@
               <p class="text-[11px] font-bold text-soft-ink mb-2">Cor de destaque do perfil</p>
               <input type="hidden" id="pfCfgTema" value="pink">
               <div id="pfSeletorTemas" class="flex items-center gap-2.5"></div>
+            </div>
+
+            <div>
+              <p class="text-[11px] font-bold text-soft-ink mb-1">Tema do site</p>
+              <p class="text-[10.5px] text-soft-muted mb-2">Aplicado ao site inteiro e ao painel administrativo. Clique em Salvar alterações para manter sua escolha.</p>
+              <input type="hidden" id="pfCfgTemaSite" value="light">
+              <div class="pf-site-theme-grid">
+                <button
+                  type="button"
+                  id="pfSiteTheme-light"
+                  aria-pressed="true"
+                  onclick="PerfilUsuario.selecionarTemaSitePreview('light')"
+                  class="pf-site-theme-option is-selected">
+                  <span class="pf-site-theme-swatch is-light" aria-hidden="true">☀</span>
+                  <span class="min-w-0">
+                    <span class="block text-xs font-bold leading-tight">Modo claro</span>
+                    <span class="block text-[10px] text-soft-muted mt-0.5">Visual pastel original</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  id="pfSiteTheme-dark"
+                  aria-pressed="false"
+                  onclick="PerfilUsuario.selecionarTemaSitePreview('dark')"
+                  class="pf-site-theme-option">
+                  <span class="pf-site-theme-swatch is-dark" aria-hidden="true">☾</span>
+                  <span class="min-w-0">
+                    <span class="block text-xs font-bold leading-tight">Modo escuro</span>
+                    <span class="block text-[10px] text-soft-muted mt-0.5">Grafite &amp; ameixa suave</span>
+                  </span>
+                </button>
+              </div>
             </div>
 
             <button type="submit" id="btnPfSalvarPerfil" class="pf-btn-primary w-full">
@@ -3426,13 +3473,13 @@
   <script src="./js/config.js" defer></script>
   <script src="./js/sounds.js" defer></script>
   <script src="./js/ui.js" defer></script>
-  <script src="./js/auth.js?v=1" defer></script>
+  <script src="./js/auth.js?v=2" defer></script>
   <script src="./js/lightbox.js" defer></script>
   <script src="./js/repasses.js?v=2" defer></script>
   <script src="./js/vendas.js?v=4" defer></script>
   <script src="./js/masterlist.js?v=3" defer></script>
   <script src="./js/app.js?v=4" defer></script>
-  <script src="./js/perfil.js?v=6" defer></script>
+  <script src="./js/perfil.js?v=7" defer></script>
   <script src="./js/inadimplencia.js?v=2" defer></script>
   <script src="./js/admin-masterlist.js?v=1" defer></script>
   <script src="./js/admin.js?v=8" defer></script>
