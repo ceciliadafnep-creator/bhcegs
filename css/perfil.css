@@ -138,19 +138,11 @@
   position: relative;
   width: 100%;
   aspect-ratio: 3.8 / 1;
-  min-height: 124px;
-  max-height: 236px;
   background-color: var(--pf-banner-bg);
   background-size: cover;
   background-position: center;
+  background-repeat: no-repeat;
   border-bottom: 1px solid var(--pf-border);
-}
-
-@media (max-width: 639px) {
-  .pf-banner {
-    aspect-ratio: 2.6 / 1;
-    min-height: 112px;
-  }
 }
 
 .pf-banner-edit-btn {
@@ -209,9 +201,9 @@
 
 .pf-avatar-wrap {
   position: relative;
-  width: 86px;
-  height: 86px;
-  margin-top: -43px;
+  width: 74px;
+  height: 74px;
+  margin-top: -37px;
   border-radius: 9999px;
   background: var(--pf-soft);
   border: 4px solid #FFFFFF;
