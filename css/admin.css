@@ -207,8 +207,8 @@
   text-align: center;
 }
 
-/* Deixa toda a Ã¡rea administrativa mais espaÃ§osa no desktop (como na Masterlist) */
-body.admin-mode > div.max-w-5xl {
+/* Deixa o container espaÃ§oso SOMENTE enquanto o #painelAdmin estiver visÃ­vel */
+body:has(#painelAdmin:not(.hidden)) > div.max-w-5xl {
   max-width: 1320px !important;
 }
 
