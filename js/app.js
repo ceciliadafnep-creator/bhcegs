@@ -12,8 +12,8 @@ let feedbacksPublicosCache = [];
 
 /* ==========================================
    ETAPA 3: ACOMPANHAMENTO DE ENVIOS (SOMENTE LEITURA)
-   - Timeout independente para nunca travar a consulta principal
-   - Correspondência estrita (bloqueia duplicidade ou divergência)
+- Timeout independente para nunca travar a consulta principal
+- Correspondência estrita (bloqueia duplicidade ou divergência)
    ========================================== */
 const TIMEOUT_ACOMPANHAMENTO_MS = 4500;
 
@@ -130,8 +130,8 @@ function aplicarAcompanhamentoNaLista(dadosAgrupados, listaAcompanhamento) {
 
 /* ==========================================
    MOTOR FINANCEIRO PÚBLICO (SINGLE SOURCE OF TRUTH)
-   - Consome os valores exatos do Hub (multas, extensões, prazos e cobranças manuais)
-   - Garante consistência 100% idêntica entre Admin e Consulta Pública
+- Consome os valores exatos do Hub (multas, extensões, prazos e cobranças manuais)
+- Garante consistência 100% idêntica entre Admin e Consulta Pública
    ========================================== */
 function formatarMoedaCentavosBRL(centavos) {
   return (Math.round(Number(centavos) || 0) / 100).toLocaleString("pt-BR", {
@@ -453,6 +453,9 @@ document.addEventListener("keydown", (e) => {
     fecharModalSuave("modalAdminEditarLote");
     fecharModalSuave("modalAdminEditarCobranca");
     fecharModalSuave("modalAdminDefinirPrazoLote");
+    fecharModalSuave("modalAuthCadastro");
+    fecharModalSuave("modalAuthLogin");
+    fecharModalSuave("modalAuthRecuperacao");
   }
 });
 
@@ -466,10 +469,26 @@ async function abrirPaginaInterna(pagina) {
   const estadoInicial = document.getElementById("estadoInicial");
   const paginaInterna = document.getElementById("paginaInterna");
   const painelAdmin = document.getElementById("painelAdmin");
+  const viewPerfil = document.getElementById("view-perfil");
+  const painelResumo = document.getElementById("painelResumo");
+  const resultadosDiv = document.getElementById("resultados");
+  const paginacaoContainer = document.getElementById("paginacaoContainer");
   const views = ["vendas", "repasses", "equipe", "feedbacks", "masterlist"];
 
   if (painelAdmin && !painelAdmin.classList.contains("hidden")) {
     painelAdmin.classList.add("hidden");
+  }
+  if (viewPerfil && !viewPerfil.classList.contains("hidden")) {
+    viewPerfil.classList.add("hidden");
+  }
+  if (painelResumo && !painelResumo.classList.contains("hidden")) {
+    painelResumo.classList.add("hidden");
+  }
+  if (paginacaoContainer && !paginacaoContainer.classList.contains("hidden")) {
+    paginacaoContainer.classList.add("hidden");
+  }
+  if (resultadosDiv) {
+    resultadosDiv.innerHTML = "";
   }
   if (hero && !hero.classList.contains("hidden")) {
     hero.classList.add("is-leaving");
@@ -510,8 +529,7 @@ async function abrirPaginaInterna(pagina) {
   if (pagina === "repasses" && typeof RepassesPublico !== "undefined") RepassesPublico.inicializar();
   if (pagina === "equipe") carregarEquipePublica();
   if (pagina === "feedbacks") carregarFeedbacksPublicos();
-   if (pagina === "masterlist" && typeof MasterlistPublico !== "undefined") MasterlistPublico.inicializar();
-   
+  if (pagina === "masterlist" && typeof MasterlistPublico !== "undefined") MasterlistPublico.inicializar();
 
   window.scrollTo({ top: 0, behavior: prefereMovimentoReduzido() ? "auto" : "smooth" });
 }
@@ -524,6 +542,7 @@ async function voltarParaInicio() {
   const estadoInicial = document.getElementById("estadoInicial");
   const paginaInterna = document.getElementById("paginaInterna");
   const painelAdmin = document.getElementById("painelAdmin");
+  const viewPerfil = document.getElementById("view-perfil");
   const barraVoltar = document.getElementById("barraVoltarResultados");
   const painelResumo = document.getElementById("painelResumo");
   const resultadosDiv = document.getElementById("resultados");
@@ -534,7 +553,8 @@ async function voltarParaInicio() {
     hero && !hero.classList.contains("hidden") &&
     estadoInicial && !estadoInicial.classList.contains("hidden") &&
     (!paginaInterna || paginaInterna.classList.contains("hidden")) &&
-    (!painelAdmin || painelAdmin.classList.contains("hidden"));
+    (!painelAdmin || painelAdmin.classList.contains("hidden")) &&
+    (!viewPerfil || viewPerfil.classList.contains("hidden"));
 
   if (jaNoInicio) {
     window.scrollTo({ top: 0, behavior: prefereMovimentoReduzido() ? "auto" : "smooth" });
@@ -545,6 +565,9 @@ async function voltarParaInicio() {
 
   if (painelAdmin && !painelAdmin.classList.contains("hidden")) {
     painelAdmin.classList.add("is-leaving");
+  }
+  if (viewPerfil && !viewPerfil.classList.contains("hidden")) {
+    viewPerfil.classList.add("is-leaving");
   }
   if (paginaInterna && !paginaInterna.classList.contains("hidden")) {
     paginaInterna.classList.add("is-leaving");
@@ -570,6 +593,10 @@ async function voltarParaInicio() {
   if (painelAdmin) {
     painelAdmin.classList.add("hidden");
     painelAdmin.classList.remove("is-leaving");
+  }
+  if (viewPerfil) {
+    viewPerfil.classList.add("hidden");
+    viewPerfil.classList.remove("is-leaving");
   }
   if (paginaInterna) {
     paginaInterna.classList.add("hidden");
@@ -605,6 +632,10 @@ async function voltarParaInicio() {
       void c.offsetWidth;
       c.style.animation = "";
     });
+  }
+
+  if (typeof BigHugAuth !== "undefined" && typeof BigHugAuth.atualizarHeroConta === "function") {
+    BigHugAuth.atualizarHeroConta();
   }
 
   window.scrollTo({ top: 0, behavior: prefereMovimentoReduzido() ? "auto" : "smooth" });
@@ -719,6 +750,7 @@ function atualizarContadoresFiltros() {
 
 async function buscarItens() {
   const inputEl = document.getElementById("userInput");
+  if (!inputEl) return;
   const input = inputEl.value.trim();
   const resultadosDiv = document.getElementById("resultados");
   const loading = document.getElementById("loading");
@@ -1735,7 +1767,8 @@ async function enviarComprovanteDrive(evt) {
   SoundFX.play("click");
 
   const arquivo = fileInput.files[0];
-  const userDigitado = document.getElementById("userInput").value.trim();
+  const userDigitado = document.getElementById("userInput")?.value?.trim()
+    || (typeof BigHugAuth !== "undefined" && BigHugAuth.getConta()?.handleOficial ? `@${BigHugAuth.getConta().handleOficial}` : "");
   const joinerNome = (cacheDados.length > 0 && cacheDados[0].user) ? cacheDados[0].user : userDigitado;
   const valorTotalTexto = document.getElementById("valorTotalSelecionado").textContent;
 
@@ -1916,6 +1949,103 @@ async function carregarFeedbacksPublicos() {
 }
 
 /* ==========================================
+   ETAPA 4: RENDERIZAÇÃO DE CLAIMS AUTENTICADAS (PERFIL & ADMIN)
+   - Reaproveita 100% da lógica de agrupamento, multas, extensões, envios, filtros e modal de pagamento
+   ========================================== */
+function aplicarPacoteClaimsAutenticado(pacote, opcoes = {}) {
+  const nacionais = Array.isArray(pacote && pacote.nacionais)
+    ? pacote.nacionais.map(item => ({ ...item, tipo: "nacional" }))
+    : [];
+  const internacionais = Array.isArray(pacote && pacote.internacionais)
+    ? pacote.internacionais.map(item => ({ ...item, tipo: "inter" }))
+    : [];
+  const listaAcompanhamento = Array.isArray(pacote && pacote.acompanhamentoEnvios)
+    ? pacote.acompanhamentoEnvios
+    : [];
+  const sitFinanceira = (pacote && pacote.situacaoFinanceira) ? pacote.situacaoFinanceira : null;
+
+  const dadosBrutos = [...nacionais, ...internacionais];
+  const dados = agruparInternacionais(dadosBrutos);
+  aplicarAcompanhamentoNaLista(dados, listaAcompanhamento);
+  aplicarSituacaoFinanceiraPublica(dados, sitFinanceira);
+
+  dados.sort((a, b) => {
+    const getPrioridade = (item) => {
+      const temVencida = item.parcelas && item.parcelas.some(p => (p.vencida || p.temMulta) && !p.pago);
+      if (temVencida) return 1;
+      if (item.resumoPago !== "Pago") return 2;
+      return 3;
+    };
+    return getPrioridade(a) - getPrioridade(b);
+  });
+
+  cacheDados = dados;
+  todosExpandidos = false;
+
+  const painelResumo = document.getElementById("painelResumo");
+  const resultadosDiv = document.getElementById("resultados");
+  const paginacaoContainer = document.getElementById("paginacaoContainer");
+
+  if (dados.length === 0) {
+    if (painelResumo) painelResumo.classList.add("hidden");
+    if (paginacaoContainer) paginacaoContainer.classList.add("hidden");
+    if (resultadosDiv) resultadosDiv.innerHTML = "";
+    return 0;
+  }
+
+  const total = dados.length;
+  const quitadas = dados.filter(i => i.resumoPago === "Pago").length;
+
+  let somaTotalPendentesCentavos = 0;
+  let temAlgumaMulta = false;
+  dados.forEach(item => {
+    if (item.parcelas && Array.isArray(item.parcelas)) {
+      item.parcelas.forEach(p => {
+        if (!p.pago) {
+          if (p.temMulta && p.multaCentavos > 0) temAlgumaMulta = true;
+          const c = typeof p.valorAtualizadoCentavos === "number"
+            ? p.valorAtualizadoCentavos
+            : parseValorStringCentavos(p.valor);
+          somaTotalPendentesCentavos += c;
+        }
+      });
+    }
+  });
+  const somaTotalPendentes = somaTotalPendentesCentavos / 100;
+
+  SoundFX.play("loaded");
+  if (painelResumo) painelResumo.classList.remove("hidden");
+  if (resultadosDiv) resultadosDiv.classList.remove("hidden");
+  atualizarContadoresFiltros();
+  animarEntradaPainelResumo();
+
+  const elTotal = document.getElementById("statTotalCegs");
+  const elQuit = document.getElementById("statQuitadas");
+  const elPend = document.getElementById("statPendentes");
+
+  if (elPend) elPend.classList.toggle("inad-valor-multa", temAlgumaMulta);
+
+  animarNumero(elTotal, 0, total, null, 520, () => acionarPopIndicador(elTotal));
+  setTimeout(() => {
+    animarNumero(elQuit, 0, quitadas, null, 540, () => acionarPopIndicador(elQuit));
+  }, 75);
+  setTimeout(() => {
+    animarNumero(
+      elPend,
+      0,
+      somaTotalPendentes,
+      v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }),
+      620,
+      () => acionarPopIndicador(elPend)
+    );
+  }, 150);
+
+  atualizarBotaoExpandir(false);
+  filtrarResultados("todos", true, 160, true);
+  return dados.length;
+}
+
+/* ==========================================
    TESTES EM MEMÓRIA DA ETAPA 3 (NÃO SÃO DADOS REAIS)
    ========================================== */
 window.BigHugEnviosPreview = (() => {
@@ -1925,7 +2055,7 @@ window.BigHugEnviosPreview = (() => {
     const mockLista = [
       { cegTipo: "nacional", ceg: "Bochechinhas do Hannie", item: "46", status: "Envio solicitado", gom: "Haney", posicaoFila: 2, metodoEnvio: "", codigoRastreio: "" },
       { cegTipo: "nacional", ceg: "Vila sésamo", item: "9", status: "Envio solicitado", gom: "Haney", posicaoFila: 3, metodoEnvio: "", codigoRastreio: "" },
-      { cegTipo: "nacional", ceg: "Vila sésamo", item: "9", status: "Envio solicitado", gom: "Rena", posicaoFila: 1, metodoEnvio: "", codigoRastreio: "" }, // duplicado proposital
+      { cegTipo: "nacional", ceg: "Vila sésamo", item: "9", status: "Envio solicitado", gom: "Rena", posicaoFila: 1, metodoEnvio: "", codigoRastreio: "" },
       { cegTipo: "inter", ceg: "This & That POBs", item: "Changbin", status: "Enviado", gom: "Haney", posicaoFila: null, metodoEnvio: "Shopee", codigoRastreio: "" }
     ];
 
