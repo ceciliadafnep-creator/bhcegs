@@ -168,55 +168,76 @@
           <!-- DIVISOR DELICADO -->
           <div class="hero-stagger w-full max-w-md h-px bg-gradient-to-r from-transparent via-soft-border to-transparent my-6" style="--delay: 220ms;"></div>
 
-          <!-- 3. ÁREA DE CONSULTA DE CLAIMS -->
+          <!-- 3. ÁREA DE MEMBROS (CADASTRO / LOGIN / PERFIL) -->
           <div class="hero-stagger inline-flex items-center gap-1.5 text-[11px] font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border px-3.5 py-1 rounded-full" style="--delay: 260ms;">
             <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none">
               <path d="M10 2.5L11.9 7.6L17.3 8.2L13.1 11.8L14.3 17.2L10 14.4L5.7 17.2L6.9 11.8L2.7 8.2L8.1 7.6L10 2.5Z" fill="#FFF2CC" stroke="#7A4E63" stroke-width="1.4" stroke-linejoin="round"/>
             </svg>
-            <span>Consulta de Claims</span>
+            <span>Área de Membros</span>
           </div>
 
-          <p class="hero-stagger text-sm md:text-[15px] text-soft-muted leading-relaxed max-w-md mt-2.5" style="--delay: 310ms;">
-            Digite seu <strong class="text-soft-pink-deep font-bold">@</strong> para acompanhar seus itens, prazos, pagamentos e envios em um só lugar.
-          </p>
+          <!-- ESTADO DESLOGADO -->
+          <div id="heroAuthDeslogado" class="hero-stagger w-full max-w-md mt-3 flex flex-col items-center" style="--delay: 310ms;">
+            <p class="text-sm md:text-[15px] text-soft-muted leading-relaxed">
+              Crie sua conta para acompanhar suas <strong class="text-soft-pink-deep font-bold">Claims</strong>, prazos, pagamentos, calendário e personalizar seu perfil.
+            </p>
 
-          <div id="searchBoxWrapper" class="hero-stagger w-full max-w-lg mt-5 bg-soft-blush/75 p-2 rounded-[22px] border border-soft-pink-border/90 transition-all duration-200 focus-within:bg-white focus-within:border-soft-pink focus-within:ring-4 focus-within:ring-soft-pink-pastel/35" style="--delay: 360ms;">
-            <div class="flex flex-col sm:flex-row gap-2">
-              <div class="relative flex-1 flex items-center group">
-                <span class="absolute left-3.5 pointer-events-none flex items-center transition-transform duration-200 group-focus-within:scale-110">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
-                    <circle cx="11" cy="11" r="6.5" fill="#FFFFFF" stroke="#7A4E63" stroke-width="1.6"/>
-                    <path d="M16 16L20.5 20.5" stroke="#7A4E63" stroke-width="1.8" stroke-linecap="round"/>
-                    <path d="M11 13.4C11 13.4 8.5 11.9 8.5 10.2C8.5 9.4 9.1 8.8 9.9 8.8C10.4 8.8 10.7 9 11 9.4C11.3 9 11.6 8.8 12.1 8.8C12.9 8.8 13.5 9.4 13.5 10.2C13.5 11.9 11 13.4 11 13.4Z" fill="#F27BA0"/>
-                  </svg>
-                </span>
-                <input
-                  type="text"
-                  id="userInput"
-                  placeholder="Digite seu @ (ex: @seuuser)"
-                  autocomplete="off"
-                  class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white/95 focus:bg-white text-soft-ink font-bold text-sm placeholder:font-medium placeholder:text-soft-faint focus:outline-none transition-colors text-left"
-                  onkeypress="if(event.key === 'Enter') buscarItens()"
-                >
-              </div>
-
+            <div class="mt-5 flex flex-col items-center gap-3 w-full">
               <button
-                id="btnBuscar"
                 type="button"
                 data-ripple
-                onclick="buscarItens()"
-                class="btn-interactive btn-sheen group inline-flex items-center justify-center gap-2 bg-soft-pink hover:bg-soft-pink-hover text-white font-display font-medium text-[15px] px-6 py-3 rounded-2xl shadow-soft-btn cursor-pointer shrink-0 disabled:opacity-75 disabled:cursor-wait">
-                <span>Consultar</span>
+                onclick="BigHugAuth.abrirModalCadastro()"
+                class="btn-interactive btn-sheen group inline-flex items-center justify-center gap-2 bg-soft-pink hover:bg-soft-pink-hover text-white font-display font-medium text-[15px] px-8 py-3.5 rounded-2xl shadow-soft-btn cursor-pointer w-full sm:w-auto min-w-[230px]">
+                <span>Criar minha conta</span>
                 <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1 shrink-0" viewBox="0 0 20 20" fill="none">
                   <path d="M4.5 10H15.5M15.5 10L11 5.5M15.5 10L11 14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </button>
+
+              <p class="text-xs text-soft-muted font-semibold">
+                Já possui uma conta?
+                <button
+                  type="button"
+                  onclick="BigHugAuth.abrirModalLogin()"
+                  class="text-soft-pink-deep hover:text-soft-pink font-extrabold underline underline-offset-2 cursor-pointer ml-1">
+                  Entrar
+                </button>
+              </p>
             </div>
           </div>
 
-          <p class="hero-stagger text-[11px] text-soft-faint font-medium mt-3" style="--delay: 410ms;">
-            Use o mesmo <strong class="text-soft-muted font-bold">@</strong> cadastrado nas planilhas da BigHug.
-          </p>
+          <!-- ESTADO LOGADO -->
+          <div id="heroAuthLogado" class="hidden w-full max-w-md mt-4 bg-gradient-to-br from-soft-blush/90 via-white to-soft-lilac-soft/55 border border-soft-pink-border rounded-[24px] p-4 sm:p-5 shadow-2xs">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div class="flex items-center gap-3.5 min-w-0 text-left">
+                <div id="heroAuthAvatar" class="w-12 h-12 rounded-2xl bg-soft-pink-soft border-2 border-white shadow-card flex items-center justify-center overflow-hidden shrink-0">
+                  <span class="font-display text-base font-semibold text-soft-pink-deep">BH</span>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-[11px] font-bold text-soft-pink-deep">Bem-vinda de volta! ♡</p>
+                  <p id="heroAuthNome" class="font-display text-base font-semibold text-soft-ink truncate">Minihug</p>
+                  <p id="heroAuthHandle" class="text-[11px] font-bold text-soft-muted truncate">@seuuser</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-end shrink-0">
+                <button
+                  type="button"
+                  data-ripple
+                  onclick="BigHugAuth.acessarPerfil()"
+                  class="btn-interactive btn-sheen inline-flex items-center justify-center gap-1.5 bg-soft-pink hover:bg-soft-pink-hover text-white font-display font-medium text-sm px-5 py-2.5 rounded-2xl shadow-soft-btn cursor-pointer flex-1 sm:flex-initial">
+                  <span>Acessar meu perfil</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="BigHugAuth.sair()"
+                  title="Sair da conta"
+                  class="btn-interactive text-xs font-bold text-soft-muted hover:text-soft-pink-deep bg-white border border-soft-border hover:border-soft-pink-border px-3 py-2.5 rounded-2xl cursor-pointer">
+                  Sair
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </header>
@@ -2741,10 +2762,182 @@
     </div>
   </div>
 
+  <!-- ========================================================= -->
+  <!-- MODAIS DE AUTENTICAÇÃO (CADASTRO, LOGIN, RECUPERAÇÃO)     -->
+  <!-- ========================================================= -->
+
+  <!-- MODAL: CRIAR MINHA CONTA -->
+  <div id="modalAuthCadastro" onclick="if(event.target === this) fecharModalSuave('modalAuthCadastro')" class="modal-backdrop hidden fixed inset-0 bg-[#432D3A]/45 z-[75] flex items-center justify-center p-3 sm:p-5">
+    <form id="formAuthCadastro" onsubmit="BigHugAuth.enviarCadastro(event)" class="modal-panel bg-white rounded-[28px] max-w-md w-full border border-soft-border shadow-modal overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-5 py-4 bg-gradient-to-r from-soft-pink-soft/85 via-soft-bg to-soft-lilac-soft/65 border-b border-soft-divider flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h3 class="font-display text-lg font-semibold text-soft-ink">Criar minha conta</h3>
+          <p class="text-[11px] font-semibold text-soft-muted">Acesso imediato ao seu perfil e às suas Claims</p>
+        </div>
+        <button type="button" onclick="fecharModalSuave('modalAuthCadastro')" class="w-8 h-8 rounded-xl bg-white border border-soft-border text-soft-muted cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto custom-scroll space-y-3">
+        <div>
+          <label for="authCadNome" class="block text-[11px] font-bold text-soft-ink mb-1">Nome *</label>
+          <input type="text" id="authCadNome" required placeholder="Como prefere ser chamada" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="authCadHandle" class="block text-[11px] font-bold text-soft-ink mb-1">@ oficial (planilhas) *</label>
+            <input type="text" id="authCadHandle" required placeholder="@seuuser" autocomplete="username" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+          </div>
+          <div>
+            <label for="authCadWhatsapp" class="block text-[11px] font-bold text-soft-ink mb-1">WhatsApp *</label>
+            <input type="tel" id="authCadWhatsapp" required inputmode="numeric" oninput="BigHugAuth.formatarWhatsappInput(this)" placeholder="(11) 99999-9999" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+          </div>
+        </div>
+
+        <div>
+          <label for="authCadEmail" class="block text-[11px] font-bold text-soft-ink mb-1">E-mail *</label>
+          <input type="email" id="authCadEmail" required autocomplete="email" placeholder="seuemail@exemplo.com" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="authCadSenha" class="block text-[11px] font-bold text-soft-ink mb-1">Senha (mín. 8 caract.) *</label>
+            <input type="password" id="authCadSenha" required minlength="8" autocomplete="new-password" placeholder="••••••••" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+          </div>
+          <div>
+            <label for="authCadConfirmar" class="block text-[11px] font-bold text-soft-ink mb-1">Confirmar senha *</label>
+            <input type="password" id="authCadConfirmar" required minlength="8" autocomplete="new-password" placeholder="••••••••" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+          </div>
+        </div>
+
+        <p class="text-[11px] text-soft-faint leading-relaxed">
+          Use o mesmo <strong>@</strong> das planilhas da BigHug. Ele ficará vinculado à sua conta para carregar suas Claims automaticamente.
+        </p>
+
+        <p id="authCadErro" class="hidden text-xs font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border rounded-xl px-3.5 py-2.5"></p>
+      </div>
+
+      <div class="px-5 py-4 bg-white border-t border-soft-divider space-y-2.5 shrink-0">
+        <button type="submit" id="btnAuthCadEnviar" data-ripple class="btn-interactive btn-sheen w-full bg-soft-pink hover:bg-soft-pink-hover text-white font-display font-medium text-sm py-3 rounded-2xl shadow-soft-btn cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+          Criar minha conta
+        </button>
+        <p class="text-center text-xs text-soft-muted font-semibold">
+          Já possui uma conta?
+          <button type="button" onclick="BigHugAuth.trocarParaLogin()" class="text-soft-pink-deep font-extrabold underline underline-offset-2 cursor-pointer ml-1">Entrar</button>
+        </p>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: ENTRAR NA CONTA -->
+  <div id="modalAuthLogin" onclick="if(event.target === this) fecharModalSuave('modalAuthLogin')" class="modal-backdrop hidden fixed inset-0 bg-[#432D3A]/45 z-[75] flex items-center justify-center p-4">
+    <form id="formAuthLogin" onsubmit="BigHugAuth.enviarLogin(event)" class="modal-panel bg-white rounded-[28px] max-w-sm w-full border border-soft-border shadow-modal overflow-hidden">
+      <div class="px-5 py-4 bg-gradient-to-r from-soft-pink-soft/85 via-soft-bg to-soft-blue-soft/60 border-b border-soft-divider flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-display text-lg font-semibold text-soft-ink">Entrar na BigHug</h3>
+          <p class="text-[11px] font-semibold text-soft-muted">Acesse seu perfil e suas Claims</p>
+        </div>
+        <button type="button" onclick="fecharModalSuave('modalAuthLogin')" class="w-8 h-8 rounded-xl bg-white border border-soft-border text-soft-muted cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 space-y-3">
+        <div>
+          <label for="authLogIdent" class="block text-[11px] font-bold text-soft-ink mb-1">E-mail ou @ *</label>
+          <input type="text" id="authLogIdent" required autocomplete="username" placeholder="seuemail@exemplo.com ou @seuuser" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+        </div>
+
+        <div>
+          <label for="authLogSenha" class="block text-[11px] font-bold text-soft-ink mb-1">Senha *</label>
+          <input type="password" id="authLogSenha" required autocomplete="current-password" placeholder="••••••••" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+        </div>
+
+        <label class="inline-flex items-center gap-2 text-xs font-semibold text-soft-muted cursor-pointer select-none">
+          <input type="checkbox" id="authLogManter" checked class="rounded border-soft-border text-soft-pink focus:ring-soft-pink">
+          <span>Manter conectado neste dispositivo</span>
+        </label>
+
+        <p id="authLogErro" class="hidden text-xs font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border rounded-xl px-3.5 py-2.5"></p>
+      </div>
+
+      <div class="px-5 py-4 bg-white border-t border-soft-divider space-y-2.5">
+        <button type="submit" id="btnAuthLogEnviar" data-ripple class="btn-interactive btn-sheen w-full bg-soft-pink hover:bg-soft-pink-hover text-white font-display font-medium text-sm py-3 rounded-2xl shadow-soft-btn cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+          Entrar
+        </button>
+        <div class="flex flex-col items-center gap-1.5 pt-1 text-xs">
+          <button type="button" onclick="BigHugAuth.trocarParaRecuperacao()" class="text-soft-blue-deep hover:text-soft-pink-deep font-bold cursor-pointer">
+            Concluir recuperação de conta
+          </button>
+          <p class="text-soft-muted font-semibold">
+            Ainda não tem conta?
+            <button type="button" onclick="BigHugAuth.trocarParaCadastro()" class="text-soft-pink-deep font-extrabold underline underline-offset-2 cursor-pointer ml-1">Criar conta</button>
+          </p>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: CONCLUIR RECUPERAÇÃO ADMINISTRATIVA -->
+  <div id="modalAuthRecuperacao" onclick="if(event.target === this) fecharModalSuave('modalAuthRecuperacao')" class="modal-backdrop hidden fixed inset-0 bg-[#432D3A]/45 z-[75] flex items-center justify-center p-3 sm:p-5">
+    <form id="formAuthRecuperacao" onsubmit="BigHugAuth.enviarRecuperacao(event)" class="modal-panel bg-white rounded-[28px] max-w-md w-full border border-soft-border shadow-modal overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-5 py-4 bg-gradient-to-r from-soft-blue-soft/80 via-soft-bg to-soft-lilac-soft/65 border-b border-soft-divider flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h3 class="font-display text-base font-semibold text-soft-ink">Concluir Recuperação de Conta</h3>
+          <p class="text-[11px] font-semibold text-soft-muted">Use o código único fornecido pela Staff da BigHug</p>
+        </div>
+        <button type="button" onclick="fecharModalSuave('modalAuthRecuperacao')" class="w-8 h-8 rounded-xl bg-white border border-soft-border text-soft-muted cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto custom-scroll space-y-3">
+        <div class="bg-soft-blue-soft/65 border border-soft-blue-border rounded-2xl p-3 text-[11px] text-soft-blue-deep leading-relaxed font-semibold">
+          Esqueceu a senha ou alguém cadastrou seu @ sem permissão? Fale com a Staff da BigHug para validar sua titularidade e receber um código único de recuperação.
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="authRecHandle" class="block text-[11px] font-bold text-soft-ink mb-1">Seu @ oficial *</label>
+            <input type="text" id="authRecHandle" required placeholder="@seuuser" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-blue focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+          </div>
+          <div>
+            <label for="authRecCodigo" class="block text-[11px] font-bold text-soft-ink mb-1">Código da Staff *</label>
+            <input type="text" id="authRecCodigo" required placeholder="XXXXX-XXXXX" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-blue focus:outline-none px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-soft-ink">
+          </div>
+        </div>
+
+        <div>
+          <label for="authRecEmail" class="block text-[11px] font-bold text-soft-ink mb-1">Seu novo e-mail *</label>
+          <input type="email" id="authRecEmail" required placeholder="seuemail@exemplo.com" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-blue focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="authRecSenha" class="block text-[11px] font-bold text-soft-ink mb-1">Nova senha (mín. 8) *</label>
+            <input type="password" id="authRecSenha" required minlength="8" autocomplete="new-password" placeholder="••••••••" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-blue focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+          </div>
+          <div>
+            <label for="authRecConfirmar" class="block text-[11px] font-bold text-soft-ink mb-1">Confirmar senha *</label>
+            <input type="password" id="authRecConfirmar" required minlength="8" autocomplete="new-password" placeholder="••••••••" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-blue focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+          </div>
+        </div>
+
+        <p id="authRecErro" class="hidden text-xs font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border rounded-xl px-3.5 py-2.5"></p>
+      </div>
+
+      <div class="px-5 py-4 bg-white border-t border-soft-divider space-y-2.5 shrink-0">
+        <button type="submit" id="btnAuthRecEnviar" data-ripple class="btn-interactive btn-sheen w-full bg-soft-blue hover:bg-soft-blue-deep text-white font-display font-medium text-sm py-3 rounded-2xl cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+          Concluir recuperação
+        </button>
+        <p class="text-center text-xs text-soft-muted font-semibold">
+          <button type="button" onclick="BigHugAuth.trocarParaLogin()" class="text-soft-pink-deep font-bold cursor-pointer">← Voltar para o login</button>
+        </p>
+      </div>
+    </form>
+  </div>
+
 <!-- Scripts Modulares -->
   <script src="./js/config.js" defer></script>
   <script src="./js/sounds.js" defer></script>
   <script src="./js/ui.js" defer></script>
+  <script src="./js/auth.js?v=1" defer></script>
   <script src="./js/lightbox.js" defer></script>
   <script src="./js/repasses.js?v=2" defer></script>
   <script src="./js/vendas.js?v=4" defer></script>
@@ -2755,3 +2948,4 @@
   <script src="./js/admin.js?v=5" defer></script>
 </body>
 </html>
+Exibindo index_etapa3.html…
