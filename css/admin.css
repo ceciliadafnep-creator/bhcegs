@@ -1,0 +1,208 @@
+/* ==========================================
+   BIGHUG CEGs â€” PAINEL ADMINISTRATIVO (REWORK CLEAN & ORGANIZADO)
+   Arquivo: css/admin.css
+   - Layout com menu lateral por grupos no desktop + seletor compacto no mobile
+   - EstÃ©tica clean, minimalista e consistente com o novo Perfil
+   ========================================== */
+
+#painelAdmin {
+  --adm-accent: #E87A9E;
+  --adm-accent-hover: #D9658B;
+  --adm-accent-deep: #B84A6F;
+  --adm-soft: #FDF4F7;
+  --adm-surface: #FFFFFF;
+  --adm-surface-alt: #FAF7F8;
+  --adm-border: #EFE4E8;
+  --adm-border-strong: #E4CFD7;
+  --adm-ink: #3D2B35;
+  --adm-muted: #7C6672;
+  --adm-faint: #A894A0;
+}
+
+.adm-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .adm-layout {
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: 22px;
+  }
+}
+
+/* Sidebar fixa no desktop */
+.adm-sidebar {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .adm-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: sticky;
+    top: 74px;
+    background: var(--adm-surface);
+    border: 1px solid var(--adm-border);
+    border-radius: 24px;
+    padding: 16px 12px;
+  }
+}
+
+.adm-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.adm-nav-label {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--adm-faint);
+  padding: 0 10px 4px;
+}
+
+.adm-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--adm-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 8px 11px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.adm-nav-btn:hover {
+  background: var(--adm-surface-alt);
+  color: var(--adm-ink);
+}
+
+.adm-nav-btn.is-active {
+  background: var(--adm-soft);
+  color: var(--adm-accent-deep);
+  border-color: var(--adm-border-strong);
+}
+
+/* NavegaÃ§Ã£o compacta no mobile */
+.adm-mobile-nav {
+  display: block;
+}
+
+@media (min-width: 960px) {
+  .adm-mobile-nav {
+    display: none;
+  }
+}
+
+/* CabeÃ§alho contextual da Ã¡rea principal */
+.adm-header-bar {
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: 22px;
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.adm-workspace {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.adm-card {
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: 22px;
+  padding: 18px 20px;
+}
+
+/* Limpeza visual das seÃ§Ãµes internas do Admin */
+#painelAdmin .shadow-card {
+  box-shadow: none !important;
+  border-color: var(--adm-border) !important;
+}
+
+.adm-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--adm-muted);
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.adm-btn-ghost:hover {
+  background: var(--adm-soft);
+  border-color: var(--adm-border-strong);
+  color: var(--adm-accent-deep);
+}
+
+.adm-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: var(--adm-accent);
+  border: 1px solid var(--adm-accent);
+  padding: 9px 18px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.adm-btn-primary:hover {
+  background: var(--adm-accent-hover);
+  border-color: var(--adm-accent-hover);
+}
+
+.adm-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Cards de usuÃ¡rios cadastrados */
+.adm-user-card {
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: 20px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.adm-code-box {
+  background: #FAF7F8;
+  border: 1px dashed #D9B6C4;
+  border-radius: 16px;
+  padding: 14px;
+  text-align: center;
+}
