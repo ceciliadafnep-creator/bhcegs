@@ -67,7 +67,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@1,9..144,100,600;1,9..144,100,700&family=Fredoka:wght@400;500;600&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/styles.css?v=5">
-  <link rel="stylesheet" href="./css/perfil.css?v=1">
+  <link rel="stylesheet" href="./css/perfil.css?v=2">
 </head>
 <body class="min-h-screen flex flex-col relative selection:bg-soft-pink-pastel/60 selection:text-soft-ink">
 
@@ -1153,97 +1153,87 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- ÁREA PESSOAL — MEU PERFIL (ETAPA 4)                       -->
+    <!-- ÁREA PESSOAL — MEU PERFIL (REDESIGN CLEAN & MINIMALISTA)  -->
     <!-- ========================================================= -->
     <section id="view-perfil" data-theme="pink" class="section-fade hidden space-y-5 mb-6">
-      <div class="flex items-center justify-between gap-3">
-        <button
-          type="button"
-          data-ripple
-          onclick="voltarParaInicio()"
-          class="btn-interactive group inline-flex items-center gap-2 bg-white hover:bg-soft-pink-soft text-soft-ink hover:text-soft-pink-deep border border-soft-border hover:border-soft-pink-border font-bold text-xs px-4 py-2.5 rounded-full shadow-card cursor-pointer">
-          <svg class="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1 shrink-0" viewBox="0 0 20 20" fill="none">
-            <path d="M15.5 10H4.5M4.5 10L9 5.5M4.5 10L9 14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Barra superior discreta -->
+      <div class="pf-topbar">
+        <button type="button" onclick="PerfilUsuario.sairParaInicio()" class="pf-btn-ghost">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 20 20" fill="none">
+            <path d="M15 10H5M5 10L9.5 5.5M5 10L9.5 14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <span>Voltar ao início</span>
+          <span>Início</span>
         </button>
 
         <div class="flex items-center gap-2">
-          <button
-            type="button"
-            data-ripple
-            onclick="PerfilUsuario.carregarMinhasClaims()"
-            class="btn-interactive text-xs font-bold text-soft-blue-deep bg-soft-blue-soft hover:bg-soft-blue-pastel/60 border border-soft-blue-border px-3.5 py-2 rounded-full cursor-pointer">
-            Atualizar Claims
+          <button type="button" onclick="PerfilUsuario.carregarMinhasClaims()" class="pf-btn-ghost">
+            <span>Atualizar</span>
           </button>
-          <button
-            type="button"
-            onclick="BigHugAuth.sair()"
-            class="btn-interactive text-xs font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border px-3.5 py-2 rounded-full cursor-pointer">
-            Sair
+          <button type="button" onclick="BigHugAuth.sair()" class="pf-btn-ghost">
+            <span>Sair</span>
           </button>
         </div>
       </div>
 
-      <!-- CARTÃO DE PERFIL PERSONALIZÁVEL -->
-      <div class="pf-hero-card">
-        <!-- Banner -->
+      <!-- SHELL EDITORIAL DO PERFIL -->
+      <div class="pf-shell">
+        <!-- Banner horizontal (3.6:1) -->
         <div id="pfBannerBg" class="pf-banner">
-          <div class="pf-banner-overlay"></div>
-          <button
-            type="button"
-            onclick="PerfilUsuario.dispararUploadImagem('banner')"
-            class="btn-interactive absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 bg-white/90 hover:bg-white text-soft-ink text-[11px] font-bold px-3.5 py-1.5 rounded-full shadow-card backdrop-blur-sm cursor-pointer">
-            <span>Alterar banner</span>
+          <button type="button" onclick="PerfilUsuario.dispararUploadImagem('banner')" class="pf-banner-edit-btn">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none"><path d="M3.5 14.5V16.5H5.5L14.2 7.8L12.2 5.8L3.5 14.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <span>Editar banner</span>
           </button>
           <input type="file" id="pfInputBanner" accept="image/jpeg,image/png,image/webp" onchange="PerfilUsuario.processarUploadImagem(this, 'banner')" class="sr-only">
         </div>
 
-        <!-- Corpo do Cabeçalho -->
-        <div class="px-5 sm:px-7 pb-6">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div class="flex items-end gap-4 min-w-0">
+        <!-- Identidade + Bio + Abas -->
+        <div class="pf-header-body">
+          <div class="pf-identity-row">
+            <div class="pf-avatar-group">
               <div class="relative shrink-0">
                 <div id="pfAvatarBox" class="pf-avatar-wrap">
-                  <span class="font-display text-3xl font-semibold text-soft-pink-deep">BH</span>
+                  <span class="font-display text-3xl font-semibold">BH</span>
                 </div>
                 <button
                   type="button"
                   onclick="PerfilUsuario.dispararUploadImagem('avatar')"
                   title="Alterar foto de perfil"
                   aria-label="Alterar foto de perfil"
-                  class="btn-interactive absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-white hover:bg-soft-pink-soft text-soft-pink-deep border border-soft-pink-border shadow-card flex items-center justify-center cursor-pointer text-xs">
-                  ✎
+                  class="pf-avatar-edit-btn">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none">
+                    <path d="M3.5 7.5C3.5 6.4 4.4 5.5 5.5 5.5H7L8.2 4H11.8L13 5.5H14.5C15.6 5.5 16.5 6.4 16.5 7.5V14.5C16.5 15.6 15.6 16.5 14.5 16.5H5.5C4.4 16.5 3.5 15.6 3.5 14.5V7.5Z" stroke="currentColor" stroke-width="1.5"/>
+                    <circle cx="10" cy="10.8" r="2.5" stroke="currentColor" stroke-width="1.5"/>
+                  </svg>
                 </button>
                 <input type="file" id="pfInputAvatar" accept="image/jpeg,image/png,image/webp" onchange="PerfilUsuario.processarUploadImagem(this, 'avatar')" class="sr-only">
               </div>
 
-              <div class="min-w-0 pb-1">
-                <h2 id="pfNomeExibicao" class="font-display text-xl sm:text-2xl font-semibold text-soft-ink truncate">Minihug</h2>
+              <div class="min-w-0 pb-0.5">
+                <h2 id="pfNomeExibicao" class="font-display text-xl sm:text-2xl font-semibold text-soft-ink truncate leading-tight">Minihug</h2>
                 <div class="flex items-center gap-2 flex-wrap mt-1">
-                  <span id="pfHandleOficial" class="pf-handle-badge">@seuuser</span>
-                  <span class="text-[10px] font-bold text-soft-faint">Identificador oficial</span>
+                  <span id="pfHandleOficial" class="pf-handle-pill">@seuuser</span>
                 </div>
               </div>
             </div>
 
-            <button
-              type="button"
-              onclick="PerfilUsuario.trocarAba('config')"
-              class="btn-interactive self-start sm:self-end text-xs font-bold text-soft-ink bg-soft-bg hover:bg-soft-pink-soft border border-soft-border hover:border-soft-pink-border px-4 py-2 rounded-full cursor-pointer shrink-0">
-              Personalizar perfil
-            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="PerfilUsuario.trocarAba('config')" class="pf-btn-ghost">
+                <span>Editar perfil</span>
+              </button>
+            </div>
           </div>
 
-          <p id="pfBioTexto" class="text-xs sm:text-sm text-soft-muted mt-4 leading-relaxed max-w-2xl"></p>
+          <p id="pfBioTexto" class="pf-bio"></p>
 
-          <!-- Abas Internas do Perfil -->
-          <div class="mt-5 pt-4 border-t border-soft-divider flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <!-- Abas Editoriais -->
+          <div class="pf-tabs-bar no-scrollbar">
             <button type="button" id="pf-tab-claims" onclick="PerfilUsuario.trocarAba('claims')" class="pf-tab-btn is-active">
               <span>Minhas Claims</span>
+              <span id="pfTabCountClaims" class="pf-tab-count tabular-nums">0</span>
             </button>
             <button type="button" id="pf-tab-calendario" onclick="PerfilUsuario.trocarAba('calendario')" class="pf-tab-btn">
               <span>Calendário</span>
+              <span id="pfTabCountCal" class="pf-tab-count tabular-nums">0</span>
             </button>
             <button type="button" id="pf-tab-config" onclick="PerfilUsuario.trocarAba('config')" class="pf-tab-btn">
               <span>Configurações</span>
@@ -1254,155 +1244,155 @@
 
       <!-- ABA 1: MINHAS CLAIMS (ESTADO VAZIO AMIGÁVEL) -->
       <div id="pf-sec-claims" class="space-y-4">
-        <div id="pfClaimsVazio" class="hidden bg-white rounded-[28px] border border-soft-border shadow-card p-8 sm:p-10 text-center space-y-3">
-          <div class="w-14 h-14 rounded-2xl bg-soft-pink-soft border border-soft-pink-border flex items-center justify-center mx-auto text-2xl">
-            🎀
-          </div>
-          <h3 class="font-display text-lg font-semibold text-soft-ink">Você ainda não possui Claims registradas</h3>
+        <div id="pfClaimsVazio" class="hidden pf-card text-center py-10 space-y-3">
+          <p class="font-display text-lg font-semibold text-soft-ink">Você ainda não possui Claims registradas</p>
           <p class="text-xs sm:text-sm text-soft-muted max-w-md mx-auto leading-relaxed">
-            Seu perfil já está prontinho! Assim que você participar de uma CEG da BigHug, todos os seus itens, valores, prazos, pagamentos e envios aparecerão automaticamente aqui.
+            Seu perfil está pronto. Assim que você participar de uma CEG da BigHug, seus itens, valores, prazos, pagamentos e envios aparecerão automaticamente aqui.
           </p>
           <div class="pt-2">
-            <button type="button" data-ripple onclick="abrirPaginaInterna('masterlist')" class="btn-interactive btn-sheen bg-soft-pink hover:bg-soft-pink-hover text-white font-display font-medium text-xs sm:text-sm px-6 py-2.5 rounded-full shadow-soft-btn cursor-pointer">
-              Explorar Masterlist de CEGs
+            <button type="button" onclick="abrirPaginaInterna('masterlist')" class="pf-btn-primary">
+              Explorar Masterlist
             </button>
           </div>
         </div>
       </div>
 
-      <!-- ABA 2: CALENDÁRIO PESSOAL -->
-      <div id="pf-sec-calendario" class="hidden space-y-4">
-        <div class="bg-white rounded-[28px] border border-soft-border shadow-card p-5 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 id="pfCalMesTitulo" class="font-display text-lg sm:text-xl font-semibold text-soft-ink">Mês</h3>
-              <p class="text-[11px] font-semibold text-soft-muted">Vencimentos oficiais das suas Claims (inclui extensões de prazo)</p>
+      <!-- ABA 2: CALENDÁRIO PESSOAL (2 COLUNAS) -->
+      <div id="pf-sec-calendario" class="hidden">
+        <div class="pf-cal-layout">
+          <div class="pf-card space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 id="pfCalMesTitulo" class="font-display text-lg font-semibold text-soft-ink">Mês</h3>
+                <p class="text-[11px] font-semibold text-soft-muted">Prazos oficiais e extensões das suas Claims</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="PerfilUsuario.navegarMes(-1)" class="pf-btn-ghost !px-3">‹</button>
+                <button type="button" onclick="PerfilUsuario.irParaHojeCalendario()" class="pf-btn-ghost">Hoje</button>
+                <button type="button" onclick="PerfilUsuario.navegarMes(1)" class="pf-btn-ghost !px-3">›</button>
+              </div>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="PerfilUsuario.navegarMes(-1)" class="btn-interactive w-9 h-9 rounded-full bg-soft-bg hover:bg-soft-pink-soft border border-soft-border text-soft-ink font-bold cursor-pointer">‹</button>
-              <button type="button" onclick="PerfilUsuario.irParaHojeCalendario()" class="btn-interactive text-xs font-bold bg-soft-bg hover:bg-soft-pink-soft border border-soft-border text-soft-ink px-3.5 py-2 rounded-full cursor-pointer">Hoje</button>
-              <button type="button" onclick="PerfilUsuario.navegarMes(1)" class="btn-interactive w-9 h-9 rounded-full bg-soft-bg hover:bg-soft-pink-soft border border-soft-border text-soft-ink font-bold cursor-pointer">›</button>
+
+            <div class="flex flex-wrap items-center gap-3 text-[11px] font-bold text-soft-muted">
+              <span class="inline-flex items-center gap-1.5"><span class="pf-cal-dot pf-dot-pago"></span>Pago</span>
+              <span class="inline-flex items-center gap-1.5"><span class="pf-cal-dot pf-dot-proximo"></span>Próximo</span>
+              <span class="inline-flex items-center gap-1.5"><span class="pf-cal-dot pf-dot-vencido"></span>Vencido</span>
+              <span class="inline-flex items-center gap-1.5"><span class="pf-cal-dot pf-dot-avencer"></span>A vencer</span>
             </div>
+
+            <div class="pf-cal-grid">
+              <div class="pf-cal-dow">Dom</div>
+              <div class="pf-cal-dow">Seg</div>
+              <div class="pf-cal-dow">Ter</div>
+              <div class="pf-cal-dow">Qua</div>
+              <div class="pf-cal-dow">Qui</div>
+              <div class="pf-cal-dow">Sex</div>
+              <div class="pf-cal-dow">Sáb</div>
+            </div>
+
+            <div id="pfCalGrade" class="pf-cal-grid"></div>
           </div>
 
-          <!-- Legenda -->
-          <div class="flex flex-wrap items-center gap-3 text-[11px] font-bold text-soft-muted">
-            <span class="inline-flex items-center gap-1.5"><span class="pf-cal-dot pf-dot-pago"></span>Pago</span>
-            <span class="inline-flex items-center gap-1.5"><span class="pf-cal-dot pf-dot-proximo"></span>Próximo (5d)</span>
-            <span class="inline-flex items-center gap-1.5"><span class="pf-cal-dot pf-dot-vencido"></span>Vencido / Multa</span>
-            <span class="inline-flex items-center gap-1.5"><span class="pf-cal-dot pf-dot-avencer"></span>A vencer</span>
+          <div class="pf-card">
+            <div id="pfCalDetalhes"></div>
           </div>
-
-          <!-- Dias da semana -->
-          <div class="pf-cal-grid">
-            <div class="pf-cal-dow">Dom</div>
-            <div class="pf-cal-dow">Seg</div>
-            <div class="pf-cal-dow">Ter</div>
-            <div class="pf-cal-dow">Qua</div>
-            <div class="pf-cal-dow">Qui</div>
-            <div class="pf-cal-dow">Sex</div>
-            <div class="pf-cal-dow">Sáb</div>
-          </div>
-
-          <!-- Grade de dias -->
-          <div id="pfCalGrade" class="pf-cal-grid"></div>
-
-          <!-- Detalhes do dia clicado -->
-          <div id="pfCalDetalhes" class="pt-4 border-t border-soft-divider"></div>
         </div>
       </div>
 
       <!-- ABA 3: CONFIGURAÇÕES DA CONTA -->
       <div id="pf-sec-config" class="hidden space-y-4">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <!-- Dados Pessoais e Aparência -->
-          <form onsubmit="PerfilUsuario.salvarDadosPerfil(event)" class="bg-white rounded-[28px] border border-soft-border shadow-card p-5 sm:p-6 space-y-4">
+          <form onsubmit="PerfilUsuario.salvarDadosPerfil(event)" class="pf-card space-y-4">
             <div>
-              <h3 class="font-display text-base font-semibold text-soft-ink">Personalização &amp; Dados Pessoais</h3>
-              <p class="text-[11px] text-soft-muted">Personalize seu perfil sem alterar o vínculo oficial das suas Claims.</p>
+              <h3 class="font-display text-base font-semibold text-soft-ink">Perfil &amp; Aparência</h3>
+              <p class="text-[11px] text-soft-muted mt-0.5">Personalize seus dados públicos e o visual da sua página.</p>
             </div>
 
-            <div class="bg-soft-bg border border-soft-divider rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="PerfilUsuario.dispararUploadImagem('avatar')" class="pf-btn-ghost">Alterar foto de perfil</button>
+              <button type="button" onclick="PerfilUsuario.dispararUploadImagem('banner')" class="pf-btn-ghost">Alterar banner</button>
+            </div>
+
+            <div class="bg-[#FAF7F8] border border-[#EFE4E8] rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
               <div>
-                <p class="text-[10px] font-bold uppercase tracking-wider text-soft-faint">@ Oficial vinculado (bloqueado)</p>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-soft-faint">@ Oficial vinculado</p>
                 <p id="pfCfgHandleTravado" class="text-xs font-extrabold text-soft-ink">@seuuser</p>
               </div>
-              <span class="text-[10px] font-bold text-soft-muted bg-white border border-soft-border px-2.5 py-1 rounded-full">Somente Admin</span>
+              <span class="text-[10px] font-bold text-soft-muted bg-white border border-soft-border px-2.5 py-1 rounded-full">Bloqueado</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label for="pfCfgNome" class="block text-[11px] font-bold text-soft-ink mb-1">Nome *</label>
-                <input type="text" id="pfCfgNome" required class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+                <input type="text" id="pfCfgNome" required class="w-full rounded-xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
               </div>
               <div>
                 <label for="pfCfgWhatsapp" class="block text-[11px] font-bold text-soft-ink mb-1">WhatsApp *</label>
-                <input type="tel" id="pfCfgWhatsapp" required inputmode="numeric" oninput="BigHugAuth.formatarWhatsappInput(this)" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+                <input type="tel" id="pfCfgWhatsapp" required inputmode="numeric" oninput="BigHugAuth.formatarWhatsappInput(this)" class="w-full rounded-xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
               </div>
             </div>
 
             <div>
-              <label for="pfCfgBio" class="block text-[11px] font-bold text-soft-ink mb-1">Biografia / Descrição (máx. 280 caracteres)</label>
-              <textarea id="pfCfgBio" rows="3" maxlength="280" placeholder="Conte um pouco sobre você, seus grupos favoritos ou bias..." class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink"></textarea>
+              <label for="pfCfgBio" class="block text-[11px] font-bold text-soft-ink mb-1">Biografia (máx. 280 caracteres)</label>
+              <textarea id="pfCfgBio" rows="3" maxlength="280" placeholder="Escreva uma descrição curta para o seu perfil..." class="w-full rounded-xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink"></textarea>
             </div>
 
             <div>
-              <p class="text-[11px] font-bold text-soft-ink mb-2">Tema de cor do perfil</p>
+              <p class="text-[11px] font-bold text-soft-ink mb-2">Cor de destaque do perfil</p>
               <input type="hidden" id="pfCfgTema" value="pink">
               <div id="pfSeletorTemas" class="flex items-center gap-2.5"></div>
             </div>
 
-            <button type="submit" id="btnPfSalvarPerfil" data-ripple class="btn-interactive btn-sheen w-full bg-soft-pink hover:bg-soft-pink-hover text-white font-display font-medium text-sm py-3 rounded-2xl shadow-soft-btn cursor-pointer disabled:opacity-60">
-              Salvar alterações do perfil
+            <button type="submit" id="btnPfSalvarPerfil" class="pf-btn-primary w-full">
+              Salvar alterações
             </button>
           </form>
 
-          <!-- Segurança: E-mail e Senha -->
           <div class="space-y-4">
-            <form id="formPfAlterarEmail" onsubmit="PerfilUsuario.alterarEmail(event)" class="bg-white rounded-[28px] border border-soft-border shadow-card p-5 sm:p-6 space-y-3">
+            <form id="formPfAlterarEmail" onsubmit="PerfilUsuario.alterarEmail(event)" class="pf-card space-y-3">
               <div>
                 <h3 class="font-display text-base font-semibold text-soft-ink">Alterar E-mail</h3>
-                <p class="text-[11px] text-soft-muted">Exige sua senha atual por segurança.</p>
+                <p class="text-[11px] text-soft-muted">Informe sua senha atual para confirmar a alteração.</p>
               </div>
               <div>
                 <label for="pfCfgEmailAtual" class="block text-[11px] font-bold text-soft-faint mb-1">E-mail atual</label>
-                <input type="email" id="pfCfgEmailAtual" disabled class="w-full rounded-2xl border border-soft-divider bg-soft-bg/60 px-3.5 py-2 text-xs font-semibold text-soft-muted">
+                <input type="email" id="pfCfgEmailAtual" disabled class="w-full rounded-xl border border-soft-divider bg-[#FAF7F8] px-3.5 py-2 text-xs font-semibold text-soft-muted">
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label for="pfCfgNovoEmail" class="block text-[11px] font-bold text-soft-ink mb-1">Novo e-mail *</label>
-                  <input type="email" id="pfCfgNovoEmail" required placeholder="novo@exemplo.com" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+                  <input type="email" id="pfCfgNovoEmail" required placeholder="novo@exemplo.com" class="w-full rounded-xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
                 </div>
                 <div>
                   <label for="pfCfgEmailSenha" class="block text-[11px] font-bold text-soft-ink mb-1">Senha atual *</label>
-                  <input type="password" id="pfCfgEmailSenha" required placeholder="••••••••" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+                  <input type="password" id="pfCfgEmailSenha" required placeholder="••••••••" class="w-full rounded-xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
                 </div>
               </div>
-              <button type="submit" id="btnPfAlterarEmail" class="btn-interactive w-full bg-soft-blue hover:bg-soft-blue-deep text-white font-display font-medium text-xs py-2.5 rounded-2xl cursor-pointer disabled:opacity-60">
+              <button type="submit" id="btnPfAlterarEmail" class="pf-btn-ghost w-full justify-center !py-2.5">
                 Atualizar e-mail
               </button>
             </form>
 
-            <form id="formPfAlterarSenha" onsubmit="PerfilUsuario.alterarSenha(event)" class="bg-white rounded-[28px] border border-soft-border shadow-card p-5 sm:p-6 space-y-3">
+            <form id="formPfAlterarSenha" onsubmit="PerfilUsuario.alterarSenha(event)" class="pf-card space-y-3">
               <div>
                 <h3 class="font-display text-base font-semibold text-soft-ink">Alterar Senha</h3>
-                <p class="text-[11px] text-soft-muted">Ao alterar, outras sessões abertas são encerradas automaticamente.</p>
+                <p class="text-[11px] text-soft-muted">Outras sessões abertas serão encerradas automaticamente.</p>
               </div>
               <div>
                 <label for="pfCfgSenhaAtual" class="block text-[11px] font-bold text-soft-ink mb-1">Senha atual *</label>
-                <input type="password" id="pfCfgSenhaAtual" required placeholder="••••••••" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+                <input type="password" id="pfCfgSenhaAtual" required placeholder="••••••••" class="w-full rounded-xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label for="pfCfgNovaSenha" class="block text-[11px] font-bold text-soft-ink mb-1">Nova senha (mín. 8) *</label>
-                  <input type="password" id="pfCfgNovaSenha" required minlength="8" placeholder="••••••••" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+                  <input type="password" id="pfCfgNovaSenha" required minlength="8" placeholder="••••••••" class="w-full rounded-xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
                 </div>
                 <div>
                   <label for="pfCfgConfSenha" class="block text-[11px] font-bold text-soft-ink mb-1">Confirmar nova senha *</label>
-                  <input type="password" id="pfCfgConfSenha" required minlength="8" placeholder="••••••••" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+                  <input type="password" id="pfCfgConfSenha" required minlength="8" placeholder="••••••••" class="w-full rounded-xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
                 </div>
               </div>
-              <button type="submit" id="btnPfAlterarSenha" class="btn-interactive w-full bg-soft-lilac hover:bg-soft-lilac-deep text-white font-display font-medium text-xs py-2.5 rounded-2xl cursor-pointer disabled:opacity-60">
+              <button type="submit" id="btnPfAlterarSenha" class="pf-btn-ghost w-full justify-center !py-2.5">
                 Alterar senha
               </button>
             </form>
@@ -3193,6 +3183,58 @@
     </form>
   </div>
 
+  <!-- MODAL: EDITOR DE RECORTE DE AVATAR E BANNER -->
+  <div id="modalPerfilRecorte" onclick="if(event.target === this) fecharModalSuave('modalPerfilRecorte')" class="modal-backdrop hidden fixed inset-0 bg-[#241620]/55 z-[85] flex items-center justify-center p-3 sm:p-5">
+    <div class="modal-panel bg-white rounded-[26px] max-w-lg w-full border border-soft-border shadow-modal overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-5 py-4 border-b border-soft-divider flex items-center justify-between gap-3">
+        <div>
+          <h3 id="pfCropTitulo" class="font-display text-base font-semibold text-soft-ink">Ajustar imagem</h3>
+          <p id="pfCropSub" class="text-[11px] font-semibold text-soft-muted">Arraste para posicionar e use o zoom para enquadrar.</p>
+        </div>
+        <button type="button" onclick="fecharModalSuave('modalPerfilRecorte')" class="w-8 h-8 rounded-xl bg-soft-bg border border-soft-border text-soft-muted cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto custom-scroll">
+        <div id="pfCropStage" class="pf-crop-stage">
+          <canvas id="pfCropCanvas" class="pf-crop-canvas"></canvas>
+        </div>
+
+        <!-- Controles de Zoom e Centralizar -->
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="PerfilUsuario.ajustarZoomRecorte(Number(document.getElementById('pfCropZoomRange').value) - 0.15)" class="pf-btn-ghost !px-2.5 !py-1" aria-label="Reduzir zoom">−</button>
+          <input type="range" id="pfCropZoomRange" min="1" max="3" step="0.02" value="1" oninput="PerfilUsuario.ajustarZoomRecorte(this.value)" class="pf-range flex-1">
+          <button type="button" onclick="PerfilUsuario.ajustarZoomRecorte(Number(document.getElementById('pfCropZoomRange').value) + 0.15)" class="pf-btn-ghost !px-2.5 !py-1" aria-label="Aumentar zoom">+</button>
+          <span id="pfCropZoomLabel" class="text-[11px] font-bold text-soft-muted tabular-nums min-w-[38px] text-right">100%</span>
+        </div>
+
+        <!-- Pré-visualização ao vivo -->
+        <div class="flex items-center justify-between gap-3 bg-[#FAF7F8] border border-[#EFE4E8] rounded-2xl p-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="pfCropPreviewWrap" class="pf-crop-preview-avatar">
+              <canvas id="pfCropPreviewCanvas" class="w-full h-full block"></canvas>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-soft-ink">Pré-visualização</p>
+              <p class="text-[11px] text-soft-muted">Como ficará exibido no seu perfil</p>
+            </div>
+          </div>
+          <button type="button" onclick="PerfilUsuario.centralizarRecorte()" class="pf-btn-ghost !py-1.5 !px-3 !text-[11px] shrink-0">
+            Centralizar
+          </button>
+        </div>
+      </div>
+
+      <div class="px-5 py-4 bg-white border-t border-soft-divider grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="fecharModalSuave('modalPerfilRecorte')" class="pf-btn-ghost justify-center !py-2.5">
+          Cancelar
+        </button>
+        <button type="button" id="btnPfCropConfirmar" onclick="PerfilUsuario.confirmarRecorteEEnviar()" class="pf-btn-primary">
+          Salvar recorte
+        </button>
+      </div>
+    </div>
+  </div>
+
 <!-- Scripts Modulares -->
   <script src="./js/config.js" defer></script>
   <script src="./js/sounds.js" defer></script>
@@ -3203,10 +3245,10 @@
   <script src="./js/vendas.js?v=4" defer></script>
   <script src="./js/masterlist.js?v=3" defer></script>
   <script src="./js/app.js?v=4" defer></script>
-  <script src="./js/perfil.js?v=1" defer></script>
+  <script src="./js/perfil.js?v=2" defer></script>
   <script src="./js/inadimplencia.js?v=2" defer></script>
   <script src="./js/admin-masterlist.js?v=1" defer></script>
   <script src="./js/admin.js?v=5" defer></script>
 </body>
 </html>
-Exibindo index_etapa4.html…
+Exibindo index.html…
