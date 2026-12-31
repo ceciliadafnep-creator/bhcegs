@@ -68,7 +68,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@1,9..144,100,600;1,9..144,100,700&family=Fredoka:wght@400;500;600&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/styles.css?v=5">
   <link rel="stylesheet" href="./css/perfil.css?v=5">
-  <link rel="stylesheet" href="./css/admin.css?v=1">
+  <link rel="stylesheet" href="./css/admin.css?v=2">
 </head>
 <body class="min-h-screen flex flex-col relative selection:bg-soft-pink-pastel/60 selection:text-soft-ink">
 
@@ -832,7 +832,7 @@
             <button type="button" id="adm-tab-consultar" onclick="AdminPanel.trocarAba('consultar')" class="adm-nav-btn">Consultar @</button>
             <button type="button" id="adm-tab-masterlist" onclick="AdminPanel.trocarAba('masterlist')" class="adm-nav-btn">Masterlist</button>
             <button type="button" id="adm-tab-sobras" onclick="AdminPanel.trocarAba('sobras')" class="adm-nav-btn">Sobras de CEGs</button>
-            <button type="button" id="adm-tab-repasses-joiners" onclick="AdminPanel.trocarAba('repasses-joiners')" class="adm-nav-btn">Repasses de Joiners</button>
+            <button type="button" id="adm-tab-repasses-joiners" onclick="AdminPanel.trocarAba('repasses-joiners')" class="adm-nav-btn">Lojinha Bighug - Joiners</button>
             <button type="button" id="adm-tab-repasses" onclick="AdminPanel.trocarAba('repasses')" class="adm-nav-btn">Repasses</button>
           </div>
 
@@ -858,7 +858,7 @@
               <p id="admSecaoSub" class="text-[11.5px] font-semibold text-soft-muted mt-0.5">Aprove ou rejeite comprovantes enviados pelas joiners</p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="voltarParaInicio()" class="adm-btn-ghost">Ver site</button>
+              <button type="button" onclick="AdminPanel.verSite()" class="adm-btn-ghost">Ver site</button>
               <button type="button" onclick="AdminPanel.sair()" class="adm-btn-ghost">Sair</button>
             </div>
           </div>
@@ -878,7 +878,7 @@
                 <option value="consultar">Consultar @</option>
                 <option value="masterlist">Masterlist</option>
                 <option value="sobras">Sobras de CEGs</option>
-                <option value="repasses-joiners">Repasses de Joiners</option>
+                <option value="repasses-joiners">Lojinha Bighug - Joiners</option>
                 <option value="repasses">Repasses</option>
               </optgroup>
               <optgroup label="Comunidade &amp; Contas">
@@ -905,6 +905,7 @@
               </button>
             </form>
             <div id="admConsultarStatus" class="hidden"></div>
+            <div id="admConsultarResultadosMount" class="space-y-4"></div>
           </div>
 
           <!-- ABA USUÁRIOS CADASTRADOS -->
@@ -3434,7 +3435,7 @@
   <script src="./js/perfil.js?v=5" defer></script>
   <script src="./js/inadimplencia.js?v=2" defer></script>
   <script src="./js/admin-masterlist.js?v=1" defer></script>
-  <script src="./js/admin.js?v=6" defer></script>
+  <script src="./js/admin.js?v=7" defer></script>
 </body>
 </html>
-Exibindo index_v5.html…
+Exibindo index_v6.html…
