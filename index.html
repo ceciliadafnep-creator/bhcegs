@@ -1,3 +1,5 @@
+index_etapa5.html
+100%
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -68,6 +70,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@1,9..144,100,600;1,9..144,100,700&family=Fredoka:wght@400;500;600&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/styles.css?v=5">
   <link rel="stylesheet" href="./css/perfil.css?v=4">
+  <link rel="stylesheet" href="./css/admin.css?v=1">
 </head>
 <body class="min-h-screen flex flex-col relative selection:bg-soft-pink-pastel/60 selection:text-soft-ink">
 
@@ -810,30 +813,125 @@
     <!-- ========================================================= -->
     <!-- PAINEL ADMINISTRATIVO                                     -->
     <!-- ========================================================= -->
-    <section id="painelAdmin" class="section-fade hidden space-y-5">
-      <div class="bg-white rounded-[28px] border border-soft-border shadow-card p-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <span class="inline-block text-[11px] font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border px-3 py-0.5 rounded-full mb-1">Área Restrita</span>
-          <h2 class="font-display text-xl sm:text-2xl font-semibold text-soft-ink">Painel Administrativo</h2>
-          <p class="text-xs text-soft-muted">Logado como <strong id="adminBadgeNome" class="text-soft-pink-deep">Admin</strong></p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" data-ripple onclick="voltarParaInicio()" class="btn-interactive text-xs font-bold bg-soft-bg hover:bg-soft-pink-soft text-soft-ink border border-soft-border px-3.5 py-2 rounded-full cursor-pointer">Ver Site</button>
-          <button type="button" data-ripple onclick="AdminPanel.sair()" class="btn-interactive text-xs font-bold bg-soft-pink-soft text-soft-pink-deep border border-soft-pink-border px-3.5 py-2 rounded-full cursor-pointer">Sair</button>
-        </div>
-      </div>
+    <section id="painelAdmin" class="section-fade hidden space-y-5 mb-6">
+      <div class="adm-layout">
 
-      <div class="bg-white rounded-3xl border border-soft-border shadow-card p-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        <button type="button" data-ripple id="adm-tab-comprovantes" onclick="AdminPanel.trocarAba('comprovantes')">Comprovantes</button>
-        <button type="button" data-ripple id="adm-tab-inadimplencia" onclick="AdminPanel.trocarAba('inadimplencia')">Inadimplência</button>
-        <button type="button" data-ripple id="adm-tab-masterlist" onclick="AdminPanel.trocarAba('masterlist')">Masterlist</button>
-        <button type="button" data-ripple id="adm-tab-sobras" onclick="AdminPanel.trocarAba('sobras')">Gerenciar sobras de CEGs</button>
-        <button type="button" data-ripple id="adm-tab-repasses-joiners" onclick="AdminPanel.trocarAba('repasses-joiners')">Repasses de Joiners</button>
-        <button type="button" data-ripple id="adm-tab-repasses" onclick="AdminPanel.trocarAba('repasses')">Repasses</button>
-        <button type="button" data-ripple id="adm-tab-equipe" onclick="AdminPanel.trocarAba('equipe')">Nossa equipe</button>
-        <button type="button" data-ripple id="adm-tab-logs" onclick="AdminPanel.trocarAba('logs')">Histórico</button>
-        <button type="button" data-ripple id="adm-tab-acessos" onclick="AdminPanel.trocarAba('acessos')">Acessos</button>
-      </div>
+        <!-- MENU LATERAL POR GRUPOS (DESKTOP) -->
+        <aside class="adm-sidebar" aria-label="Navegação administrativa">
+          <div class="px-2.5 pb-2 border-b border-[#EFE4E8]">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-soft-pink-deep">Staff BigHug</p>
+            <p class="text-xs font-bold text-soft-ink truncate mt-0.5">Olá, <strong id="adminBadgeNome" class="text-soft-pink-deep">Admin</strong></p>
+          </div>
+
+          <div class="adm-nav-group">
+            <span class="adm-nav-label">Financeiro</span>
+            <button type="button" id="adm-tab-comprovantes" onclick="AdminPanel.trocarAba('comprovantes')" class="adm-nav-btn is-active">Comprovantes</button>
+            <button type="button" id="adm-tab-inadimplencia" onclick="AdminPanel.trocarAba('inadimplencia')" class="adm-nav-btn">Inadimplência</button>
+          </div>
+
+          <div class="adm-nav-group">
+            <span class="adm-nav-label">Operação &amp; CEGs</span>
+            <button type="button" id="adm-tab-consultar" onclick="AdminPanel.trocarAba('consultar')" class="adm-nav-btn">Consultar @</button>
+            <button type="button" id="adm-tab-masterlist" onclick="AdminPanel.trocarAba('masterlist')" class="adm-nav-btn">Masterlist</button>
+            <button type="button" id="adm-tab-sobras" onclick="AdminPanel.trocarAba('sobras')" class="adm-nav-btn">Sobras de CEGs</button>
+            <button type="button" id="adm-tab-repasses-joiners" onclick="AdminPanel.trocarAba('repasses-joiners')" class="adm-nav-btn">Repasses de Joiners</button>
+            <button type="button" id="adm-tab-repasses" onclick="AdminPanel.trocarAba('repasses')" class="adm-nav-btn">Repasses</button>
+          </div>
+
+          <div class="adm-nav-group">
+            <span class="adm-nav-label">Comunidade &amp; Contas</span>
+            <button type="button" id="adm-tab-usuarios" onclick="AdminPanel.trocarAba('usuarios')" class="adm-nav-btn">Usuários cadastrados</button>
+            <button type="button" id="adm-tab-equipe" onclick="AdminPanel.trocarAba('equipe')" class="adm-nav-btn">Nossa equipe</button>
+          </div>
+
+          <div class="adm-nav-group">
+            <span class="adm-nav-label">Sistema</span>
+            <button type="button" id="adm-tab-logs" onclick="AdminPanel.trocarAba('logs')" class="adm-nav-btn">Histórico</button>
+            <button type="button" id="adm-tab-acessos" onclick="AdminPanel.trocarAba('acessos')" class="adm-nav-btn">Acessos</button>
+          </div>
+        </aside>
+
+        <!-- ÁREA DE TRABALHO PRINCIPAL -->
+        <div class="adm-workspace">
+          <!-- Cabeçalho Contextual + Atalhos -->
+          <div class="adm-header-bar">
+            <div class="min-w-0">
+              <h2 id="admSecaoTitulo" class="font-display text-lg sm:text-xl font-semibold text-soft-ink leading-tight">Comprovantes</h2>
+              <p id="admSecaoSub" class="text-[11.5px] font-semibold text-soft-muted mt-0.5">Aprove ou rejeite comprovantes enviados pelas joiners</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="voltarParaInicio()" class="adm-btn-ghost">Ver site</button>
+              <button type="button" onclick="AdminPanel.sair()" class="adm-btn-ghost">Sair</button>
+            </div>
+          </div>
+
+          <!-- Seletor Compacto de Seção (Mobile) -->
+          <div class="adm-mobile-nav">
+            <label for="admMobileNavSelect" class="sr-only">Selecionar seção administrativa</label>
+            <select
+              id="admMobileNavSelect"
+              onchange="AdminPanel.trocarAba(this.value)"
+              class="w-full rounded-2xl border border-[#EFE4E8] bg-white px-4 py-2.5 text-xs font-bold text-soft-ink focus:outline-none focus:border-soft-pink">
+              <optgroup label="Financeiro">
+                <option value="comprovantes">Comprovantes</option>
+                <option value="inadimplencia">Inadimplência</option>
+              </optgroup>
+              <optgroup label="Operação &amp; CEGs">
+                <option value="consultar">Consultar @</option>
+                <option value="masterlist">Masterlist</option>
+                <option value="sobras">Sobras de CEGs</option>
+                <option value="repasses-joiners">Repasses de Joiners</option>
+                <option value="repasses">Repasses</option>
+              </optgroup>
+              <optgroup label="Comunidade &amp; Contas">
+                <option value="usuarios">Usuários cadastrados</option>
+                <option value="equipe">Nossa equipe</option>
+              </optgroup>
+              <optgroup label="Sistema">
+                <option value="logs">Histórico</option>
+                <option value="acessos">Acessos</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <!-- ABA CONSULTAR @ (RESTRITA AO ADMIN) -->
+          <div id="adm-sec-consultar" class="hidden space-y-4">
+            <form onsubmit="AdminPanel.consultarHandleAdmin(event)" class="adm-card flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+              <input
+                type="text"
+                id="admConsultarInput"
+                placeholder="Digite o @ da joiner (ex: @fbcrisimhere)"
+                class="flex-1 rounded-2xl border border-[#EFE4E8] bg-[#FAF7F8] focus:bg-white focus:border-soft-pink focus:outline-none px-4 py-2.5 text-sm font-semibold text-soft-ink">
+              <button type="submit" id="btnAdmConsultar" class="adm-btn-primary shrink-0">
+                Consultar
+              </button>
+            </form>
+            <div id="admConsultarStatus" class="hidden"></div>
+          </div>
+
+          <!-- ABA USUÁRIOS CADASTRADOS -->
+          <div id="adm-sec-usuarios" class="hidden space-y-4">
+            <div class="adm-card space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" id="adm-usr-st-Todos" onclick="AdminPanel.filtrarUsuariosStatus('Todos')">Todos</button>
+                  <button type="button" id="adm-usr-st-Ativo" onclick="AdminPanel.filtrarUsuariosStatus('Ativo')">Ativo</button>
+                  <button type="button" id="adm-usr-st-EmRecuperacao" onclick="AdminPanel.filtrarUsuariosStatus('EmRecuperacao')">Em recuperação</button>
+                  <button type="button" id="adm-usr-st-Bloqueado" onclick="AdminPanel.filtrarUsuariosStatus('Bloqueado')">Bloqueado</button>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span id="admUsuariosTotalBadge" class="text-[11px] font-bold text-soft-muted"></span>
+                  <button type="button" onclick="AdminPanel.carregarUsuariosCadastrados()" class="adm-btn-ghost !py-1.5 !px-3 !text-[11px]">Atualizar</button>
+                </div>
+              </div>
+              <input
+                type="text"
+                oninput="AdminPanel.buscarUsuariosCadastrados(this.value)"
+                placeholder="Buscar por nome, @, e-mail ou ID..."
+                class="w-full rounded-2xl border border-[#EFE4E8] bg-[#FAF7F8] focus:bg-white focus:border-soft-pink focus:outline-none px-4 py-2 text-xs font-semibold text-soft-ink">
+            </div>
+            <div id="admListaUsuariosCadastrados" class="space-y-2.5"></div>
+          </div>
 
       <!-- ABA COMPROVANTES -->
       <div id="adm-sec-comprovantes" class="space-y-4">
@@ -1149,6 +1247,8 @@
           <p class="text-[11px] text-soft-faint">Dica: para trocar sua própria senha, digite seu usuário no campo Usuário e coloque a nova senha.</p>
         </div>
         <div id="admListaUsuarios" class="space-y-2.5"></div>
+      </div>
+        </div>
       </div>
     </section>
 
@@ -3255,6 +3355,74 @@
     </div>
   </div>
 
+  <!-- MODAL ADMIN: INICIAR RECUPERAÇÃO DE CONTA -->
+  <div id="modalAdminRecuperarConta" onclick="if(event.target === this) fecharModalSuave('modalAdminRecuperarConta')" class="modal-backdrop hidden fixed inset-0 bg-[#241620]/50 z-[80] flex items-center justify-center p-4">
+    <div class="modal-panel bg-white rounded-[26px] max-w-md w-full border border-soft-border shadow-modal overflow-hidden">
+      <div class="px-5 py-4 border-b border-soft-divider flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-display text-base font-semibold text-soft-ink">Recuperação Administrativa</h3>
+          <p id="admRecSub" class="text-[11px] font-semibold text-soft-muted"></p>
+        </div>
+        <button type="button" onclick="fecharModalSuave('modalAdminRecuperarConta')" class="w-8 h-8 rounded-xl bg-soft-bg border border-soft-border text-soft-muted cursor-pointer">✕</button>
+      </div>
+
+      <form id="admRecFormWrap" onsubmit="AdminPanel.executarRecuperacaoAdmin(event)" class="p-5 space-y-3.5">
+        <p class="text-xs text-soft-muted leading-relaxed">
+          Esta ação remove o e-mail e a senha atuais, encerra imediatamente todas as sessões abertas e gera um <strong>código único válido por 24 horas</strong> para a titular assumir a conta.
+        </p>
+        <div>
+          <label for="admRecMotivo" class="block text-[11px] font-bold text-soft-ink mb-1">Motivo (auditoria)</label>
+          <input type="text" id="admRecMotivo" placeholder="Ex: Esqueceu senha / titularidade confirmada" class="w-full rounded-xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" onclick="fecharModalSuave('modalAdminRecuperarConta')" class="pf-crop-btn-cancel">Cancelar</button>
+          <button type="submit" id="btnAdmRecGerar" class="pf-crop-btn-save">Gerar código de recuperação</button>
+        </div>
+      </form>
+
+      <div id="admRecResultadoWrap" class="hidden p-5 space-y-4">
+        <div class="adm-code-box space-y-1.5">
+          <p class="text-[11px] font-bold text-soft-muted">Código único de recuperação (válido por 24h)</p>
+          <p id="admRecCodigoGerado" class="font-display text-2xl font-semibold tracking-widest text-soft-pink-deep select-all"></p>
+        </div>
+        <p class="text-[11px] text-soft-muted leading-relaxed">
+          Envie este código diretamente para a titular. Ela deve clicar em <strong>Entrar → Concluir recuperação de conta</strong>.
+        </p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="fecharModalSuave('modalAdminRecuperarConta')" class="pf-crop-btn-cancel">Fechar</button>
+          <button type="button" onclick="AdminPanel.copiarCodigoRecuperacaoAdmin()" class="pf-crop-btn-save">Copiar código</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ADMIN: CORRIGIR @ OFICIAL -->
+  <div id="modalAdminCorrigirHandle" onclick="if(event.target === this) fecharModalSuave('modalAdminCorrigirHandle')" class="modal-backdrop hidden fixed inset-0 bg-[#241620]/50 z-[80] flex items-center justify-center p-4">
+    <form onsubmit="AdminPanel.executarCorrigirHandleAdmin(event)" class="modal-panel bg-white rounded-[26px] max-w-md w-full border border-soft-border shadow-modal overflow-hidden">
+      <div class="px-5 py-4 border-b border-soft-divider flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-display text-base font-semibold text-soft-ink">Corrigir @ Oficial</h3>
+          <p id="admCorrSub" class="text-[11px] font-semibold text-soft-muted"></p>
+        </div>
+        <button type="button" onclick="fecharModalSuave('modalAdminCorrigirHandle')" class="w-8 h-8 rounded-xl bg-soft-bg border border-soft-border text-soft-muted cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div>
+          <label for="admCorrNovoHandle" class="block text-[11px] font-bold text-soft-ink mb-1">Novo @ oficial *</label>
+          <input type="text" id="admCorrNovoHandle" required placeholder="@novouser" class="w-full rounded-xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+        </div>
+        <div>
+          <label for="admCorrMotivo" class="block text-[11px] font-bold text-soft-ink mb-1">Motivo (auditoria)</label>
+          <input type="text" id="admCorrMotivo" placeholder="Ex: Erro de digitação no cadastro" class="w-full rounded-xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+        </div>
+      </div>
+      <div class="px-5 py-4 bg-white border-t border-soft-divider grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="fecharModalSuave('modalAdminCorrigirHandle')" class="pf-crop-btn-cancel">Cancelar</button>
+        <button type="submit" id="btnAdmCorrSalvar" class="pf-crop-btn-save">Salvar novo @</button>
+      </div>
+    </form>
+  </div>
+
 <!-- Scripts Modulares -->
   <script src="./js/config.js" defer></script>
   <script src="./js/sounds.js" defer></script>
@@ -3268,7 +3436,7 @@
   <script src="./js/perfil.js?v=4" defer></script>
   <script src="./js/inadimplencia.js?v=2" defer></script>
   <script src="./js/admin-masterlist.js?v=1" defer></script>
-  <script src="./js/admin.js?v=5" defer></script>
+  <script src="./js/admin.js?v=6" defer></script>
 </body>
 </html>
-Exibindo index.html…
+Exibindo index_etapa5.html…
