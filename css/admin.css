@@ -206,3 +206,12 @@
   padding: 14px;
   text-align: center;
 }
+
+/* Deixa toda a Ã¡rea administrativa mais espaÃ§osa no desktop (como na Masterlist) */
+body.admin-mode > div.max-w-5xl {
+  max-width: 1320px !important;
+}
+
+#admConsultarResultadosMount #painelResumo {
+  margin-bottom: 0 !important;
+}
