@@ -237,7 +237,9 @@ const PerfilUsuario = (() => {
     if (nomeEl) nomeEl.textContent = conta.nome || "Minihug";
     if (handleEl) handleEl.textContent = "@" + (conta.handleOficial || "");
     if (bioEl) {
-      const bio = (conta.perfil && conta.perfil.bio) || "";
+      const bio = String((conta.perfil && conta.perfil.bio) || "").replace(/\r\n/g, "\n");
+      bioEl.style.whiteSpace = "pre-wrap";
+      bioEl.style.wordBreak = "break-word";
       bioEl.textContent = bio || "Adicione uma bio curta em Editar perfil para deixar sua página com a sua cara.";
       bioEl.classList.toggle("italic", !bio);
       bioEl.style.opacity = bio ? "1" : "0.65";
@@ -652,7 +654,7 @@ const PerfilUsuario = (() => {
 
     const nome = (document.getElementById("pfCfgNome")?.value || "").trim();
     const whatsapp = (document.getElementById("pfCfgWhatsapp")?.value || "").trim();
-    const bio = (document.getElementById("pfCfgBio")?.value || "").trim();
+    const bio = String(document.getElementById("pfCfgBio")?.value || "").replace(/\r\n/g, "\n").trim();
     const temaCor = (document.getElementById("pfCfgTema")?.value || "pink").trim();
     const btn = document.getElementById("btnPfSalvarPerfil");
 
