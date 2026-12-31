@@ -70,13 +70,41 @@ const PerfilUsuario = (() => {
   function formatarDataEntradaExtenso(rawStr) {
     const s = String(rawStr || "").trim();
     if (!s) return "";
-    const m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-    if (!m) return s.split(" ")[0];
-    const dia = parseInt(m[1], 10);
-    const mesIdx = parseInt(m[2], 10) - 1;
-    const ano = m[3];
-    if (mesIdx < 0 || mesIdx > 11) return `${m[1]}/${m[2]}/${ano}`;
-    return `${dia} de ${MESES_PT[mesIdx].toLowerCase()} de ${ano}`;
+
+    // 1. Formato brasileiro DD/MM/YYYY (com ou sem hora)
+    const mBr = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (mBr) {
+      const dia = parseInt(mBr[1], 10);
+      const mesIdx = parseInt(mBr[2], 10) - 1;
+      const ano = mBr[3];
+      if (mesIdx >= 0 && mesIdx <= 11) {
+        return `${dia} de ${MESES_PT[mesIdx].toLowerCase()} de ${ano}`;
+      }
+    }
+
+    // 2. Formato ISO YYYY-MM-DD
+    const mIso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (mIso) {
+      const dia = parseInt(mIso[3], 10);
+      const mesIdx = parseInt(mIso[2], 10) - 1;
+      const ano = mIso[1];
+      if (mesIdx >= 0 && mesIdx <= 11) {
+        return `${dia} de ${MESES_PT[mesIdx].toLowerCase()} de ${ano}`;
+      }
+    }
+
+    // 3. Fallback seguro para Date string antiga em cache local (ex.: "Thu Dec 31 2026...")
+    const dt = new Date(s);
+    if (!isNaN(dt.getTime())) {
+      const dia = dt.getDate();
+      const mesIdx = dt.getMonth();
+      const ano = dt.getFullYear();
+      if (mesIdx >= 0 && mesIdx <= 11) {
+        return `${dia} de ${MESES_PT[mesIdx].toLowerCase()} de ${ano}`;
+      }
+    }
+
+    return "";
   }
 
   /* ==========================================
