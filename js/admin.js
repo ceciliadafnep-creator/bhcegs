@@ -6,6 +6,66 @@ const AdminPanel = (() => {
   const KEY_TOK_INTER = "bh_adm_tok_inter";
   const KEY_TOK_NAC = "bh_adm_tok_nac";
   const KEY_ADMIN_NAME = "bh_adm_name";
+  const KEY_ADMIN_PERMS = "bh_adm_perms";
+  const TODAS_ABAS_ADMIN = [
+    "comprovantes", "inadimplencia", "consultar", "masterlist", "sobras",
+    "repasses-joiners", "repasses", "usuarios", "equipe", "logs", "acessos"
+  ];
+  let acessosStaffCache = [];
+
+  function getPermissoesAdmin() {
+    try {
+      const raw = sessionStorage.getItem(KEY_ADMIN_PERMS);
+      if (!raw) return ["*"];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) && arr.length ? arr : ["*"];
+    } catch (e) {
+      return ["*"];
+    }
+  }
+
+  function temPermissaoAba(aba) {
+    const perms = getPermissoesAdmin();
+    if (perms.includes("*")) return true;
+    return perms.includes(aba);
+  }
+
+  function obterAbasPermitidas() {
+    const perms = getPermissoesAdmin();
+    if (perms.includes("*")) return TODAS_ABAS_ADMIN.slice();
+    const validas = TODAS_ABAS_ADMIN.filter(a => perms.includes(a));
+    return validas.length ? validas : ["comprovantes"];
+  }
+
+  function aplicarPermissoesUI() {
+    const permitidas = obterAbasPermitidas();
+    TODAS_ABAS_ADMIN.forEach(a => {
+      const btn = document.getElementById(`adm-tab-${a}`);
+      if (btn) btn.classList.toggle("hidden", !permitidas.includes(a));
+    });
+
+    document.querySelectorAll("#painelAdmin .adm-nav-group").forEach(grp => {
+      const visiveis = grp.querySelectorAll(".adm-nav-btn:not(.hidden)").length;
+      grp.classList.toggle("hidden", visiveis === 0);
+    });
+
+    const selMob = document.getElementById("admMobileNavSelect");
+    if (selMob) {
+      selMob.querySelectorAll("option").forEach(opt => {
+        const ok = permitidas.includes(opt.value);
+        opt.hidden = !ok;
+        opt.disabled = !ok;
+      });
+      selMob.querySelectorAll("optgroup").forEach(og => {
+        const vis = og.querySelectorAll("option:not([disabled])").length;
+        og.hidden = vis === 0;
+      });
+    }
+
+    if (!permitidas.includes(abaAtual)) {
+      abaAtual = permitidas[0];
+    }
+  }
 
   let abaAtual = "comprovantes";
   let statusComprovanteAtual = "Pendentes";
@@ -42,6 +102,7 @@ const AdminPanel = (() => {
     sessionStorage.removeItem(KEY_TOK_INTER);
     sessionStorage.removeItem(KEY_TOK_NAC);
     sessionStorage.removeItem(KEY_ADMIN_NAME);
+    sessionStorage.removeItem(KEY_ADMIN_PERMS);
   }
 
   function escaparHtml(str) {
@@ -166,6 +227,7 @@ const AdminPanel = (() => {
       sessionStorage.setItem(KEY_TOK_INTER, resInter.token);
       sessionStorage.setItem(KEY_TOK_NAC, resInter.token);
       sessionStorage.setItem(KEY_ADMIN_NAME, resInter.admin || usuario);
+      sessionStorage.setItem(KEY_ADMIN_PERMS, JSON.stringify(Array.isArray(resInter.permissoes) ? resInter.permissoes : ["*"]));
 
       SoundFX.play("success");
       fecharModalSuave("modalAdminLogin");
@@ -251,6 +313,7 @@ const AdminPanel = (() => {
     if (badgeNome) badgeNome.textContent = getAdminName();
     if (painel) painel.classList.remove("hidden", "is-leaving");
 
+    aplicarPermissoesUI();
     window.scrollTo({ top: 0, behavior: prefereMovimentoReduzido() ? "auto" : "smooth" });
     trocarAba(abaAtual, true);
   }
@@ -305,8 +368,11 @@ const AdminPanel = (() => {
 
   function trocarAba(aba, silencioso = false) {
     if (!silencioso) SoundFX.play("filter");
-    const abas = ["comprovantes", "inadimplencia", "consultar", "masterlist", "sobras", "repasses-joiners", "repasses", "usuarios", "equipe", "logs", "acessos"];
-    if (!abas.includes(aba)) aba = "comprovantes";
+    const abas = TODAS_ABAS_ADMIN;
+    const permitidas = obterAbasPermitidas();
+    if (!abas.includes(aba) || !permitidas.includes(aba)) {
+      aba = permitidas[0];
+    }
     abaAtual = aba;
 
     abas.forEach(a => {
@@ -1776,8 +1842,43 @@ const AdminPanel = (() => {
   }
 
   /* ==========================================
-     8. ACESSOS / STAFF
+     8. ACESSOS / STAFF + PERMISSÕES POR ABA
      ========================================== */
+  function marcarTodasPermissoes(marcar) {
+    document.querySelectorAll('#admUsrPermsGrid input[type="checkbox"]').forEach(cb => {
+      cb.checked = !!marcar;
+    });
+  }
+
+  function limparFormUsuarioAdmin() {
+    const fLogin = document.getElementById("admUsrLogin");
+    const fNome = document.getElementById("admUsrNome");
+    const fCargo = document.getElementById("admUsrCargo");
+    const fSenha = document.getElementById("admUsrSenha");
+    if (fLogin) fLogin.value = "";
+    if (fNome) fNome.value = "";
+    if (fCargo) fCargo.value = "";
+    if (fSenha) fSenha.value = "";
+    marcarTodasPermissoes(true);
+  }
+
+  function prepararEdicaoUsuarioAdmin(usuario) {
+    const alvo = acessosStaffCache.find(u => String(u.usuario).toLowerCase() === String(usuario).toLowerCase());
+    if (!alvo) return;
+    document.getElementById("admUsrLogin").value = alvo.usuario || "";
+    document.getElementById("admUsrNome").value = alvo.nome || "";
+    document.getElementById("admUsrCargo").value = alvo.cargo || "Staff";
+    document.getElementById("admUsrSenha").value = "";
+
+    const perms = Array.isArray(alvo.permissoes) && alvo.permissoes.length ? alvo.permissoes : ["*"];
+    const tudo = perms.includes("*");
+    document.querySelectorAll('#admUsrPermsGrid input[type="checkbox"]').forEach(cb => {
+      cb.checked = tudo || perms.includes(cb.value);
+    });
+    document.getElementById("adm-sec-acessos")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    mostrarToast(`Editando permissões de ${alvo.nome}. Deixe a senha vazia para manter a atual.`, "aviso");
+  }
+
   async function carregarUsuariosAdmin() {
     const box = document.getElementById("admListaUsuarios");
     if (!box) return;
@@ -1785,14 +1886,29 @@ const AdminPanel = (() => {
     try {
       const res = await postApi(API_URL_INTER, { action: "adminListarUsuarios", token: getTokenInter() });
       const lista = res.usuarios || [];
-      box.innerHTML = lista.map(u => `
-        <div class="bg-white rounded-2xl border border-soft-border px-4 py-3 flex items-center justify-between gap-3 shadow-card">
-          <div>
-            <p class="font-display text-sm font-semibold text-soft-ink">${u.nome} <span class="text-xs font-normal text-soft-faint">(@${u.usuario})</span></p>
-            <span class="text-[10px] font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border px-2 py-0.5 rounded-full">${u.cargo}</span>
+      acessosStaffCache = lista;
+      box.innerHTML = lista.map(u => {
+        const perms = Array.isArray(u.permissoes) && u.permissoes.length ? u.permissoes : ["*"];
+        const tudo = perms.includes("*") || perms.length >= TODAS_ABAS_ADMIN.length;
+        const badgesPerms = tudo
+          ? `<span class="text-[10px] font-bold text-soft-mint-deep bg-soft-mint-soft border border-soft-mint-border px-2 py-0.5 rounded-full">Acesso total</span>`
+          : perms.map(p => `<span class="text-[10px] font-bold text-soft-lilac-deep bg-soft-lilac-soft border border-soft-lilac-border px-2 py-0.5 rounded-full">${escaparHtml((META_ABAS[p] && META_ABAS[p].titulo) || p)}</span>`).join(" ");
+        const uJs = escaparJs(u.usuario);
+        return `
+        <div class="bg-white rounded-2xl border border-soft-border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-card">
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <p class="font-display text-sm font-semibold text-soft-ink">${escaparHtml(u.nome)} <span class="text-xs font-normal text-soft-faint">(@${escaparHtml(u.usuario)})</span></p>
+              <span class="text-[10px] font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border px-2 py-0.5 rounded-full">${escaparHtml(u.cargo)}</span>
+            </div>
+            <div class="flex flex-wrap gap-1">${badgesPerms}</div>
           </div>
-          <button type="button" onclick="AdminPanel.excluirUsuarioAdmin('${u.usuario}')" class="text-[11px] font-bold bg-soft-pink-soft text-soft-pink-deep px-3 py-1.5 rounded-xl cursor-pointer">Remover</button>
-        </div>`).join("");
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="AdminPanel.prepararEdicaoUsuarioAdmin('${uJs}')" class="adm-btn-ghost !py-1.5 !px-3 !text-[11px]">Editar</button>
+            <button type="button" onclick="AdminPanel.excluirUsuarioAdmin('${uJs}')" class="text-[11px] font-bold bg-soft-pink-soft text-soft-pink-deep px-3 py-1.5 rounded-xl cursor-pointer">Remover</button>
+          </div>
+        </div>`;
+      }).join("");
     } catch (err) {
       box.innerHTML = `<div class="p-6 text-center text-xs font-bold text-soft-pink-deep">Erro: ${err.message}</div>`;
     }
@@ -1807,21 +1923,25 @@ const AdminPanel = (() => {
 
     if (!usuario) { mostrarToast("Informe o usuário.", "aviso"); return; }
 
+    const marcadas = Array.from(document.querySelectorAll('#admUsrPermsGrid input[type="checkbox"]:checked')).map(cb => cb.value);
+    if (marcadas.length === 0) {
+      mostrarToast("Selecione pelo menos uma aba de permissão.", "aviso");
+      return;
+    }
+    const permissoes = marcadas.length >= TODAS_ABAS_ADMIN.length ? ["*"] : marcadas;
+
     btn.disabled = true;
     btn.textContent = "Salvando...";
     try {
       const res = await postApi(API_URL_INTER, {
         action: "adminSalvarUsuario",
         token: getTokenInter(),
-        usuario, nome: nome || usuario, cargo, senha
+        usuario, nome: nome || usuario, cargo, senha, permissoes
       });
       if (!res.sucesso) throw new Error(res.erro);
-      document.getElementById("admUsrLogin").value = "";
-      document.getElementById("admUsrNome").value = "";
-      document.getElementById("admUsrCargo").value = "";
-      document.getElementById("admUsrSenha").value = "";
+      limparFormUsuarioAdmin();
       SoundFX.play("success");
-      mostrarToast("Acesso salvo com sucesso!", "sucesso");
+      mostrarToast("Acesso e permissões salvos com sucesso!", "sucesso");
       carregarUsuariosAdmin();
     } catch (err) {
       SoundFX.play("error");
@@ -2040,6 +2160,9 @@ const AdminPanel = (() => {
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button type="button" onclick="AdminPanel.abrirModalVerPerfilAdmin('${uidJs}')" class="adm-btn-ghost !py-1.5 !px-3 !text-[11px]">
+                Ver perfil
+              </button>
               <button type="button" onclick="AdminPanel.consultarHandleRapido('${handleJs}')" class="adm-btn-ghost !py-1.5 !px-3 !text-[11px]">
                 Ver Claims
               </button>
@@ -2056,6 +2179,61 @@ const AdminPanel = (() => {
           </div>
         </div>`;
     }).join("");
+  }
+
+  function abrirModalVerPerfilAdmin(uid) {
+    const u = admUsuariosCache.find(x => String(x.userId) === String(uid));
+    if (!u) { mostrarToast("Usuário não encontrado.", "aviso"); return; }
+
+    const p = u.perfil || {};
+    const bannerEl = document.getElementById("admVpBanner");
+    const avatarEl = document.getElementById("admVpAvatar");
+    const nomeEl = document.getElementById("admVpNome");
+    const handleEl = document.getElementById("admVpHandle");
+    const statusEl = document.getElementById("admVpStatus");
+    const bioEl = document.getElementById("admVpBio");
+    const metaEl = document.getElementById("admVpMeta");
+    const btnClaims = document.getElementById("admVpBtnClaims");
+
+    if (bannerEl) {
+      bannerEl.innerHTML = p.bannerUrl
+        ? `<img src="${escaparHtml(p.bannerUrl)}" alt="Banner" class="w-full h-full object-cover" referrerpolicy="no-referrer">`
+        : "";
+    }
+    if (avatarEl) {
+      const iniciais = String(u.nome || u.handleOficial || "BH").trim().slice(0, 2).toUpperCase();
+      avatarEl.innerHTML = p.avatarUrl
+        ? `<img src="${escaparHtml(p.avatarUrl)}" alt="Avatar" class="w-full h-full object-cover" referrerpolicy="no-referrer">`
+        : `<span class="font-display text-xl font-semibold text-soft-pink-deep">${escaparHtml(iniciais)}</span>`;
+    }
+    if (nomeEl) nomeEl.textContent = u.nome || "Sem nome";
+    if (handleEl) handleEl.textContent = "@" + String(u.handleOficial || "").replace(/^@+/, "");
+    if (statusEl) statusEl.textContent = u.statusConta || "Ativo";
+    if (bioEl) {
+      bioEl.textContent = p.bio ? p.bio : "Sem biografia cadastrada.";
+      bioEl.classList.toggle("italic", !p.bio);
+    }
+
+    const temaNomes = { pink: "Rosa", lilac: "Lilás", blue: "Azul", mint: "Menta", yellow: "Amarelo" };
+    const siteTemaNome = p.temaSite === "dark" ? "Modo escuro" : "Modo claro";
+    if (metaEl) {
+      metaEl.innerHTML = `
+        <div><span class="text-soft-faint">E-mail:</span> <strong class="text-soft-ink break-all">${escaparHtml(u.email || "—")}</strong></div>
+        <div><span class="text-soft-faint">WhatsApp:</span> <strong class="text-soft-ink">${escaparHtml(u.whatsapp || "—")}</strong></div>
+        <div><span class="text-soft-faint">Na BigHug desde:</span> <strong class="text-soft-ink">${escaparHtml(u.primeiroLoginEm || u.criadoEm || "—")}</strong></div>
+        <div><span class="text-soft-faint">Último login:</span> <strong class="text-soft-ink">${escaparHtml(u.ultimoLoginEm || "—")}</strong></div>
+        <div><span class="text-soft-faint">Tema do perfil:</span> <strong class="text-soft-ink">${escaparHtml(temaNomes[p.temaCor] || "Rosa")} · ${siteTemaNome}</strong></div>
+        <div><span class="text-soft-faint">ID:</span> <strong class="text-soft-ink">${escaparHtml(u.userId || "—")}</strong></div>
+      `;
+    }
+    if (btnClaims) {
+      btnClaims.onclick = () => {
+        fecharModalSuave("modalAdminVerPerfil");
+        consultarHandleRapido(u.handleOficial);
+      };
+    }
+
+    abrirModalSuave("modalAdminVerPerfil");
   }
 
   function consultarHandleRapido(handle) {
@@ -2205,6 +2383,8 @@ const AdminPanel = (() => {
     carregarRepassesAdmin, filtrarRepassesAdmin, salvarRepasseAdmin, abrirPreviaRepasse, executarConfirmacaoRepasse,
     carregarEquipeAdmin, prepararEdicaoMembro, limparFormMembro, salvarMembroEquipe, moverMembro, excluirMembro,
     carregarLogsAdmin,
-    carregarUsuariosAdmin, salvarUsuarioAdmin, excluirUsuarioAdmin
+    abrirModalVerPerfilAdmin,
+    carregarUsuariosAdmin, salvarUsuarioAdmin, excluirUsuarioAdmin,
+    prepararEdicaoUsuarioAdmin, limparFormUsuarioAdmin, marcarTodasPermissoes
   };
 })();
