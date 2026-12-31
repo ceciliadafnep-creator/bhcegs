@@ -3480,33 +3480,34 @@
   </div>
 
   <!-- MODAL ADMIN: VER PERFIL DO USUÁRIO -->
-  <div id="modalAdminVerPerfil" onclick="if(event.target === this) fecharModalSuave('modalAdminVerPerfil')" class="modal-backdrop hidden fixed inset-0 bg-[#241620]/55 z-[80] flex items-center justify-center p-3 sm:p-5">
-    <div class="modal-panel bg-white rounded-[26px] max-w-lg w-full border border-soft-border shadow-modal overflow-hidden flex flex-col max-h-[90vh]">
-      <div class="relative">
+  <div id="modalAdminVerPerfil" onclick="if(event.target === this) { event.stopPropagation(); fecharModalSuave('modalAdminVerPerfil'); }" class="modal-backdrop hidden fixed inset-0 bg-[#241620]/55 z-[80] flex items-center justify-center p-3 sm:p-5">
+    <div onclick="event.stopPropagation()" class="modal-panel bg-white rounded-[26px] max-w-lg w-full border border-soft-border shadow-modal overflow-hidden flex flex-col max-h-[90vh] relative">
+      <button type="button" onclick="event.stopPropagation(); fecharModalSuave('modalAdminVerPerfil')" aria-label="Fechar" class="absolute top-3 right-3 z-30 w-8 h-8 rounded-xl bg-white/90 border border-soft-border text-soft-muted cursor-pointer flex items-center justify-center">✕</button>
+
+      <div class="overflow-y-auto custom-scroll flex-1">
         <div id="admVpBanner" class="w-full aspect-[3.8/1] bg-soft-pink-soft border-b border-soft-divider overflow-hidden"></div>
-        <button type="button" onclick="fecharModalSuave('modalAdminVerPerfil')" aria-label="Fechar" class="absolute top-3 right-3 w-8 h-8 rounded-xl bg-white/90 border border-soft-border text-soft-muted cursor-pointer flex items-center justify-center">✕</button>
-      </div>
 
-      <div class="px-5 pb-5 overflow-y-auto custom-scroll space-y-4">
-        <div class="flex items-end justify-between gap-3 -mt-9 relative z-10">
-          <div class="flex items-end gap-3 min-w-0">
-            <div id="admVpAvatar" class="w-18 h-18 w-[72px] h-[72px] rounded-full bg-soft-pink-soft border-4 border-white shadow-card overflow-hidden flex items-center justify-center shrink-0"></div>
-            <div class="min-w-0 pb-0.5">
-              <h3 id="admVpNome" class="font-display text-lg font-semibold text-soft-ink truncate leading-tight">Minihug</h3>
-              <span id="admVpHandle" class="inline-block text-xs font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border px-2.5 py-0.5 rounded-full mt-1">@user</span>
+        <div class="px-5 pb-5 space-y-4">
+          <div class="flex items-end justify-between gap-3 pt-2">
+            <div class="flex items-end gap-3 min-w-0">
+              <div id="admVpAvatar" class="-mt-11 relative z-20 w-[76px] h-[76px] rounded-full bg-soft-pink-soft border-4 border-white shadow-card overflow-hidden flex items-center justify-center shrink-0"></div>
+              <div class="min-w-0 pb-0.5">
+                <h3 id="admVpNome" class="font-display text-lg font-semibold text-soft-ink truncate leading-tight">Minihug</h3>
+                <span id="admVpHandle" class="inline-block text-xs font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border px-2.5 py-0.5 rounded-full mt-1">@user</span>
+              </div>
             </div>
+            <span id="admVpStatus" class="text-[10px] font-bold text-soft-mint-deep bg-soft-mint-soft border border-soft-mint-border px-2.5 py-1 rounded-full shrink-0">Ativo</span>
           </div>
-          <span id="admVpStatus" class="text-[10px] font-bold text-soft-mint-deep bg-soft-mint-soft border border-soft-mint-border px-2.5 py-1 rounded-full shrink-0">Ativo</span>
+
+          <p id="admVpBio" class="text-xs sm:text-sm text-soft-muted leading-relaxed whitespace-pre-wrap break-word bg-soft-bg border border-soft-divider rounded-2xl p-3.5"></p>
+
+          <div id="admVpMeta" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs bg-soft-bg border border-soft-divider rounded-2xl p-3.5"></div>
         </div>
-
-        <p id="admVpBio" class="text-xs sm:text-sm text-soft-muted leading-relaxed whitespace-pre-wrap break-word bg-soft-bg border border-soft-divider rounded-2xl p-3.5"></p>
-
-        <div id="admVpMeta" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs bg-soft-bg border border-soft-divider rounded-2xl p-3.5"></div>
       </div>
 
       <div class="px-5 py-3.5 bg-white border-t border-soft-divider flex items-center justify-end gap-2 shrink-0">
         <button type="button" id="admVpBtnClaims" class="adm-btn-ghost">Ver Claims</button>
-        <button type="button" onclick="fecharModalSuave('modalAdminVerPerfil')" class="adm-btn-primary">Fechar</button>
+        <button type="button" onclick="event.stopPropagation(); fecharModalSuave('modalAdminVerPerfil')" class="adm-btn-primary">Fechar</button>
       </div>
     </div>
   </div>
@@ -3524,6 +3525,6 @@
   <script src="./js/perfil.js?v=7" defer></script>
   <script src="./js/inadimplencia.js?v=2" defer></script>
   <script src="./js/admin-masterlist.js?v=1" defer></script>
-  <script src="./js/admin.js?v=9" defer></script>
+  <script src="./js/admin.js?v=10" defer></script>
 </body>
 </html>
