@@ -1215,19 +1215,20 @@
 
       <!-- ABA ACESSOS / STAFF -->
       <div id="adm-sec-acessos" class="hidden space-y-4">
-        <div class="bg-white rounded-3xl border border-soft-border p-5 shadow-card space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input type="text" id="admUsrLogin" placeholder="Usuário de login (ex: seuuser)" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold">
-            <input type="text" id="admUsrNome" placeholder="Nome exibido no histórico" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold">
-            <input type="text" id="admUsrCargo" placeholder="Cargo (ex: Staff, GOM)" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold">
-            <input type="password" id="admUsrSenha" placeholder="Senha individual (opcional se vincular conta abaixo)" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold">
+        <div id="admUsrFormSuperWrap" class="hidden bg-white rounded-3xl border border-soft-border p-5 shadow-card space-y-4">
+          <input type="hidden" id="admUsrOriginal">
+
+          <div>
+            <label for="admUsrContaVinculada" class="block text-[11px] font-bold text-soft-ink mb-1">Conta cadastrada no site (a pessoa entra com a própria senha)</label>
+            <select id="admUsrContaVinculada" onchange="AdminPanel.aoSelecionarContaStaff(this.value)" class="w-full rounded-2xl border border-soft-lilac-border bg-soft-bg px-3.5 py-2.5 text-xs font-bold text-soft-ink">
+              <option value="">Selecione uma conta cadastrada no site...</option>
+            </select>
           </div>
 
-          <div id="admUsrContaVinculadaWrap" class="hidden">
-            <label for="admUsrContaVinculada" class="block text-[11px] font-bold text-soft-ink mb-1">Vincular conta normal da staff (opcional — usa a própria senha dela)</label>
-            <select id="admUsrContaVinculada" class="w-full rounded-2xl border border-soft-lilac-border bg-soft-bg px-3.5 py-2.5 text-xs font-bold text-soft-ink">
-              <option value="">Não vincular agora (usar senha separada)</option>
-            </select>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="text" id="admUsrNome" placeholder="Nome exibido" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold">
+            <input type="text" id="admUsrLogin" placeholder="@ / Usuário" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold">
+            <input type="text" id="admUsrCargo" placeholder="Cargo (ex: Staff, Adm, GOM)" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold">
           </div>
 
           <div class="bg-soft-bg/75 border border-soft-border rounded-2xl p-3.5 space-y-2.5">
@@ -1256,39 +1257,10 @@
 
           <div class="flex flex-wrap items-center justify-end gap-2">
             <button type="button" onclick="AdminPanel.limparFormUsuarioAdmin()" class="adm-btn-ghost">Limpar</button>
-            <button type="button" data-ripple id="btnAdmSalvarUsr" onclick="AdminPanel.salvarUsuarioAdmin()" class="btn-interactive btn-sheen bg-soft-pink text-white text-xs font-bold px-5 py-2.5 rounded-full shadow-soft-btn cursor-pointer">Salvar Acesso</button>
+            <button type="button" data-ripple id="btnAdmSalvarUsr" onclick="AdminPanel.salvarUsuarioAdmin()" class="btn-interactive btn-sheen bg-soft-pink text-white text-xs font-bold px-5 py-2.5 rounded-full shadow-soft-btn cursor-pointer">Adicionar à Staff</button>
           </div>
-          <p class="text-[11px] text-soft-faint">Dica: clique em <strong>Editar</strong> em qualquer integrante abaixo para ajustar as abas permitidas sem precisar trocar a senha.</p>
         </div>
         <div id="admListaUsuarios" class="space-y-2.5"></div>
-
-        <!-- VINCULAÇÃO DE CONTAS (EXCLUSIVO SUPERADMIN) -->
-        <div id="admVinculosSuperBox" class="hidden bg-white rounded-3xl border border-soft-lilac-border p-5 shadow-card space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="font-display text-base font-semibold text-soft-ink">Vinculação de Contas (SuperAdmin)</h3>
-              <p class="text-[11px] text-soft-muted">Vincule explicitamente cada conta administrativa ao UserId da conta normal correspondente.</p>
-            </div>
-            <button type="button" onclick="AdminPanel.carregarVinculosAdmin()" class="adm-btn-ghost !py-1.5 !px-3 !text-[11px]">Atualizar</button>
-          </div>
-
-          <form onsubmit="AdminPanel.salvarVinculoAdmin(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
-            <div>
-              <label for="admVincSelectAdmin" class="block text-[11px] font-bold text-soft-ink mb-1">Conta administrativa *</label>
-              <select id="admVincSelectAdmin" required class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-bold text-soft-ink"></select>
-            </div>
-            <div>
-              <label for="admVincSelectConta" class="block text-[11px] font-bold text-soft-ink mb-1">Conta normal (UserId) *</label>
-              <select id="admVincSelectConta" required class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-bold text-soft-ink"></select>
-            </div>
-            <div class="flex gap-2">
-              <input type="text" id="admVincMotivo" placeholder="Motivo (opcional)" class="flex-1 min-w-0 rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-semibold text-soft-ink">
-              <button type="submit" id="btnAdmVincSalvar" class="adm-btn-primary shrink-0">Salvar vínculo</button>
-            </div>
-          </form>
-
-          <div id="admVinculosLista" class="space-y-2"></div>
-        </div>
       </div>
         </div>
       </div>
@@ -3731,7 +3703,7 @@
   <script src="./js/inadimplencia.js?v=2" defer></script>
   <script src="./js/admin-masterlist.js?v=1" defer></script>
   <script src="./js/admin-claims.js?v=3" defer></script>
-  <script src="./js/admin.js?v=15" defer></script>
+  <script src="./js/admin.js?v=16" defer></script>
   <script src="./js/presenca.js?v=2" defer></script>
 </body>
 </html>
