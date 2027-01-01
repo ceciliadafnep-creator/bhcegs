@@ -720,3 +720,40 @@ body.perfil-mode #paginacaoContainer {
   opacity: 0.65;
   cursor: wait;
 }
+
+/* ==========================================
+   PERFIL PÚBLICO — ADAPTAÇÃO RESPONSIVA MOBILE (320px–639px)
+   - Preserva integralmente o layout desktop (>= 640px)
+   - Reorganiza cabeçalho, botão de WhatsApp e cards no celular sem aperto
+   ========================================== */
+@media (max-width: 639px) {
+  #view-perfil-publico .pf-header-body {
+    padding: 0 16px 20px;
+  }
+
+  #view-perfil-publico .pf-identity-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  #view-perfil-publico .pf-avatar-group {
+    align-items: flex-end;
+    gap: 12px;
+    width: 100%;
+  }
+
+  #view-perfil-publico .pf-pub-actions {
+    width: 100%;
+  }
+
+  #view-perfil-publico #pfPubBtnWhatsapp {
+    width: 100%;
+    justify-content: center;
+  }
+
+  #view-perfil-publico .pf-bio-block {
+    margin-top: 16px;
+    gap: 8px;
+  }
+}
