@@ -7,7 +7,8 @@
    - Editor de recorte com cores próprias e rodapé fixo garantido
    ========================================== */
 
-#view-perfil {
+#view-perfil,
+#view-perfil-publico {
   --pf-accent: #E87A9E;
   --pf-accent-hover: #D9658B;
   --pf-accent-deep: #B84A6F;
@@ -22,7 +23,8 @@
   --pf-banner-bg: #F9EBF0;
 }
 
-#view-perfil[data-theme="lilac"] {
+#view-perfil[data-theme="lilac"],
+#view-perfil-publico[data-theme="lilac"] {
   --pf-accent: #9575DF;
   --pf-accent-hover: #8260D1;
   --pf-accent-deep: #6849B5;
@@ -32,7 +34,8 @@
   --pf-banner-bg: #EFE9FB;
 }
 
-#view-perfil[data-theme="blue"] {
+#view-perfil[data-theme="blue"],
+#view-perfil-publico[data-theme="blue"] {
   --pf-accent: #68A6DA;
   --pf-accent-hover: #5393C9;
   --pf-accent-deep: #3A72A3;
@@ -42,7 +45,8 @@
   --pf-banner-bg: #E7F1FA;
 }
 
-#view-perfil[data-theme="mint"] {
+#view-perfil[data-theme="mint"],
+#view-perfil-publico[data-theme="mint"] {
   --pf-accent: #45B089;
   --pf-accent-hover: #369C77;
   --pf-accent-deep: #247859;
@@ -52,7 +56,8 @@
   --pf-banner-bg: #E5F6EE;
 }
 
-#view-perfil[data-theme="yellow"] {
+#view-perfil[data-theme="yellow"],
+#view-perfil-publico[data-theme="yellow"] {
   --pf-accent: #D99B38;
   --pf-accent-hover: #C48828;
   --pf-accent-deep: #966315;
