@@ -8,7 +8,7 @@ const AdminPanel = (() => {
   const KEY_ADMIN_NAME = "bh_adm_name";
   const KEY_ADMIN_PERMS = "bh_adm_perms";
   const TODAS_ABAS_ADMIN = [
-    "comprovantes", "inadimplencia", "consultar", "masterlist", "sobras",
+    "comprovantes", "inadimplencia", "consultar", "masterlist", "claims", "sobras",
     "repasses-joiners", "repasses", "usuarios", "equipe", "logs", "acessos"
   ];
   let acessosStaffCache = [];
@@ -358,6 +358,7 @@ const AdminPanel = (() => {
     inadimplencia: { titulo: "Inadimplência", sub: "Multas, extensões de prazo, cobranças manuais e lotes" },
     consultar: { titulo: "Consultar @", sub: "Consulte todas as Claims, valores, prazos e envios de qualquer @" },
     masterlist: { titulo: "Masterlist", sub: "Edite pagamentos, prazos, participantes e fotos dos sets" },
+    claims: { titulo: "Claims", sub: "Cadastre sets com horário programado e acompanhe a ordem de chegada" },
     sobras: { titulo: "Sobras de CEGs", sub: "Publique e gerencie sobras oficiais na Lojinha BigHug" },
     "repasses-joiners": { titulo: "Lojinha Bighug - Joiners", sub: "Modere e publique anúncios de repasses enviados por joiners" },
     repasses: { titulo: "Repasses", sub: "Analise e efetive transferências combinadas nas planilhas" },
@@ -419,6 +420,7 @@ const AdminPanel = (() => {
     if (aba === "comprovantes") carregarComprovantes(statusComprovanteAtual);
     else if (aba === "inadimplencia" && typeof AdminInadimplencia !== "undefined") AdminInadimplencia.inicializar();
     else if (aba === "masterlist" && typeof AdminMasterlist !== "undefined") AdminMasterlist.inicializar();
+    else if (aba === "claims" && typeof AdminClaims !== "undefined") AdminClaims.inicializar();
     else if (aba === "sobras") inicializarAbaSobras();
     else if (aba === "repasses-joiners") carregarRepassesJoinersAdmin();
     else if (aba === "repasses") carregarRepassesAdmin();
