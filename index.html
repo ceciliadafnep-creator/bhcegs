@@ -970,9 +970,13 @@
           <input type="hidden" id="admClaimSetId">
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="sm:col-span-2">
+            <div>
               <label for="admClaimNome" class="block text-[11px] font-bold text-soft-ink mb-1">Nome do set / CEG *</label>
               <input type="text" id="admClaimNome" required placeholder="Ex: Stray Kids — ATE POB Set" class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+            </div>
+            <div>
+              <label for="admClaimQtd" class="block text-[11px] font-bold text-soft-ink mb-1">Quantidade de números disponíveis *</label>
+              <input type="number" id="admClaimQtd" required min="1" step="1" placeholder="Ex: 120" class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
             </div>
             <div>
               <label for="admClaimData" class="block text-[11px] font-bold text-soft-ink mb-1">Data de abertura *</label>
@@ -1012,10 +1016,13 @@
           </div>
         </form>
 
-        <!-- Lista de Sets Cadastrados -->
+        <!-- Lista de Sets Cadastrados (Ativos vs. Excluídos/Arquivados) -->
         <div class="space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="font-display text-base font-semibold text-soft-ink">Sets cadastrados</h3>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="admClaimListaTab-ativos" onclick="AdminClaims.trocarAbaListaSets('ativos')">Sets ativos</button>
+              <button type="button" id="admClaimListaTab-excluidos" onclick="AdminClaims.trocarAbaListaSets('excluidos')">Excluídos / Arquivados</button>
+            </div>
             <button type="button" onclick="AdminClaims.carregarSets()" class="adm-btn-ghost !py-1.5 !px-3 !text-[11px]">Atualizar</button>
           </div>
           <div id="admClaimsListaSets" class="space-y-3"></div>
@@ -3642,12 +3649,12 @@
   <script src="./js/lightbox.js" defer></script>
   <script src="./js/vendas.js?v=7" defer></script>
   <script src="./js/masterlist.js?v=3" defer></script>
-  <script src="./js/claims.js?v=1" defer></script>
+  <script src="./js/claims.js?v=2" defer></script>
   <script src="./js/app.js?v=6" defer></script>
   <script src="./js/perfil.js?v=12" defer></script>
   <script src="./js/inadimplencia.js?v=2" defer></script>
   <script src="./js/admin-masterlist.js?v=1" defer></script>
-  <script src="./js/admin-claims.js?v=1" defer></script>
+  <script src="./js/admin-claims.js?v=2" defer></script>
   <script src="./js/admin.js?v=13" defer></script>
 </body>
 </html>
