@@ -1,17 +1,20 @@
 /* ==========================================
-   BIGHUG CEGs — PAINEL ADMINISTRATIVO DE CLAIMS
+   BIGHUG CEGs — PAINEL ADMINISTRATIVO DE CLAIMS (v2)
    Arquivo: js/admin-claims.js
-   - Cadastro e edição de sets (nome, descrição, data/hora Brasília, fotos)
-   - Controle de status (Agendado, Aberto, Encerrado, Cancelado)
+   - Cadastro e edição de sets com campo obrigatório "Quantidade de números disponíveis"
+   - Exclusão lógica segura (botão "Excluir Claim" com confirmação explícita e aviso de solicitações)
+   - Seção dedicada "Excluídos / Arquivados" para consulta de dados e histórico
    - Visualização separada:
-     1) Histórico de solicitações (ordem cronológica com duplicados "(5 ❌)")
+     1) Histórico de solicitações (ordem cronológica + horário em hr/min/seg + duplicados "(5 ❌)")
      2) Claims consolidadas (por usuário, preservando ordem cronológica de conquista)
    - NÃO altera planilhas oficiais de CEGs
    ========================================== */
 const AdminClaims = (() => {
   let setsCache = [];
+  let setsExcluidosCache = [];
+  let abaListaSets = "ativos"; // 'ativos' | 'excluidos'
   let setEditandoId = "";
-  let fotosExistentesEdicao = []; // [{ fileId, nome, url }]
+  let fotosExistentesEdicao = [];
   let setVisualizandoId = "";
   let dadosSolicitacoes = null;
   let subAbaVisualizacao = "historico"; // 'historico' | 'consolidadas'
@@ -32,13 +35,40 @@ const AdminClaims = (() => {
     return `${arr.slice(0, -1).join(", ")} e ${arr[arr.length - 1]}`;
   }
 
+  function formatarHorarioEnvioHMS(dataHoraTexto, timestampMs) {
+    const raw = String(dataHoraTexto || "").trim();
+    const mFull = raw.match(/(\d{2}\/\d{2}\/\d{4})\s+(\d{2}:\d{2}:\d{2})/);
+    if (mFull) {
+      return { data: mFull[1], hora: mFull[2], completo: `${mFull[1]} às ${mFull[2]}` };
+    }
+    const mHora = raw.match(/(\d{2}:\d{2}:\d{2})/);
+    if (mHora) {
+      return { data: "", hora: mHora[1], completo: mHora[1] };
+    }
+    if (timestampMs) {
+      try {
+        const dt = new Date(Number(timestampMs));
+        const d = dt.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+        const h = dt.toLocaleTimeString("pt-BR", {
+          timeZone: "America/Sao_Paulo",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        });
+        return { data: d, hora: h, completo: `${d} às ${h}` };
+      } catch (e) {}
+    }
+    return { data: "", hora: raw || "—", completo: raw || "—" };
+  }
+
   function formatarItensHistoricoHtml(itens) {
     if (!Array.isArray(itens) || itens.length === 0) return "—";
     const partes = itens.map(it => {
       if (it.duplicado) {
         const tip = it.donoAnterior
           ? (it.duplicadoProprio
-              ? `Você já conquistou este número na solicitação #${it.donoAnterior.ordemChegada}`
+              ? `O próprio usuário já conquistou este número na solicitação #${it.donoAnterior.ordemChegada}`
               : `Conquistado primeiro por ${it.donoAnterior.nome} (@${it.donoAnterior.handleOficial}) na posição #${it.donoAnterior.ordemChegada}`)
           : "Número já solicitado anteriormente";
         return `<span title="${escaparHtml(tip)}" class="inline-flex items-center font-extrabold text-[#CE1614] bg-[#FFF0F0] border border-[#F3B8B7] px-1.5 py-0.5 rounded-lg">(${escaparHtml(it.numero)} ❌)</span>`;
@@ -55,9 +85,11 @@ const AdminClaims = (() => {
       "Agendado": "bg-soft-yellow-soft text-soft-yellow-deep border-soft-yellow-border",
       "Aberto": "bg-soft-mint-soft text-soft-mint-deep border-soft-mint-border",
       "Encerrado": "bg-soft-bg text-soft-muted border-soft-border",
-      "Cancelado": "bg-soft-pink-soft text-soft-pink-deep border-soft-pink-border"
+      "Cancelado": "bg-soft-pink-soft text-soft-pink-deep border-soft-pink-border",
+      "Excluido": "bg-soft-bg text-soft-faint border-soft-border"
     };
-    return `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${mapa[st] || mapa["Encerrado"]}">${escaparHtml(st)}</span>`;
+    const label = st === "Excluido" ? "Excluído / Arquivado" : st;
+    return `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${mapa[st] || mapa["Encerrado"]}">${escaparHtml(label)}</span>`;
   }
 
   async function inicializar() {
@@ -75,6 +107,8 @@ const AdminClaims = (() => {
         token: AdminPanel.getTokenInter()
       });
       setsCache = Array.isArray(res.sets) ? res.sets : [];
+      setsExcluidosCache = Array.isArray(res.setsExcluidos) ? res.setsExcluidos : [];
+      atualizarBotoesListaSets();
       renderizarListaSets();
       if (setVisualizandoId) {
         await carregarSolicitacoesSet(setVisualizandoId);
@@ -86,18 +120,57 @@ const AdminClaims = (() => {
     }
   }
 
+  function trocarAbaListaSets(aba) {
+    SoundFX.play("filter");
+    abaListaSets = aba === "excluidos" ? "excluidos" : "ativos";
+    atualizarBotoesListaSets();
+    renderizarListaSets();
+  }
+
+  function atualizarBotoesListaSets() {
+    const bAt = document.getElementById("admClaimListaTab-ativos");
+    const bEx = document.getElementById("admClaimListaTab-excluidos");
+    if (bAt) {
+      const ativo = abaListaSets === "ativos";
+      bAt.className = ativo
+        ? "text-xs font-bold px-3.5 py-1.5 rounded-full bg-soft-pink text-white shadow-soft-btn cursor-pointer inline-flex items-center gap-1.5"
+        : "text-xs font-bold px-3.5 py-1.5 rounded-full bg-soft-bg text-soft-muted hover:bg-soft-pink-soft border border-soft-border cursor-pointer inline-flex items-center gap-1.5";
+      bAt.innerHTML = `<span>Sets ativos</span><span class="text-[10px] px-1.5 py-0.5 rounded-full ${ativo ? "bg-white/25 text-white" : "bg-white text-soft-muted border border-soft-border"} tabular-nums">${setsCache.length}</span>`;
+    }
+    if (bEx) {
+      const ativo = abaListaSets === "excluidos";
+      bEx.className = ativo
+        ? "text-xs font-bold px-3.5 py-1.5 rounded-full bg-soft-ink text-white cursor-pointer inline-flex items-center gap-1.5"
+        : "text-xs font-bold px-3.5 py-1.5 rounded-full bg-soft-bg text-soft-muted hover:bg-soft-border/40 border border-soft-border cursor-pointer inline-flex items-center gap-1.5";
+      bEx.innerHTML = `<span>Excluídos / Arquivados</span><span class="text-[10px] px-1.5 py-0.5 rounded-full ${ativo ? "bg-white/25 text-white" : "bg-white text-soft-muted border border-soft-border"} tabular-nums">${setsExcluidosCache.length}</span>`;
+    }
+  }
+
   function renderizarListaSets() {
     const listaEl = document.getElementById("admClaimsListaSets");
     if (!listaEl) return;
 
-    if (setsCache.length === 0) {
-      listaEl.innerHTML = `<div class="adm-card text-center py-8 text-xs font-semibold text-soft-muted">Nenhum set de Claim cadastrado ainda. Use o formulário acima para criar o primeiro!</div>`;
+    const ehExcluidos = abaListaSets === "excluidos";
+    const lista = ehExcluidos ? setsExcluidosCache : setsCache;
+
+    if (lista.length === 0) {
+      listaEl.innerHTML = `<div class="adm-card text-center py-8 text-xs font-semibold text-soft-muted">${
+        ehExcluidos
+          ? "Nenhum set excluído/arquivado."
+          : "Nenhum set de Claim cadastrado ainda. Use o formulário acima para criar o primeiro!"
+      }</div>`;
       return;
     }
 
-    listaEl.innerHTML = setsCache.map(s => {
-      const capa = (s.fotos && s.fotos.length > 0) ? s.fotos[0].url : "";
+    listaEl.innerHTML = lista.map(s => {
+      const capa = (!ehExcluidos && s.fotos && s.fotos.length > 0) ? s.fotos[0].url : "";
       const selecionado = setVisualizandoId === s.setId;
+      const qtdNums = Number(s.quantidadeNumeros) || 0;
+
+      const badgeQtd = qtdNums > 0
+        ? `<span class="text-[10px] font-bold text-soft-blue-deep bg-soft-blue-soft border border-soft-blue-border px-2 py-0.5 rounded-full tabular-nums">1 a ${qtdNums}</span>`
+        : `<span class="text-[10px] font-bold text-[#CE1614] bg-[#FFF0F0] border border-[#F3B8B7] px-2 py-0.5 rounded-full">⚠️ Configurar quantidade</span>`;
+
       return `
         <div class="adm-card ${selecionado ? "ring-2 ring-soft-pink-pastel border-soft-pink" : ""} space-y-3">
           <div class="flex flex-col sm:flex-row gap-3.5 items-start">
@@ -106,30 +179,36 @@ const AdminClaims = (() => {
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-display text-sm font-semibold text-soft-ink">${escaparHtml(s.nome)}</span>
                 ${badgeStatus(s.statusEfetivo)}
+                ${badgeQtd}
                 <span class="text-[10px] font-bold text-soft-lilac-deep bg-soft-lilac-soft border border-soft-lilac-border px-2 py-0.5 rounded-full tabular-nums">${Number(s.totalSolicitacoes) || 0} solicitações</span>
               </div>
               <p class="text-[11px] font-semibold text-soft-muted">Abertura: <strong class="text-soft-ink">${escaparHtml(s.aberturaTexto)}</strong> (Brasília) • ID: ${escaparHtml(s.setId)}</p>
+              ${ehExcluidos ? `<p class="text-[11px] font-semibold text-soft-faint">Excluído em <strong>${escaparHtml(s.excluidoEm || "—")}</strong> por <strong>${escaparHtml(s.excluidoPor || "Staff")}</strong></p>` : ``}
               ${s.descricao ? `<p class="text-xs text-soft-faint line-clamp-2">${escaparHtml(s.descricao)}</p>` : ``}
             </div>
           </div>
 
           <div class="pt-2.5 border-t border-soft-divider flex flex-wrap gap-1.5">
             <button type="button" onclick="AdminClaims.abrirSolicitacoes('${s.setId}')" class="adm-btn-primary !py-1.5 !px-3.5 !text-[11px]">
-              Ver solicitações (${Number(s.totalSolicitacoes) || 0})
+              ${ehExcluidos ? `Consultar histórico (${Number(s.totalSolicitacoes) || 0})` : `Ver solicitações (${Number(s.totalSolicitacoes) || 0})`}
             </button>
-            <button type="button" onclick="AdminClaims.prepararEdicaoSet('${s.setId}')" class="adm-btn-ghost !py-1.5 !px-3 !text-[11px]">
-              Editar set
-            </button>
-            ${s.statusEfetivo !== "Encerrado" && s.statusEfetivo !== "Cancelado" ? `
-              <button type="button" onclick="AdminClaims.alterarStatusSet('${s.setId}', 'Encerrado')" class="adm-btn-ghost !py-1.5 !px-3 !text-[11px]">
-                Encerrar
+            ${!ehExcluidos ? `
+              <button type="button" onclick="AdminClaims.prepararEdicaoSet('${s.setId}')" class="adm-btn-ghost !py-1.5 !px-3 !text-[11px]">
+                Editar set
               </button>
-              <button type="button" onclick="AdminClaims.alterarStatusSet('${s.setId}', 'Cancelado')" class="text-[11px] font-bold bg-soft-pink-soft text-soft-pink-deep px-3 py-1.5 rounded-xl cursor-pointer">
-                Cancelar
-              </button>` : `
-              <button type="button" onclick="AdminClaims.alterarStatusSet('${s.setId}', 'Aberto')" class="text-[11px] font-bold bg-soft-mint-soft text-soft-mint-deep px-3 py-1.5 rounded-xl cursor-pointer">
-                Reabrir
-              </button>`}
+              ${s.statusEfetivo !== "Encerrado" && s.statusEfetivo !== "Cancelado" ? `
+                <button type="button" onclick="AdminClaims.alterarStatusSet('${s.setId}', 'Encerrado')" class="adm-btn-ghost !py-1.5 !px-3 !text-[11px]">
+                  Encerrar
+                </button>
+                <button type="button" onclick="AdminClaims.alterarStatusSet('${s.setId}', 'Cancelado')" class="text-[11px] font-bold bg-soft-yellow-soft text-soft-yellow-deep border border-soft-yellow-border px-3 py-1.5 rounded-xl cursor-pointer">
+                  Cancelar
+                </button>` : `
+                <button type="button" onclick="AdminClaims.alterarStatusSet('${s.setId}', 'Aberto')" class="text-[11px] font-bold bg-soft-mint-soft text-soft-mint-deep px-3 py-1.5 rounded-xl cursor-pointer">
+                  Reabrir
+                </button>`}
+              <button type="button" onclick="AdminClaims.confirmarExcluirSet('${s.setId}')" class="text-[11px] font-bold bg-[#FFF0F0] text-[#CE1614] border border-[#F3B8B7] px-3 py-1.5 rounded-xl cursor-pointer ml-auto">
+                Excluir Claim
+              </button>` : ``}
           </div>
         </div>`;
     }).join("");
@@ -140,6 +219,7 @@ const AdminClaims = (() => {
     fotosExistentesEdicao = [];
     document.getElementById("admClaimSetId").value = "";
     document.getElementById("admClaimNome").value = "";
+    document.getElementById("admClaimQtd").value = "";
     document.getElementById("admClaimDesc").value = "";
     document.getElementById("admClaimData").value = "";
     document.getElementById("admClaimHora").value = "19:00";
@@ -160,6 +240,7 @@ const AdminClaims = (() => {
 
     document.getElementById("admClaimSetId").value = s.setId;
     document.getElementById("admClaimNome").value = s.nome || "";
+    document.getElementById("admClaimQtd").value = s.quantidadeNumeros > 0 ? String(s.quantidadeNumeros) : "";
     document.getElementById("admClaimDesc").value = s.descricao || "";
     document.getElementById("admClaimStatus").value = s.statusManual || "Agendado";
     document.getElementById("admClaimFotos").value = "";
@@ -201,6 +282,7 @@ const AdminClaims = (() => {
     if (evt) evt.preventDefault();
     const setId = document.getElementById("admClaimSetId").value;
     const nome = (document.getElementById("admClaimNome").value || "").trim();
+    const quantidadeNumeros = parseInt(document.getElementById("admClaimQtd").value, 10);
     const descricao = (document.getElementById("admClaimDesc").value || "").trim();
     const dataAbertura = document.getElementById("admClaimData").value;
     const horaAbertura = document.getElementById("admClaimHora").value;
@@ -210,6 +292,11 @@ const AdminClaims = (() => {
 
     if (!nome || !dataAbertura || !horaAbertura) {
       mostrarToast("Preencha o nome do set, a data e o horário de abertura.", "aviso");
+      return;
+    }
+    if (isNaN(quantidadeNumeros) || quantidadeNumeros < 1) {
+      mostrarToast("Informe uma quantidade válida de números disponíveis (a partir de 1).", "aviso");
+      document.getElementById("admClaimQtd")?.focus();
       return;
     }
 
@@ -228,6 +315,7 @@ const AdminClaims = (() => {
         token: AdminPanel.getTokenInter(),
         setId,
         nome,
+        quantidadeNumeros,
         descricao,
         dataAbertura,
         horaAbertura,
@@ -242,13 +330,15 @@ const AdminClaims = (() => {
       if (!res.sucesso) throw new Error(res.erro || "Erro ao salvar set.");
 
       setsCache = res.sets || [];
+      setsExcluidosCache = res.setsExcluidos || setsExcluidosCache;
       limparFormSet();
+      atualizarBotoesListaSets();
       renderizarListaSets();
       SoundFX.play("success");
       mostrarToast(setId ? "Set atualizado com sucesso!" : "Set de Claim criado com sucesso!", "sucesso");
     } catch (err) {
       SoundFX.play("error");
-      mostrarToast("Erro: " + err.message, "erro");
+      mostrarToast(err.message, "erro");
     } finally {
       if (btn) {
         btn.disabled = false;
@@ -275,12 +365,54 @@ const AdminClaims = (() => {
           });
           if (!res.sucesso) throw new Error(res.erro);
           setsCache = res.sets || [];
+          setsExcluidosCache = res.setsExcluidos || setsExcluidosCache;
+          atualizarBotoesListaSets();
           renderizarListaSets();
           SoundFX.play("success");
           mostrarToast(`Status alterado para ${novoStatus}.`, "sucesso");
         } catch (err) {
           SoundFX.play("error");
           mostrarToast("Erro: " + err.message, "erro");
+        }
+      }
+    });
+  }
+
+  function confirmarExcluirSet(setId) {
+    const s = setsCache.find(x => x.setId === setId);
+    if (!s) return;
+    const qtdSol = Number(s.totalSolicitacoes) || 0;
+    const avisoSol = qtdSol > 0
+      ? ` Atenção: este set já possui ${qtdSol} solicitação(ões) registrada(s). O histórico será preservado na seção Excluídos/Arquivados para auditoria, mas o set sairá da área pública e suas fotos serão movidas para a lixeira do Drive.`
+      : ` O set sairá imediatamente da área pública, ficará arquivado para auditoria e suas fotos serão movidas para a lixeira do Drive.`;
+
+    AdminPanel.pedirConfirmacao({
+      titulo: `Excluir Claim "${s.nome}"?`,
+      mensagem: `Tem certeza que deseja excluir o set "${s.nome}"?${avisoSol}`,
+      textoBotao: "Sim, excluir Claim",
+      perigoso: true,
+      onConfirm: async () => {
+        try {
+          const res = await AdminPanel.postApi(API_URL_INTER, {
+            action: "adminClaimsExcluirSet",
+            token: AdminPanel.getTokenInter(),
+            setId
+          });
+          if (!res.sucesso) throw new Error(res.erro || "Erro ao excluir set.");
+          setsCache = res.sets || [];
+          setsExcluidosCache = res.setsExcluidos || [];
+          if (setEditandoId === setId) limparFormSet();
+          atualizarBotoesListaSets();
+          renderizarListaSets();
+          SoundFX.play("success");
+          if (Array.isArray(res.falhasDrive) && res.falhasDrive.length > 0) {
+            mostrarToast("Set excluído do site, mas houve falha parcial ao limpar fotos no Drive (registrado no histórico).", "aviso");
+          } else {
+            mostrarToast(`Set "${s.nome}" excluído da área pública e arquivado com segurança.`, "sucesso");
+          }
+        } catch (err) {
+          SoundFX.play("error");
+          mostrarToast("Erro ao excluir: " + err.message, "erro");
         }
       }
     });
@@ -343,7 +475,7 @@ const AdminClaims = (() => {
     if (!dadosSolicitacoes || !corpo) return;
 
     const { set, historico, consolidadas, totalSolicitacoes, totalNumerosConquistados } = dadosSolicitacoes;
-    if (tit) tit.textContent = set.nome;
+    if (tit) tit.textContent = set.nome + (set.statusManual === "Excluido" ? " (Arquivado)" : "");
     if (sub) sub.textContent = `${totalSolicitacoes} solicitação(ões) recebida(s) • ${totalNumerosConquistados} número(s) conquistado(s)`;
 
     if (btnHist) {
@@ -363,7 +495,9 @@ const AdminClaims = (() => {
         return;
       }
 
-      corpo.innerHTML = `<div class="space-y-2.5">${historico.map(h => `
+      corpo.innerHTML = `<div class="space-y-2.5">${historico.map(h => {
+        const hFmt = formatarHorarioEnvioHMS(h.dataHoraTexto, h.timestampMs);
+        return `
         <div class="bg-soft-bg/80 border border-soft-border rounded-2xl p-3.5 space-y-1.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 flex-wrap">
@@ -371,16 +505,19 @@ const AdminClaims = (() => {
               <span class="font-display text-sm font-semibold text-soft-ink">${escaparHtml(h.nomeUsuario)}</span>
               <span class="text-xs font-bold text-soft-muted">@${escaparHtml(h.handleOficial)}</span>
             </div>
-            <span class="text-[11px] font-semibold text-soft-faint tabular-nums">${escaparHtml(h.dataHoraTexto)}</span>
+            <span title="${escaparHtml(h.dataHoraTexto || hFmt.completo)}" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-soft-ink bg-white border border-soft-border px-2.5 py-0.5 rounded-full tabular-nums">
+              <span>${escaparHtml(hFmt.hora)}</span>
+              ${hFmt.data ? `<span class="text-soft-faint font-semibold">${escaparHtml(hFmt.data)}</span>` : ``}
+            </span>
           </div>
           <p class="text-xs sm:text-sm text-soft-ink leading-relaxed">
             ${formatarItensHistoricoHtml(h.itens)}
           </p>
-        </div>`).join("")}</div>`;
+        </div>`;
+      }).join("")}</div>`;
       return;
     }
 
-    // Sub-aba: Claims consolidadas (ordem cronológica de conquista preservada)
     if (!consolidadas || consolidadas.length === 0) {
       corpo.innerHTML = `<div class="py-8 text-center text-xs text-soft-muted">Nenhuma claim consolidada neste set ainda.</div>`;
       return;
@@ -411,11 +548,13 @@ const AdminClaims = (() => {
   return {
     inicializar,
     carregarSets,
+    trocarAbaListaSets,
     limparFormSet,
     prepararEdicaoSet,
     removerFotoExistenteForm,
     salvarSet,
     alterarStatusSet,
+    confirmarExcluirSet,
     abrirSolicitacoes,
     carregarSolicitacoesSet,
     trocarSubAba,
