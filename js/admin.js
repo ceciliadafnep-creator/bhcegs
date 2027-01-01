@@ -2168,7 +2168,7 @@ const AdminPanel = (() => {
               ${u.motivoStatus ? `<p class="text-[11px] font-semibold text-soft-yellow-deep mt-1">Motivo: ${escaparHtml(u.motivoStatus)}</p>` : ""}
             </div>
 
-            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto min-w-0 max-w-full">
               <button type="button" onclick="AdminPanel.abrirModalVerPerfilAdmin('${uidJs}')" class="adm-btn-ghost !py-1.5 !px-3 !text-[11px]">
                 Ver perfil
               </button>
