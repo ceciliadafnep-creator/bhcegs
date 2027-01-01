@@ -737,24 +737,30 @@ body.perfil-mode #paginacaoContainer {
   }
 
   #view-perfil-publico .pf-identity-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 14px;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 10px;
   }
 
   #view-perfil-publico .pf-avatar-group {
     align-items: flex-end;
-    gap: 12px;
-    width: 100%;
+    gap: 10px;
+    min-width: 0;
+    flex: 1 1 auto;
   }
 
   #view-perfil-publico .pf-pub-actions {
-    width: 100%;
+    width: auto;
+    flex-shrink: 0;
   }
 
   #view-perfil-publico #pfPubBtnWhatsapp {
-    width: 100%;
-    justify-content: center;
+    width: auto;
+    padding: 7px 12px;
+    font-size: 11px;
+    gap: 5px;
   }
 
   #view-perfil-publico .pf-bio-block {
