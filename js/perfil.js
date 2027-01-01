@@ -1652,8 +1652,9 @@ const PerfilUsuario = (() => {
                 ${badgeTipo}
                 ${an.valor ? `<span class="font-display text-sm font-semibold text-soft-pink-deep tabular-nums">${escaparHtml(an.valor)}</span>` : ``}
               </div>
-              <h4 class="font-display text-sm font-semibold text-soft-ink leading-snug break-words">${escaparHtml(an.item || "Item anunciado")}</h4>
-              <p class="text-xs font-semibold text-soft-muted truncate" title="${escaparHtml(an.cegNome)}">CEG: <span class="text-soft-ink">${escaparHtml(an.cegNome)}</span></p>
+              <h4 class="font-display text-[15px] font-semibold text-soft-ink leading-snug break-words" title="${escaparHtml(an.cegNome)}">${escaparHtml(an.cegNome || "CEG")}</h4>
+              ${an.item ? `<p class="text-xs font-bold text-soft-muted leading-snug break-words">${escaparHtml(an.item)}</p>` : ``}
+              ${an.descricao ? `<p class="text-xs font-medium text-soft-faint leading-relaxed break-words">${escaparHtml(an.descricao)}</p>` : ``}
             </div>
             <div class="pt-2 border-t border-soft-divider flex items-center justify-between gap-2">
               <button type="button" onclick="PerfilUsuario.abrirFotoRepassePublico(${idx}, null)" class="text-[11px] font-bold text-soft-pink-deep hover:underline cursor-pointer">
