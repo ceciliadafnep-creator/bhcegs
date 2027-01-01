@@ -7,6 +7,8 @@ const AdminPanel = (() => {
   const KEY_TOK_NAC = "bh_adm_tok_nac";
   const KEY_ADMIN_NAME = "bh_adm_name";
   const KEY_ADMIN_PERMS = "bh_adm_perms";
+  const KEY_ADMIN_SUPER = "bh_adm_super";
+  const KEY_ADMIN_MODO = "bh_adm_modo";
   const TODAS_ABAS_ADMIN = [
     "comprovantes", "inadimplencia", "consultar", "masterlist", "claims", "sobras",
     "repasses-joiners", "repasses", "usuarios", "equipe", "logs", "acessos"
@@ -96,6 +98,8 @@ const AdminPanel = (() => {
   function getTokenInter() { return sessionStorage.getItem(KEY_TOK_INTER) || ""; }
   function getTokenNac() { return sessionStorage.getItem(KEY_TOK_NAC) || ""; }
   function getAdminName() { return sessionStorage.getItem(KEY_ADMIN_NAME) || "Admin"; }
+  function isSuperAdmin() { return sessionStorage.getItem(KEY_ADMIN_SUPER) === "1"; }
+  function getModoSessao() { return sessionStorage.getItem(KEY_ADMIN_MODO) || "legada"; }
   function isLogado() { return Boolean(getTokenInter() && getTokenNac()); }
 
   function limparSessao() {
@@ -103,6 +107,8 @@ const AdminPanel = (() => {
     sessionStorage.removeItem(KEY_TOK_NAC);
     sessionStorage.removeItem(KEY_ADMIN_NAME);
     sessionStorage.removeItem(KEY_ADMIN_PERMS);
+    sessionStorage.removeItem(KEY_ADMIN_SUPER);
+    sessionStorage.removeItem(KEY_ADMIN_MODO);
   }
 
   function escaparHtml(str) {
@@ -196,17 +202,81 @@ const AdminPanel = (() => {
   /* ==========================================
      ACESSO, LOGIN & LOGOUT
      ========================================== */
-  function abrir() {
+  async function verificarAcessoVinculadoUI() {
+    const btns = [
+      document.getElementById("heroBtnPainelAdmin"),
+      document.getElementById("pfBtnPainelAdmin")
+    ].filter(Boolean);
+
+    if (typeof BigHugAuth === "undefined" || !BigHugAuth.isLogado()) {
+      btns.forEach(b => b.classList.add("hidden"));
+      return false;
+    }
+
+    try {
+      const resp = await fetch(API_URL_INTER, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "contaObterSessao",
+          userToken: BigHugAuth.getToken()
+        })
+      });
+      const res = JSON.parse(await resp.text());
+      const autorizado = Boolean(res && res.sucesso && res.acessoAdmin && res.acessoAdmin.autorizado);
+      btns.forEach(b => b.classList.toggle("hidden", !autorizado));
+      return autorizado;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function abrir() {
     SoundFX.play("click");
     if (isLogado()) {
       mostrarTelaPainel();
-    } else {
-      const passEl = document.getElementById("adminLoginPass");
-      const errEl = document.getElementById("adminLoginErro");
-      if (passEl) passEl.value = "";
-      if (errEl) errEl.classList.add("hidden");
-      abrirModalSuave("modalAdminLogin");
-      setTimeout(() => document.getElementById("adminLoginNome")?.focus(), 200);
+      return;
+    }
+
+    // Se estiver logada na conta normal, tenta entrar diretamente via vínculo administrativo no backend
+    if (typeof BigHugAuth !== "undefined" && BigHugAuth.isLogado()) {
+      try {
+        const resVinc = await postApi(API_URL_INTER, {
+          action: "adminSessaoPorConta",
+          userToken: BigHugAuth.getToken()
+        });
+        if (resVinc && resVinc.sucesso && resVinc.token) {
+          sessionStorage.setItem(KEY_TOK_INTER, resVinc.token);
+          sessionStorage.setItem(KEY_TOK_NAC, resVinc.token);
+          sessionStorage.setItem(KEY_ADMIN_NAME, resVinc.admin || "Admin");
+          sessionStorage.setItem(KEY_ADMIN_PERMS, JSON.stringify(Array.isArray(resVinc.permissoes) ? resVinc.permissoes : ["*"]));
+          sessionStorage.setItem(KEY_ADMIN_SUPER, resVinc.superAdmin ? "1" : "0");
+          sessionStorage.setItem(KEY_ADMIN_MODO, "vinculada");
+          SoundFX.play("success");
+          mostrarToast(`Bem-vinda ao Painel, ${resVinc.admin || "Admin"}!`, "sucesso");
+          mostrarTelaPainel();
+          return;
+        }
+      } catch (e) {
+        // Sem vínculo ativo -> cai no login legado abaixo
+      }
+    }
+
+    const passEl = document.getElementById("adminLoginPass");
+    const errEl = document.getElementById("adminLoginErro");
+    if (passEl) passEl.value = "";
+    if (errEl) errEl.classList.add("hidden");
+    abrirModalSuave("modalAdminLogin");
+    setTimeout(() => document.getElementById("adminLoginNome")?.focus(), 200);
+  }
+
+  function irParaMeuPerfil() {
+    SoundFX.play("click");
+    if (typeof desmontarResultadosDoAdmin === "function") desmontarResultadosDoAdmin();
+    document.body.classList.remove("admin-mode");
+    document.getElementById("painelAdmin")?.classList.add("hidden");
+    if (typeof BigHugAuth !== "undefined" && typeof BigHugAuth.acessarPerfil === "function") {
+      BigHugAuth.acessarPerfil();
     }
   }
 
@@ -237,6 +307,8 @@ const AdminPanel = (() => {
       sessionStorage.setItem(KEY_TOK_NAC, resInter.token);
       sessionStorage.setItem(KEY_ADMIN_NAME, resInter.admin || usuario);
       sessionStorage.setItem(KEY_ADMIN_PERMS, JSON.stringify(Array.isArray(resInter.permissoes) ? resInter.permissoes : ["*"]));
+      sessionStorage.setItem(KEY_ADMIN_SUPER, resInter.superAdmin ? "1" : "0");
+      sessionStorage.setItem(KEY_ADMIN_MODO, "legada");
 
       SoundFX.play("success");
       fecharModalSuave("modalAdminLogin");
@@ -322,6 +394,8 @@ const AdminPanel = (() => {
     if (badgeNome) badgeNome.textContent = getAdminName();
     if (painel) painel.classList.remove("hidden", "is-leaving");
 
+    const btnMeuPerfil = document.getElementById("btnAdmMeuPerfil");
+    if (btnMeuPerfil) btnMeuPerfil.classList.toggle("hidden", !(typeof BigHugAuth !== "undefined" && BigHugAuth.isLogado()));
     aplicarPermissoesUI();
     window.scrollTo({ top: 0, behavior: prefereMovimentoReduzido() ? "auto" : "smooth" });
     trocarAba(abaAtual, true);
@@ -1851,10 +1925,145 @@ const AdminPanel = (() => {
           </div>
           <span class="text-[11px] text-soft-faint font-semibold shrink-0">${l.admin} • ${l.dataHora}</span>
         </div>`).join("");
+      if (isSuperAdmin()) {
+        carregarVinculosAdmin();
+      } else {
+        document.getElementById("admVinculosSuperBox")?.classList.add("hidden");
+      }
     } catch (err) {
       box.innerHTML = `<div class="p-6 text-center text-xs font-bold text-soft-pink-deep">Erro: ${err.message}</div>`;
     }
   }
+
+  /* ==========================================
+     VINCULAÇÃO DE CONTAS (EXCLUSIVO SUPERADMIN)
+     ========================================== */
+  async function carregarVinculosAdmin() {
+    const wrap = document.getElementById("admVinculosSuperBox");
+    const listaEl = document.getElementById("admVinculosLista");
+    const selAdm = document.getElementById("admVincSelectAdmin");
+    const selUsr = document.getElementById("admVincSelectConta");
+    if (!wrap || !listaEl) return;
+
+    if (!isSuperAdmin()) {
+      wrap.classList.add("hidden");
+      return;
+    }
+
+    wrap.classList.remove("hidden");
+    listaEl.innerHTML = `<div class="py-4 text-center text-xs text-soft-muted">Carregando vínculos...</div>`;
+
+    try {
+      const res = await postApi(API_URL_INTER, { action: "adminListarVinculos", token: getTokenInter() });
+      if (!res.sucesso) throw new Error(res.erro || "Sem permissão para visualizar vínculos.");
+
+      const admins = Array.isArray(res.admins) ? res.admins : [];
+      const contas = Array.isArray(res.contasNormais) ? res.contasNormais : [];
+
+      if (selAdm) {
+        selAdm.innerHTML = `<option value="">Selecione a conta administrativa...</option>` +
+          admins.map(a => `<option value="${escaparHtml(a.usuario)}">${escaparHtml(a.nome)} (@${escaparHtml(a.usuario)}) — ${escaparHtml(a.cargo)}</option>`).join("");
+      }
+      if (selUsr) {
+        selUsr.innerHTML = `<option value="">Selecione a conta normal (UserId)...</option>` +
+          contas.map(c => `<option value="${escaparHtml(c.userId)}">${escaparHtml(c.nome)} (@${escaparHtml(c.handleOficial)}) — ${escaparHtml(c.userId)}</option>`).join("");
+      }
+
+      if (admins.length === 0) {
+        listaEl.innerHTML = `<div class="py-4 text-center text-xs text-soft-muted">Nenhuma conta administrativa cadastrada.</div>`;
+        return;
+      }
+
+      listaEl.innerHTML = admins.map(a => {
+        const uJs = escaparJs(a.usuario);
+        const vinculado = Boolean(a.vinculoAtivo && a.vinculadoUserId);
+        return `
+          <div class="bg-soft-bg/80 border border-soft-border rounded-2xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="space-y-0.5 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-display text-xs font-semibold text-soft-ink">${escaparHtml(a.nome)} (@${escaparHtml(a.usuario)})</span>
+                ${a.superAdmin ? `<span class="text-[9px] font-bold text-soft-yellow-deep bg-soft-yellow-soft border border-soft-yellow-border px-2 py-0.5 rounded-full">SuperAdmin</span>` : ``}
+                ${vinculado
+                  ? `<span class="text-[10px] font-bold text-soft-mint-deep bg-soft-mint-soft border border-soft-mint-border px-2 py-0.5 rounded-full">Vinculada a @${escaparHtml(a.vinculadoHandle || a.vinculadoUserId)}</span>`
+                  : `<span class="text-[10px] font-bold text-soft-muted bg-white border border-soft-border px-2 py-0.5 rounded-full">Sem vínculo (login legado)</span>`}
+              </div>
+              ${vinculado ? `<p class="text-[10px] text-soft-faint">UserId: ${escaparHtml(a.vinculadoUserId)} • Em ${escaparHtml(a.vinculadoEm || "—")} por ${escaparHtml(a.vinculadoPor || "SuperAdmin")}</p>` : ``}
+            </div>
+            ${vinculado ? `
+              <button type="button" onclick="AdminPanel.revogarVinculoAdmin('${uJs}')" class="text-[11px] font-bold bg-soft-pink-soft text-soft-pink-deep border border-soft-pink-border px-3 py-1 rounded-xl cursor-pointer shrink-0">
+                Revogar vínculo
+              </button>` : ``}
+          </div>`;
+      }).join("");
+    } catch (err) {
+      listaEl.innerHTML = `<div class="py-4 text-center text-xs font-bold text-soft-pink-deep">${escaparHtml(err.message)}</div>`;
+    }
+  }
+
+  async function salvarVinculoAdmin(evt) {
+    if (evt) evt.preventDefault();
+    const usuarioAdmin = (document.getElementById("admVincSelectAdmin")?.value || "").trim();
+    const userId = (document.getElementById("admVincSelectConta")?.value || "").trim();
+    const motivo = (document.getElementById("admVincMotivo")?.value || "").trim();
+    const btn = document.getElementById("btnAdmVincSalvar");
+
+    if (!usuarioAdmin || !userId) {
+      mostrarToast("Selecione a conta administrativa e a conta normal para vincular.", "aviso");
+      return;
+    }
+
+    if (btn) { btn.disabled = true; btn.textContent = "Vinculando..."; }
+    try {
+      const res = await postApi(API_URL_INTER, {
+        action: "adminSalvarVinculo",
+        token: getTokenInter(),
+        usuarioAdmin,
+        userId,
+        motivo
+      });
+      if (!res.sucesso) throw new Error(res.erro || "Erro ao salvar vínculo.");
+      const motEl = document.getElementById("admVincMotivo");
+      if (motEl) motEl.value = "";
+      SoundFX.play("success");
+      mostrarToast("Vínculo administrativo salvo com sucesso!", "sucesso");
+      carregarVinculosAdmin();
+    } catch (err) {
+      SoundFX.play("error");
+      mostrarToast(err.message, "erro");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Salvar vínculo"; }
+    }
+  }
+
+  function revogarVinculoAdmin(usuarioAdmin) {
+    pedirConfirmacao({
+      titulo: `Revogar vínculo de @${usuarioAdmin}?`,
+      mensagem: `A conta normal perderá imediatamente o acesso automático ao Painel Admin. As credenciais legadas de @${usuarioAdmin} continuam preservadas.`,
+      textoBotao: "Revogar vínculo",
+      perigoso: true,
+      onConfirm: async () => {
+        try {
+          const res = await postApi(API_URL_INTER, {
+            action: "adminRevogarVinculo",
+            token: getTokenInter(),
+            usuarioAdmin,
+            motivo: "Revogação manual via Painel SuperAdmin"
+          });
+          if (!res.sucesso) throw new Error(res.erro || "Erro ao revogar vínculo.");
+          SoundFX.play("success");
+          mostrarToast("Vínculo revogado com sucesso!", "sucesso");
+          carregarVinculosAdmin();
+        } catch (err) {
+          SoundFX.play("error");
+          mostrarToast(err.message, "erro");
+        }
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => verificarAcessoVinculadoUI(), 600);
+  });
 
   /* ==========================================
      8. ACESSOS / STAFF + PERMISSÕES POR ABA
@@ -2400,6 +2609,8 @@ const AdminPanel = (() => {
     carregarLogsAdmin,
     abrirModalVerPerfilAdmin,
     carregarUsuariosAdmin, salvarUsuarioAdmin, excluirUsuarioAdmin,
-    prepararEdicaoUsuarioAdmin, limparFormUsuarioAdmin, marcarTodasPermissoes
+    prepararEdicaoUsuarioAdmin, limparFormUsuarioAdmin, marcarTodasPermissoes,
+    verificarAcessoVinculadoUI, irParaMeuPerfil, isSuperAdmin,
+    carregarVinculosAdmin, salvarVinculoAdmin, revogarVinculoAdmin
   };
 })();
