@@ -1448,9 +1448,33 @@ const PerfilUsuario = (() => {
     return msg ? `${url}?text=${encodeURIComponent(msg)}` : url;
   }
 
+  function detectarOrigemAntesPerfilPublico(anuncioOrigem) {
+    if (anuncioOrigem) return { tipo: "pagina", pagina: "vendas", label: "Voltar para a Lojinha" };
+
+    const isVis = (id) => {
+      const el = document.getElementById(id);
+      return Boolean(el && !el.classList.contains("hidden"));
+    };
+
+    if (isVis("painelAdmin")) return { tipo: "admin", label: "Voltar para o Painel" };
+    if (isVis("view-perfil")) return { tipo: "perfil", label: "Voltar para o meu perfil" };
+    if (isVis("paginaInterna")) {
+      if (isVis("view-vendas")) return { tipo: "pagina", pagina: "vendas", label: "Voltar para a Lojinha" };
+      if (isVis("view-claims")) return { tipo: "pagina", pagina: "claims", label: "Voltar para Claims" };
+      if (isVis("view-masterlist")) return { tipo: "pagina", pagina: "masterlist", label: "Voltar para a Masterlist" };
+      if (isVis("view-feedbacks")) return { tipo: "pagina", pagina: "feedbacks", label: "Voltar para Feedbacks" };
+      if (isVis("view-equipe")) return { tipo: "pagina", pagina: "equipe", label: "Voltar para Nossa equipe" };
+    }
+    return { tipo: "inicio", label: "Voltar ao início" };
+  }
+
   async function abrirPerfilPublico(userId, handle, anuncioOrigem = null) {
     SoundFX.play("click");
-    pubEstado = { perfil: null, anuncioOrigem: anuncioOrigem || null, outrosAnuncios: [] };
+    const origemVoltar = detectarOrigemAntesPerfilPublico(anuncioOrigem);
+    pubEstado = { perfil: null, anuncioOrigem: anuncioOrigem || null, outrosAnuncios: [], origemVoltar };
+
+    const labelVoltar = document.getElementById("pfPubBtnVoltarLabel");
+    if (labelVoltar) labelVoltar.textContent = origemVoltar.label;
 
     ["heroSection", "estadoInicial", "paginaInterna", "painelAdmin", "view-perfil", "barraVoltarResultados", "painelResumo", "paginacaoContainer", "loading"]
       .forEach(id => document.getElementById(id)?.classList.add("hidden"));
@@ -1501,8 +1525,16 @@ const PerfilUsuario = (() => {
     SoundFX.play("back");
     const secPub = document.getElementById("view-perfil-publico");
     if (secPub) secPub.classList.add("hidden");
-    if (typeof abrirPaginaInterna === "function") {
-      abrirPaginaInterna("vendas");
+
+    const orig = pubEstado && pubEstado.origemVoltar ? pubEstado.origemVoltar : { tipo: "inicio" };
+    if (orig.tipo === "pagina" && orig.pagina && typeof abrirPaginaInterna === "function") {
+      abrirPaginaInterna(orig.pagina);
+    } else if (orig.tipo === "perfil" && typeof BigHugAuth !== "undefined" && typeof BigHugAuth.acessarPerfil === "function") {
+      BigHugAuth.acessarPerfil();
+    } else if (orig.tipo === "admin" && typeof AdminPanel !== "undefined" && typeof AdminPanel.abrir === "function") {
+      AdminPanel.abrir();
+    } else if (typeof voltarParaInicio === "function") {
+      voltarParaInicio();
     }
   }
 
