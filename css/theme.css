@@ -651,3 +651,61 @@ html[data-site-theme="dark"] .ceg-card .detalhes-inner .bg-soft-yellow-soft\/90:
   background-color: var(--dk-surface-2) !important;
   border-color: var(--dk-yellow) !important;
 }
+
+/* ==========================================
+   PERFIL PÚBLICO (#view-perfil-publico) — MODO ESCURO
+   ========================================== */
+html[data-site-theme="dark"] #view-perfil-publico {
+  --pf-accent: #E87EA1;
+  --pf-accent-hover: #F08EB0;
+  --pf-accent-deep: #F7AFC7;
+  --pf-soft: #33202E;
+  --pf-surface: #201A26;
+  --pf-surface-alt: #282030;
+  --pf-border: #3A2F46;
+  --pf-border-strong: #544263;
+  --pf-ink: #F5EEF2;
+  --pf-muted: #BFB2C2;
+  --pf-faint: #8F8096;
+  --pf-banner-bg: #2B1F30;
+}
+
+html[data-site-theme="dark"] #view-perfil-publico[data-theme="lilac"] {
+  --pf-accent: #AD8EF2;
+  --pf-accent-hover: #BE9FF8;
+  --pf-accent-deep: #D2C2FA;
+  --pf-soft: #2B223D;
+  --pf-border: #3E3357;
+  --pf-border-strong: #59487C;
+  --pf-banner-bg: #28203B;
+}
+
+html[data-site-theme="dark"] #view-perfil-publico[data-theme="blue"] {
+  --pf-accent: #78B6EC;
+  --pf-accent-hover: #8DC4F4;
+  --pf-accent-deep: #AED8FA;
+  --pf-soft: #1E2A3A;
+  --pf-border: #31445C;
+  --pf-border-strong: #466184;
+  --pf-banner-bg: #1D2838;
+}
+
+html[data-site-theme="dark"] #view-perfil-publico[data-theme="mint"] {
+  --pf-accent: #52C99D;
+  --pf-accent-hover: #67D6AD;
+  --pf-accent-deep: #92E6C7;
+  --pf-soft: #1C312B;
+  --pf-border: #2D4E44;
+  --pf-border-strong: #3F6E60;
+  --pf-banner-bg: #1B2E29;
+}
+
+html[data-site-theme="dark"] #view-perfil-publico[data-theme="yellow"] {
+  --pf-accent: #EAB454;
+  --pf-accent-hover: #F2C26B;
+  --pf-accent-deep: #F7D490;
+  --pf-soft: #332A1D;
+  --pf-border: #524229;
+  --pf-border-strong: #735C38;
+  --pf-banner-bg: #30271B;
+}
