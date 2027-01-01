@@ -446,7 +446,7 @@ const VendasPublico = (() => {
                 <h3 class="font-display text-[15px] sm:text-base font-semibold text-soft-ink leading-snug break-words" title="${escaparHtml(anuncio.cegNome)}">
                   ${escaparHtml(anuncio.cegNome || "CEG")}
                 </h3>
-                ${anuncio.item ? `<p class="text-xs sm:text-[13px] font-bold text-soft-muted leading-snug break-words">${escaparHtml(anuncio.item)}</p>` : ``}
+                ${anuncio.item ? `<p class="text-xs sm:text-[13px] font-bold text-soft-muted leading-snug break-words">Item: <span class="text-soft-ink">${escaparHtml(anuncio.item)}</span></p>` : ``}
                 ${anuncio.descricao ? `<p class="text-xs font-medium text-soft-faint leading-relaxed break-words">${escaparHtml(anuncio.descricao)}</p>` : ``}
               </div>
             </div>
