@@ -14,6 +14,7 @@ const AdminPanel = (() => {
     "repasses-joiners", "repasses", "usuarios", "equipe", "logs", "acessos"
   ];
   let acessosStaffCache = [];
+  let contasNormaisStaffCache = [];
 
   function getPermissoesAdmin() {
     try {
@@ -2047,7 +2048,7 @@ const AdminPanel = (() => {
           if (!res.sucesso) throw new Error(res.erro || "Erro ao revogar vínculo.");
           SoundFX.play("success");
           mostrarToast("Vínculo revogado com sucesso!", "sucesso");
-          carregarVinculosAdmin();
+          carregarUsuariosAdmin();
         } catch (err) {
           SoundFX.play("error");
           mostrarToast(err.message, "erro");
@@ -2069,27 +2070,43 @@ const AdminPanel = (() => {
     });
   }
 
+  function aoSelecionarContaStaff(userId) {
+    const conta = contasNormaisStaffCache.find(c => String(c.userId) === String(userId));
+    if (!conta) return;
+    const fOrig = document.getElementById("admUsrOriginal");
+    const fLogin = document.getElementById("admUsrLogin");
+    const fNome = document.getElementById("admUsrNome");
+    // Se estiver adicionando nova staff, preenche nome e @ automaticamente
+    if (!fOrig || !fOrig.value) {
+      if (fNome && !fNome.value.trim()) fNome.value = conta.nome || "";
+      if (fLogin && !fLogin.value.trim()) fLogin.value = conta.handleOficial || "";
+    }
+  }
+
   function limparFormUsuarioAdmin() {
+    const fOrig = document.getElementById("admUsrOriginal");
     const fLogin = document.getElementById("admUsrLogin");
     const fNome = document.getElementById("admUsrNome");
     const fCargo = document.getElementById("admUsrCargo");
-    const fSenha = document.getElementById("admUsrSenha");
+    const fVinc = document.getElementById("admUsrContaVinculada");
+    if (fOrig) fOrig.value = "";
     if (fLogin) fLogin.value = "";
     if (fNome) fNome.value = "";
     if (fCargo) fCargo.value = "";
-    if (fSenha) fSenha.value = "";
-    const fVinc = document.getElementById("admUsrContaVinculada");
     if (fVinc) fVinc.value = "";
+    const btn = document.getElementById("btnAdmSalvarUsr");
+    if (btn) btn.textContent = "Adicionar à Staff";
     marcarTodasPermissoes(true);
   }
 
   function prepararEdicaoUsuarioAdmin(usuario) {
     const alvo = acessosStaffCache.find(u => String(u.usuario).toLowerCase() === String(usuario).toLowerCase());
     if (!alvo) return;
+    const fOrig = document.getElementById("admUsrOriginal");
+    if (fOrig) fOrig.value = alvo.usuario || "";
     document.getElementById("admUsrLogin").value = alvo.usuario || "";
     document.getElementById("admUsrNome").value = alvo.nome || "";
     document.getElementById("admUsrCargo").value = alvo.cargo || "Staff";
-    document.getElementById("admUsrSenha").value = "";
     const fVinc = document.getElementById("admUsrContaVinculada");
     if (fVinc) fVinc.value = (alvo.vinculoAtivo && alvo.vinculadoUserId) ? alvo.vinculadoUserId : "";
 
@@ -2098,8 +2115,10 @@ const AdminPanel = (() => {
     document.querySelectorAll('#admUsrPermsGrid input[type="checkbox"]').forEach(cb => {
       cb.checked = tudo || perms.includes(cb.value);
     });
+    const btn = document.getElementById("btnAdmSalvarUsr");
+    if (btn) btn.textContent = "Salvar Alterações";
     document.getElementById("adm-sec-acessos")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    mostrarToast(`Editando permissões de ${alvo.nome}. Deixe a senha vazia para manter a atual.`, "aviso");
+    mostrarToast(`Editando ${alvo.nome}. Altere conta, nome, @ ou permissões e clique em Salvar.`, "aviso");
   }
 
   async function carregarUsuariosAdmin() {
@@ -2112,19 +2131,17 @@ const AdminPanel = (() => {
         sessionStorage.setItem(KEY_ADMIN_SUPER, res.souSuperAdmin ? "1" : "0");
       }
 
-      const vincWrap = document.getElementById("admUsrContaVinculadaWrap");
+      const superFormWrap = document.getElementById("admUsrFormSuperWrap");
       const vincSel = document.getElementById("admUsrContaVinculada");
-      if (vincWrap && vincSel) {
-        if (isSuperAdmin()) {
-          vincWrap.classList.remove("hidden");
-          const contas = Array.isArray(res.contasNormais) ? res.contasNormais : [];
-          const valAtual = vincSel.value;
-          vincSel.innerHTML = `<option value="">Não vincular agora (usar senha separada)</option>` +
-            contas.map(c => `<option value="${escaparHtml(c.userId)}">${escaparHtml(c.nome)} (@${escaparHtml(c.handleOficial)}) — ${escaparHtml(c.userId)}</option>`).join("");
-          if (valAtual) vincSel.value = valAtual;
-        } else {
-          vincWrap.classList.add("hidden");
-        }
+      if (superFormWrap) {
+        superFormWrap.classList.toggle("hidden", !isSuperAdmin());
+      }
+      if (vincSel && isSuperAdmin()) {
+        contasNormaisStaffCache = Array.isArray(res.contasNormais) ? res.contasNormais : [];
+        const valAtual = vincSel.value;
+        vincSel.innerHTML = `<option value="">Selecione uma conta cadastrada no site...</option>` +
+          contasNormaisStaffCache.map(c => `<option value="${escaparHtml(c.userId)}">${escaparHtml(c.nome)} (@${escaparHtml(c.handleOficial)})</option>`).join("");
+        if (valAtual) vincSel.value = valAtual;
       }
 
       const lista = res.usuarios || [];
@@ -2135,46 +2152,48 @@ const AdminPanel = (() => {
         const badgesPerms = tudo
           ? `<span class="text-[10px] font-bold text-soft-mint-deep bg-soft-mint-soft border border-soft-mint-border px-2 py-0.5 rounded-full">Acesso total</span>`
           : perms.map(p => `<span class="text-[10px] font-bold text-soft-lilac-deep bg-soft-lilac-soft border border-soft-lilac-border px-2 py-0.5 rounded-full">${escaparHtml((META_ABAS[p] && META_ABAS[p].titulo) || p)}</span>`).join(" ");
-        const badgeVinc = (u.vinculoAtivo && u.vinculadoUserId)
-          ? `<span class="text-[10px] font-bold text-soft-blue-deep bg-soft-blue-soft border border-soft-blue-border px-2 py-0.5 rounded-full">Conta vinculada: @${escaparHtml(u.vinculadoHandle || u.vinculadoUserId)}</span>`
-          : `<span class="text-[10px] font-bold text-soft-faint bg-soft-bg border border-soft-border px-2 py-0.5 rounded-full">Sem vínculo (login legado)</span>`;
+        const vinculado = Boolean(u.vinculoAtivo && u.vinculadoUserId);
+        const badgeVinc = vinculado
+          ? `<span class="text-[10px] font-bold text-soft-mint-deep bg-soft-mint-soft border border-soft-mint-border px-2 py-0.5 rounded-full">Vinculada a @${escaparHtml(u.vinculadoHandle || u.vinculadoUserId)}</span>`
+          : `<span class="text-[10px] font-bold text-soft-faint bg-soft-bg border border-soft-border px-2 py-0.5 rounded-full">Sem vínculo</span>`;
         const uJs = escaparJs(u.usuario);
+        const botoesSuper = isSuperAdmin() ? `
+          <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+            <button type="button" onclick="AdminPanel.prepararEdicaoUsuarioAdmin('${uJs}')" class="adm-btn-ghost !py-1.5 !px-3 !text-[11px]">Editar</button>
+            ${vinculado ? `<button type="button" onclick="AdminPanel.revogarVinculoAdmin('${uJs}')" class="adm-btn-ghost !py-1.5 !px-3 !text-[11px]">Desvincular</button>` : ``}
+            <button type="button" onclick="AdminPanel.excluirUsuarioAdmin('${uJs}')" class="text-[11px] font-bold bg-soft-pink-soft text-soft-pink-deep px-3 py-1.5 rounded-xl cursor-pointer">Remover</button>
+          </div>` : ``;
         return `
         <div class="bg-white rounded-2xl border border-soft-border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-card">
           <div class="space-y-1.5 min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <p class="font-display text-sm font-semibold text-soft-ink">${escaparHtml(u.nome)} <span class="text-xs font-normal text-soft-faint">(@${escaparHtml(u.usuario)})</span></p>
               <span class="text-[10px] font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border px-2 py-0.5 rounded-full">${escaparHtml(u.cargo)}</span>
+              ${u.superAdmin ? `<span class="text-[10px] font-bold text-soft-yellow-deep bg-soft-yellow-soft border border-soft-yellow-border px-2 py-0.5 rounded-full">SuperAdmin</span>` : ``}
               ${badgeVinc}
             </div>
             <div class="flex flex-wrap gap-1">${badgesPerms}</div>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="AdminPanel.prepararEdicaoUsuarioAdmin('${uJs}')" class="adm-btn-ghost !py-1.5 !px-3 !text-[11px]">Editar</button>
-            <button type="button" onclick="AdminPanel.excluirUsuarioAdmin('${uJs}')" class="text-[11px] font-bold bg-soft-pink-soft text-soft-pink-deep px-3 py-1.5 rounded-xl cursor-pointer">Remover</button>
-          </div>
+          ${botoesSuper}
         </div>`;
       }).join("");
-
-      if (isSuperAdmin()) {
-        carregarVinculosAdmin();
-      } else {
-        document.getElementById("admVinculosSuperBox")?.classList.add("hidden");
-      }
     } catch (err) {
       box.innerHTML = `<div class="p-6 text-center text-xs font-bold text-soft-pink-deep">Erro: ${err.message}</div>`;
     }
   }
 
   async function salvarUsuarioAdmin() {
-    const usuario = (document.getElementById("admUsrLogin").value || "").trim();
-    const nome = (document.getElementById("admUsrNome").value || "").trim();
-    const cargo = (document.getElementById("admUsrCargo").value || "").trim() || "Staff";
-    const senha = document.getElementById("admUsrSenha").value || "";
+    const usuarioOriginal = (document.getElementById("admUsrOriginal")?.value || "").trim();
+    const usuario = (document.getElementById("admUsrLogin")?.value || "").trim();
+    const nome = (document.getElementById("admUsrNome")?.value || "").trim();
+    const cargo = (document.getElementById("admUsrCargo")?.value || "").trim() || "Staff";
     const vinculadoUserId = (document.getElementById("admUsrContaVinculada")?.value || "").trim();
     const btn = document.getElementById("btnAdmSalvarUsr");
 
-    if (!usuario) { mostrarToast("Informe o usuário.", "aviso"); return; }
+    if (!usuarioOriginal && !vinculadoUserId) {
+      mostrarToast("Selecione uma conta cadastrada no site para adicionar à staff.", "aviso");
+      return;
+    }
 
     const marcadas = Array.from(document.querySelectorAll('#admUsrPermsGrid input[type="checkbox"]:checked')).map(cb => cb.value);
     if (marcadas.length === 0) {
@@ -2189,19 +2208,24 @@ const AdminPanel = (() => {
       const res = await postApi(API_URL_INTER, {
         action: "adminSalvarUsuario",
         token: getTokenInter(),
-        usuario, nome: nome || usuario, cargo, senha, permissoes, vinculadoUserId
+        usuarioOriginal,
+        usuario,
+        nome,
+        cargo,
+        permissoes,
+        vinculadoUserId
       });
       if (!res.sucesso) throw new Error(res.erro);
       limparFormUsuarioAdmin();
       SoundFX.play("success");
-      mostrarToast("Acesso e permissões salvos com sucesso!", "sucesso");
+      mostrarToast("Acesso da staff salvo com sucesso!", "sucesso");
       carregarUsuariosAdmin();
     } catch (err) {
       SoundFX.play("error");
       mostrarToast("Erro: " + err.message, "erro");
     } finally {
       btn.disabled = false;
-      btn.textContent = "Salvar Acesso";
+      btn.textContent = usuarioOriginal ? "Salvar Alterações" : "Adicionar à Staff";
     }
   }
 
@@ -2640,6 +2664,6 @@ const AdminPanel = (() => {
     carregarUsuariosAdmin, salvarUsuarioAdmin, excluirUsuarioAdmin,
     prepararEdicaoUsuarioAdmin, limparFormUsuarioAdmin, marcarTodasPermissoes,
     verificarAcessoVinculadoUI, irParaMeuPerfil, isSuperAdmin,
-    carregarVinculosAdmin, salvarVinculoAdmin, revogarVinculoAdmin
+    aoSelecionarContaStaff, revogarVinculoAdmin
   };
 })();
