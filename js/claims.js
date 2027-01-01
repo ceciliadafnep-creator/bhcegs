@@ -385,7 +385,7 @@ const ClaimsPublico = (() => {
           <div class="p-5 flex-1 flex flex-col justify-between gap-3.5 min-w-0">
             <div class="space-y-1.5">
               <h3 class="font-display text-base sm:text-lg font-semibold text-soft-ink leading-snug break-words">${escaparHtml(s.nome)}</h3>
-              ${qtdNums > 0 ? `<p class="text-[11px] font-bold text-soft-lilac-deep">${qtdNums} ${qtdNums === 1 ? "número disponível" : "números disponíveis"}</p>` : ``}
+              ${qtdNums > 0 ? `<p class="text-[11px] font-bold text-soft-lilac-deep">${qtdNums} ${qtdNums === 1 ? "número disponível" : "números disponíveis"}${s.vagasExtrasTexto ? ` · Repetidos: ${escaparHtml(s.vagasExtrasTexto)}` : ""}</p>` : ``}
               ${s.descricao ? `<p class="text-xs text-soft-muted leading-relaxed line-clamp-2 whitespace-pre-wrap">${escaparHtml(s.descricao)}</p>` : ``}
               <p class="text-[11px] font-semibold text-soft-faint">Abertura: <strong class="text-soft-ink">${escaparHtml(s.aberturaTexto)}</strong> (Brasília)</p>
               ${st === "Agendado" ? `
@@ -550,6 +550,7 @@ const ClaimsPublico = (() => {
             <div class="flex items-center gap-2 flex-wrap">
               <span data-claim-badge="${s.setId}">${badgeStatusSet(st)}</span>
               ${qtdNums > 0 ? `<span class="text-[10px] font-bold text-soft-lilac-deep bg-soft-lilac-soft border border-soft-lilac-border px-2.5 py-0.5 rounded-full">${qtdNums} ${qtdNums === 1 ? "número disponível" : "números disponíveis"}</span>` : ``}
+              ${s.vagasExtrasTexto ? `<span class="text-[10px] font-bold text-soft-blue-deep bg-soft-blue-soft border border-soft-blue-border px-2.5 py-0.5 rounded-full">Repetidos: ${escaparHtml(s.vagasExtrasTexto)}</span>` : ``}
               <span class="text-[11px] font-semibold text-soft-faint">Abertura: ${escaparHtml(s.aberturaTexto)} (Brasília)</span>
             </div>
             <h2 class="font-display text-xl sm:text-2xl font-semibold text-soft-ink leading-tight break-words">${escaparHtml(s.nome)}</h2>
