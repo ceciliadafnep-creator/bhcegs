@@ -1428,6 +1428,247 @@ const PerfilUsuario = (() => {
     }
   }
 
+
+  /* ==========================================
+     PERFIL PÚBLICO DE OUTROS USUÁRIOS (LOJINHA -> REPASSES DE JOINERS)
+     - Acessível sem exigir login
+     - Exibe somente dados públicos (whitelist do backend)
+     - Botão Chamar no WhatsApp usa link validado do backend (sem expor telefone cru)
+     - Seção "Repasses anunciados" lista outros anúncios ativos sem repetir o de origem
+     ========================================== */
+  let pubEstado = {
+    perfil: null,
+    anuncioOrigem: null,
+    outrosAnuncios: []
+  };
+
+  function anexarMsgWppPublico(baseUrl, msg) {
+    const url = String(baseUrl || "").trim();
+    if (!/^https:\/\/wa\.me\/\d{10,15}$/.test(url)) return "";
+    return msg ? `${url}?text=${encodeURIComponent(msg)}` : url;
+  }
+
+  async function abrirPerfilPublico(userId, handle, anuncioOrigem = null) {
+    SoundFX.play("click");
+    pubEstado = { perfil: null, anuncioOrigem: anuncioOrigem || null, outrosAnuncios: [] };
+
+    ["heroSection", "estadoInicial", "paginaInterna", "painelAdmin", "view-perfil", "barraVoltarResultados", "painelResumo", "paginacaoContainer", "loading"]
+      .forEach(id => document.getElementById(id)?.classList.add("hidden"));
+    document.body.classList.remove("perfil-mode");
+
+    const secPub = document.getElementById("view-perfil-publico");
+    const loadingEl = document.getElementById("pfPubLoading");
+    const erroEl = document.getElementById("pfPubErro");
+    const corpoEl = document.getElementById("pfPubCorpo");
+
+    if (secPub) secPub.classList.remove("hidden", "is-leaving");
+    if (loadingEl) loadingEl.classList.remove("hidden");
+    if (erroEl) erroEl.classList.add("hidden");
+    if (corpoEl) corpoEl.classList.add("hidden");
+
+    window.scrollTo({ top: 0, behavior: prefereMovimentoReduzido() ? "auto" : "smooth" });
+
+    try {
+      const qs = userId
+        ? `userId=${encodeURIComponent(userId)}`
+        : `handle=${encodeURIComponent(handle || "")}`;
+      const res = await fetch(`${API_URL_INTER}?action=perfilPublicoUsuario&${qs}&t=${Date.now()}`)
+        .then(r => r.json());
+
+      if (loadingEl) loadingEl.classList.add("hidden");
+
+      if (!res || !res.sucesso || !res.perfilPublico) {
+        if (erroEl) {
+          erroEl.textContent = (res && res.erro) ? res.erro : "Não foi possível carregar este perfil público.";
+          erroEl.classList.remove("hidden");
+        }
+        return;
+      }
+
+      pubEstado.perfil = res.perfilPublico;
+      renderizarPerfilPublico();
+      if (corpoEl) corpoEl.classList.remove("hidden");
+    } catch (err) {
+      if (loadingEl) loadingEl.classList.add("hidden");
+      if (erroEl) {
+        erroEl.textContent = "Erro ao carregar o perfil público. Tente novamente em instantes.";
+        erroEl.classList.remove("hidden");
+      }
+    }
+  }
+
+  function fecharPerfilPublico() {
+    SoundFX.play("back");
+    const secPub = document.getElementById("view-perfil-publico");
+    if (secPub) secPub.classList.add("hidden");
+    if (typeof abrirPaginaInterna === "function") {
+      abrirPaginaInterna("vendas");
+    }
+  }
+
+  function abrirFotoRepassePublico(idx, imgEl) {
+    const lista = pubEstado.outrosAnuncios || [];
+    const lb = lista.map(it => ({
+      url: it.fotoUrl,
+      nome: `${it.cegNome}${it.item ? " — " + it.item : ""}${it.valor ? " (" + it.valor + ")" : ""}`
+    }));
+    if (typeof abrirLightbox === "function" && lb[idx]) {
+      abrirLightbox(lb, idx, imgEl);
+    }
+  }
+
+  function renderizarPerfilPublico() {
+    const p = pubEstado.perfil;
+    if (!p) return;
+
+    const secPub = document.getElementById("view-perfil-publico");
+    const tema = (p.perfil && p.perfil.temaCor) || "pink";
+    if (secPub) secPub.setAttribute("data-theme", tema);
+
+    const bannerEl = document.getElementById("pfPubBannerBg");
+    if (bannerEl) {
+      const bUrl = (p.perfil && p.perfil.bannerUrl) || "";
+      let imgEl = bannerEl.querySelector("img.pf-banner-img");
+      if (bUrl) {
+        if (!imgEl) {
+          imgEl = document.createElement("img");
+          imgEl.className = "pf-banner-img";
+          imgEl.alt = "Banner do perfil";
+          bannerEl.insertBefore(imgEl, bannerEl.firstChild);
+        }
+        imgEl.src = bUrl;
+      } else if (imgEl) {
+        imgEl.remove();
+      }
+    }
+
+    const avatarEl = document.getElementById("pfPubAvatarBox");
+    if (avatarEl) {
+      const aUrl = p.perfil && p.perfil.avatarUrl;
+      if (aUrl) {
+        avatarEl.innerHTML = `<img src="${escaparHtml(aUrl)}" alt="${escaparHtml(p.nome)}" class="w-full h-full object-cover">`;
+      } else {
+        avatarEl.innerHTML = `<span class="font-display text-3xl font-semibold" style="color:var(--pf-accent-deep)">${escaparHtml(obterIniciais(p.nome))}</span>`;
+      }
+    }
+
+    const nomeEl = document.getElementById("pfPubNome");
+    const handleEl = document.getElementById("pfPubHandle");
+    const bioEl = document.getElementById("pfPubBio");
+    const sinceWrap = document.getElementById("pfPubSinceWrap");
+    const sinceTxt = document.getElementById("pfPubSinceTexto");
+    const wppBtn = document.getElementById("pfPubBtnWhatsapp");
+
+    if (nomeEl) nomeEl.textContent = p.nome || "Minihug";
+    if (handleEl) handleEl.textContent = "@" + (p.handleOficial || "");
+    if (bioEl) {
+      const bio = String((p.perfil && p.perfil.bio) || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
+      bioEl.style.whiteSpace = "pre-wrap";
+      bioEl.style.wordBreak = "break-word";
+      if (bio) {
+        bioEl.innerHTML = escaparHtml(bio).replace(/\n/g, "<br>");
+        bioEl.classList.remove("italic");
+        bioEl.style.opacity = "1";
+      } else {
+        bioEl.textContent = "Este perfil ainda não adicionou uma biografia.";
+        bioEl.classList.add("italic");
+        bioEl.style.opacity = "0.65";
+      }
+    }
+
+    const dataEntradaFmt = formatarDataEntradaExtenso(p.primeiroLoginEm);
+    if (sinceWrap && sinceTxt) {
+      if (dataEntradaFmt) {
+        sinceTxt.textContent = `Na BigHug desde ${dataEntradaFmt}`;
+        sinceWrap.classList.remove("hidden");
+      } else {
+        sinceWrap.classList.add("hidden");
+      }
+    }
+
+    if (wppBtn) {
+      const orig = pubEstado.anuncioOrigem;
+      const msg = orig
+        ? `Olá, ${p.nome || ""}! Vi seu anúncio de repasse do item "${orig.item || ""}" da CEG "${orig.cegNome || ""}" na Lojinha da BigHug e tenho interesse!`
+        : `Olá, ${p.nome || ""}! Vi seu perfil na Lojinha da BigHug e gostaria de conversar sobre seus repasses.`;
+      const href = anexarMsgWppPublico(p.contatoWhatsappUrl, msg);
+      if (href) {
+        wppBtn.href = href;
+        wppBtn.classList.remove("hidden");
+      } else {
+        wppBtn.classList.add("hidden");
+      }
+    }
+
+    // Seção "Repasses anunciados": filtra fora o anúncio de origem para não repetir
+    const origemId = pubEstado.anuncioOrigem ? String(pubEstado.anuncioOrigem.id || "") : "";
+    const ativos = Array.isArray(p.repassesAtivos) ? p.repassesAtivos : [];
+    const outros = origemId ? ativos.filter(a => String(a.id || "") !== origemId) : ativos;
+    pubEstado.outrosAnuncios = outros;
+
+    const countEl = document.getElementById("pfPubRepassesCount");
+    const gridEl = document.getElementById("pfPubListaRepasses");
+    if (countEl) countEl.textContent = String(outros.length);
+    if (!gridEl) return;
+
+    if (outros.length === 0) {
+      gridEl.innerHTML = `
+        <div class="col-span-full pf-card text-center py-8 space-y-1.5">
+          <p class="font-display text-base font-semibold text-soft-ink">Nenhum outro repasse disponível</p>
+          <p class="text-xs text-soft-muted">No momento não existem outros repasses ativos anunciados por ${escaparHtml(p.nome || "este perfil")}.</p>
+        </div>`;
+      return;
+    }
+
+    gridEl.innerHTML = outros.map((an, idx) => {
+      const ehInter = an.cegTipo === "inter";
+      const badgeTipo = ehInter
+        ? `<span class="text-[10px] font-bold text-soft-lilac-deep bg-soft-lilac-soft border border-soft-lilac-border px-2.5 py-0.5 rounded-full shrink-0">Inter</span>`
+        : `<span class="text-[10px] font-bold text-soft-blue-deep bg-soft-blue-soft border border-soft-blue-border px-2.5 py-0.5 rounded-full shrink-0">Nacional</span>`;
+
+      const msgItem = `Olá, ${p.nome || ""}! Vi no seu perfil da BigHug o repasse do item "${an.item || ""}" da CEG "${an.cegNome || ""}"${an.valor ? ` (${an.valor})` : ""} e tenho interesse!`;
+      const linkItemWpp = anexarMsgWppPublico(p.contatoWhatsappUrl, msgItem);
+
+      return `
+        <article class="rj-modern-card bg-white rounded-[24px] border border-soft-border shadow-card overflow-hidden flex flex-col sm:flex-row min-w-0">
+          <div class="relative sm:w-36 shrink-0 bg-soft-bg/80 p-2 flex items-center justify-center group">
+            ${an.fotoUrl ? `
+              <button
+                type="button"
+                onclick="PerfilUsuario.abrirFotoRepassePublico(${idx}, this.querySelector('img'))"
+                aria-label="Ampliar foto do item"
+                class="w-full h-36 sm:h-full min-h-[128px] flex items-center justify-center cursor-zoom-in overflow-hidden rounded-xl">
+                <img
+                  src="${escaparHtml(an.fotoUrl)}"
+                  alt="${escaparHtml(an.item || an.cegNome)}"
+                  loading="lazy"
+                  class="max-w-full max-h-full w-auto h-auto object-contain rounded-xl transition-transform duration-300 group-hover:scale-[1.04]">
+              </button>` : `
+              <div class="w-full h-32 sm:h-full rounded-xl bg-soft-pink-soft/60 border border-soft-pink-border flex items-center justify-center text-xs font-bold text-soft-pink-deep">Sem foto</div>`}
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between gap-2.5 min-w-0">
+            <div class="space-y-1.5 min-w-0">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                ${badgeTipo}
+                ${an.valor ? `<span class="font-display text-sm font-semibold text-soft-pink-deep tabular-nums">${escaparHtml(an.valor)}</span>` : ``}
+              </div>
+              <h4 class="font-display text-sm font-semibold text-soft-ink leading-snug break-words">${escaparHtml(an.item || "Item anunciado")}</h4>
+              <p class="text-xs font-semibold text-soft-muted truncate" title="${escaparHtml(an.cegNome)}">CEG: <span class="text-soft-ink">${escaparHtml(an.cegNome)}</span></p>
+            </div>
+            <div class="pt-2 border-t border-soft-divider flex items-center justify-between gap-2">
+              <button type="button" onclick="PerfilUsuario.abrirFotoRepassePublico(${idx}, null)" class="text-[11px] font-bold text-soft-pink-deep hover:underline cursor-pointer">
+                Ver foto
+              </button>
+              ${linkItemWpp ? `
+                <a href="${linkItemWpp}" target="_blank" rel="noopener noreferrer" onclick="SoundFX.play('click')" class="text-[11px] font-bold text-soft-mint-deep bg-soft-mint-soft border border-soft-mint-border px-3 py-1 rounded-full">
+                  Tenho interesse
+                </a>` : ``}
+            </div>
+          </div>
+        </article>`;
+    }).join("");
+  }
+
   return {
     abrir,
     fecharSeAberto,
@@ -1454,6 +1695,9 @@ const PerfilUsuario = (() => {
     alternarItemRepasse,
     avancarResumoRepasse,
     voltarEdicaoRepasse,
-    confirmarEnvioRepasse
+    confirmarEnvioRepasse,
+    abrirPerfilPublico,
+    fecharPerfilPublico,
+    abrirFotoRepassePublico
   };
 })();
