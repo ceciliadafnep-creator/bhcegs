@@ -297,38 +297,38 @@
         </span>
       </button>
 
-      <!-- NOSSA EQUIPE, FEEDBACKS E MASTERLIST -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- CLAIM, FEEDBACKS, MASTERLIST E NOSSA EQUIPE -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
+        <!-- 1. CLAIM -->
         <button
           type="button"
           data-ripple
-          onclick="abrirPaginaInterna('equipe')"
-          style="--delay: 570ms;"
-          class="welcome-card-anim btn-interactive group text-left bg-white hover:bg-soft-mint-soft/40 rounded-3xl border border-soft-border hover:border-soft-mint-border p-5 flex items-start gap-3.5 shadow-card hover:shadow-card-hover cursor-pointer">
-          <div class="w-11 h-11 rounded-2xl bg-soft-mint-soft border border-soft-mint-border flex items-center justify-center shrink-0 icon-nudge">
+          onclick="abrirPaginaInterna('claims')"
+          style="--delay: 500ms;"
+          class="welcome-card-anim btn-interactive group text-left bg-gradient-to-br from-white via-white to-soft-pink-soft/75 hover:to-soft-pink-soft rounded-3xl border border-soft-pink-border hover:border-soft-pink p-5 flex items-start gap-3.5 shadow-card hover:shadow-card-hover cursor-pointer">
+          <div class="w-11 h-11 rounded-2xl bg-soft-pink-soft border border-soft-pink-border flex items-center justify-center shrink-0 icon-nudge">
             <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none">
-              <circle cx="11" cy="10.5" r="3.4" fill="#CAF2E0" stroke="#7A4E63" stroke-width="1.5"/>
-              <path d="M5.5 21.5C5.5 18.2 8 16 11 16C14 16 16.5 18.2 16.5 21.5" fill="#CFE2F3" stroke="#7A4E63" stroke-width="1.5" stroke-linecap="round"/>
-              <circle cx="18.2" cy="11.5" r="2.7" fill="#FFF2CC" stroke="#7A4E63" stroke-width="1.4"/>
-              <path d="M16.5 16.4C17.1 16.1 17.7 16 18.4 16C20.7 16 22.5 17.8 22.5 20.5" stroke="#7A4E63" stroke-width="1.4" stroke-linecap="round"/>
-              <path d="M20.8 7.8C20.8 7.8 18.8 6.5 18.8 5.2C18.8 4.6 19.3 4.2 19.9 4.2C20.3 4.2 20.6 4.4 20.8 4.7C21 4.4 21.3 4.2 21.7 4.2C22.3 4.2 22.8 4.6 22.8 5.2C22.8 6.5 20.8 7.8 20.8 7.8Z" fill="#F27BA0"/>
+              <rect x="5" y="4.5" width="18" height="19" rx="4" fill="#FFC4CF" stroke="#7A4E63" stroke-width="1.5"/>
+              <path d="M9.5 11.5L12.5 14.5L18.5 8.5" stroke="#7A4E63" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M9.5 18.5H18.5" stroke="#7A4E63" stroke-width="1.6" stroke-linecap="round"/>
             </svg>
           </div>
           <div class="flex-1 min-w-0">
             <div class="flex items-center justify-between gap-2">
-              <h2 class="font-display text-[15px] font-semibold text-soft-ink group-hover:text-soft-mint-deep transition-colors">Nossa equipe</h2>
-              <svg class="w-4 h-4 text-soft-faint group-hover:text-soft-mint-deep transition-all group-hover:translate-x-0.5 shrink-0" viewBox="0 0 20 20" fill="none"><path d="M5 10H15M15 10L10.5 5.5M15 10L10.5 14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <h2 class="font-display text-[15px] font-semibold text-soft-ink group-hover:text-soft-pink-deep transition-colors">Claim</h2>
+              <svg class="w-4 h-4 text-soft-pink group-hover:text-soft-pink-deep transition-all group-hover:translate-x-0.5 shrink-0" viewBox="0 0 20 20" fill="none"><path d="M5 10H15M15 10L10.5 5.5M15 10L10.5 14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </div>
-            <p class="text-xs text-soft-muted mt-1 leading-relaxed">Conheça as pessoas que cuidam da BigHug e das suas caixinhas.</p>
+            <p class="text-xs text-soft-muted mt-1 leading-relaxed">Veja os sets programados e envie sua claim no horário de abertura.</p>
           </div>
         </button>
 
+        <!-- 2. FEEDBACKS -->
         <button
           type="button"
           data-ripple
           onclick="abrirPaginaInterna('feedbacks')"
-          style="--delay: 640ms;"
+          style="--delay: 570ms;"
           class="welcome-card-anim btn-interactive group text-left bg-white hover:bg-soft-yellow-soft/60 rounded-3xl border border-soft-border hover:border-soft-yellow-border p-5 flex items-start gap-3.5 shadow-card hover:shadow-card-hover cursor-pointer">
           <div class="w-11 h-11 rounded-2xl bg-soft-yellow-soft border border-soft-yellow-border flex items-center justify-center shrink-0 icon-nudge">
             <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none">
@@ -346,11 +346,12 @@
           </div>
         </button>
 
+        <!-- 3. MASTERLIST -->
         <button
           type="button"
           data-ripple
           onclick="abrirPaginaInterna('masterlist')"
-          style="--delay: 710ms;"
+          style="--delay: 640ms;"
           class="welcome-card-anim ml-home-card btn-interactive group text-left bg-gradient-to-br from-white via-white to-soft-lilac-soft/65 hover:to-soft-lilac-soft rounded-3xl border border-soft-lilac-border hover:border-soft-lilac p-5 flex items-start gap-3.5 shadow-card hover:shadow-card-hover cursor-pointer">
           <div class="w-11 h-11 rounded-2xl bg-soft-lilac-soft border border-soft-lilac-border flex items-center justify-center shrink-0 icon-nudge">
             <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none">
@@ -365,6 +366,31 @@
               <svg class="w-4 h-4 text-soft-lilac group-hover:text-soft-lilac-deep transition-all group-hover:translate-x-0.5 shrink-0" viewBox="0 0 20 20" fill="none"><path d="M5 10H15M15 10L10.5 5.5M15 10L10.5 14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </div>
             <p class="text-xs text-soft-muted mt-1 leading-relaxed">Consulte todas as CEGs nacionais e internacionais em um só lugar.</p>
+          </div>
+        </button>
+
+        <!-- 4. NOSSA EQUIPE -->
+        <button
+          type="button"
+          data-ripple
+          onclick="abrirPaginaInterna('equipe')"
+          style="--delay: 710ms;"
+          class="welcome-card-anim btn-interactive group text-left bg-white hover:bg-soft-mint-soft/40 rounded-3xl border border-soft-border hover:border-soft-mint-border p-5 flex items-start gap-3.5 shadow-card hover:shadow-card-hover cursor-pointer">
+          <div class="w-11 h-11 rounded-2xl bg-soft-mint-soft border border-soft-mint-border flex items-center justify-center shrink-0 icon-nudge">
+            <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none">
+              <circle cx="11" cy="10.5" r="3.4" fill="#CAF2E0" stroke="#7A4E63" stroke-width="1.5"/>
+              <path d="M5.5 21.5C5.5 18.2 8 16 11 16C14 16 16.5 18.2 16.5 21.5" fill="#CFE2F3" stroke="#7A4E63" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="18.2" cy="11.5" r="2.7" fill="#FFF2CC" stroke="#7A4E63" stroke-width="1.4"/>
+              <path d="M16.5 16.4C17.1 16.1 17.7 16 18.4 16C20.7 16 22.5 17.8 22.5 20.5" stroke="#7A4E63" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M20.8 7.8C20.8 7.8 18.8 6.5 18.8 5.2C18.8 4.6 19.3 4.2 19.9 4.2C20.3 4.2 20.6 4.4 20.8 4.7C21 4.4 21.3 4.2 21.7 4.2C22.3 4.2 22.8 4.6 22.8 5.2C22.8 6.5 20.8 7.8 20.8 7.8Z" fill="#F27BA0"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-display text-[15px] font-semibold text-soft-ink group-hover:text-soft-mint-deep transition-colors">Nossa equipe</h2>
+              <svg class="w-4 h-4 text-soft-faint group-hover:text-soft-mint-deep transition-all group-hover:translate-x-0.5 shrink-0" viewBox="0 0 20 20" fill="none"><path d="M5 10H15M15 10L10.5 5.5M15 10L10.5 14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <p class="text-xs text-soft-muted mt-1 leading-relaxed">Conheça as pessoas que cuidam da BigHug e das suas caixinhas.</p>
           </div>
         </button>
       </div>
@@ -464,6 +490,50 @@
 
        <!-- GRADE DE ANÚNCIOS -->
         <div id="listaItensVenda" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4"></div>
+      </div>
+
+
+      <!-- VIEW 1: CLAIMS (SETS PROGRAMADOS + ENVIO POR ORDEM DE CHEGADA) -->
+      <div id="view-claims" class="hidden space-y-5">
+        <div class="ceg-card-enter bg-white rounded-[28px] border border-soft-border shadow-card p-6 md:p-8 relative overflow-hidden" style="--delay: 0ms;">
+          <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-soft-pink-pastel via-soft-lilac-pastel to-soft-blue-pastel"></div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-soft-pink-soft border border-soft-pink-border flex items-center justify-center shrink-0">
+                <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none">
+                  <rect x="5" y="4.5" width="18" height="19" rx="4" fill="#FFC4CF" stroke="#7A4E63" stroke-width="1.5"/>
+                  <path d="M9.5 11.5L12.5 14.5L18.5 8.5" stroke="#7A4E63" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M9.5 18.5H18.5" stroke="#7A4E63" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div>
+                <span class="inline-block text-[11px] font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border px-3 py-0.5 rounded-full mb-1">Ordem de Chegada</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-semibold text-soft-ink">Claims BigHug</h2>
+                <p class="text-sm text-soft-muted mt-0.5">Acompanhe os sets programados e envie sua solicitação assim que abrir.</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-ripple
+              onclick="ClaimsPublico.carregarSets()"
+              class="btn-interactive self-start sm:self-center text-xs font-bold text-soft-blue-deep bg-soft-blue-soft hover:bg-soft-blue-pastel/60 border border-soft-blue-border px-4 py-2 rounded-full cursor-pointer shrink-0">
+              Atualizar
+            </button>
+          </div>
+        </div>
+
+        <div id="claimsListaSets" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <div id="claimsDetalheWrap" class="hidden space-y-4">
+          <button
+            type="button"
+            data-ripple
+            onclick="ClaimsPublico.voltarParaLista()"
+            class="btn-interactive inline-flex items-center gap-1.5 text-xs font-bold text-soft-pink-deep bg-soft-pink-soft hover:bg-soft-pink-pastel/50 border border-soft-pink-border px-4 py-2 rounded-full cursor-pointer">
+            <span>← Ver todos os sets</span>
+          </button>
+          <div id="claimsDetalheCorpo"></div>
+        </div>
       </div>
 
       <!-- VIEW 2: NOSSA EQUIPE (DINÂMICA) -->
@@ -630,6 +700,7 @@
             <span class="adm-nav-label">Operação &amp; CEGs</span>
             <button type="button" id="adm-tab-consultar" onclick="AdminPanel.trocarAba('consultar')" class="adm-nav-btn">Consultar @</button>
             <button type="button" id="adm-tab-masterlist" onclick="AdminPanel.trocarAba('masterlist')" class="adm-nav-btn">Masterlist</button>
+            <button type="button" id="adm-tab-claims" onclick="AdminPanel.trocarAba('claims')" class="adm-nav-btn">Claims</button>
             <button type="button" id="adm-tab-sobras" onclick="AdminPanel.trocarAba('sobras')" class="adm-nav-btn">Sobras de CEGs</button>
             <button type="button" id="adm-tab-repasses-joiners" onclick="AdminPanel.trocarAba('repasses-joiners')" class="adm-nav-btn">Lojinha Bighug - Joiners</button>
             <button type="button" id="adm-tab-repasses" onclick="AdminPanel.trocarAba('repasses')" class="adm-nav-btn">Repasses</button>
@@ -676,6 +747,7 @@
               <optgroup label="Operação &amp; CEGs">
                 <option value="consultar">Consultar @</option>
                 <option value="masterlist">Masterlist</option>
+                <option value="claims">Claims</option>
                 <option value="sobras">Sobras de CEGs</option>
                 <option value="repasses-joiners">Lojinha Bighug - Joiners</option>
                 <option value="repasses">Repasses</option>
@@ -883,6 +955,88 @@
         </div>
       </div>
 
+
+      <!-- ABA CLAIMS (ADMIN) -->
+      <div id="adm-sec-claims" class="hidden space-y-5">
+        <form id="admClaimFormCard" onsubmit="AdminClaims.salvarSet(event)" class="adm-card space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display text-base font-semibold text-soft-ink">Cadastrar / Editar Set de Claim</h3>
+              <p class="text-[11px] text-soft-muted">Defina data e horário exato de abertura (horário de Brasília).</p>
+            </div>
+            <button type="button" onclick="AdminClaims.limparFormSet()" class="adm-btn-ghost !py-1.5 !px-3 !text-[11px]">Novo set</button>
+          </div>
+
+          <input type="hidden" id="admClaimSetId">
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label for="admClaimNome" class="block text-[11px] font-bold text-soft-ink mb-1">Nome do set / CEG *</label>
+              <input type="text" id="admClaimNome" required placeholder="Ex: Stray Kids — ATE POB Set" class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+            </div>
+            <div>
+              <label for="admClaimData" class="block text-[11px] font-bold text-soft-ink mb-1">Data de abertura *</label>
+              <input type="date" id="admClaimData" required class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="admClaimHora" class="block text-[11px] font-bold text-soft-ink mb-1">Horário (Brasília) *</label>
+                <input type="time" id="admClaimHora" value="19:00" required class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+              </div>
+              <div>
+                <label for="admClaimStatus" class="block text-[11px] font-bold text-soft-ink mb-1">Status</label>
+                <select id="admClaimStatus" class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2.5 text-xs font-bold text-soft-ink">
+                  <option value="Agendado">Agendado</option>
+                  <option value="Aberto">Aberto</option>
+                  <option value="Encerrado">Encerrado</option>
+                  <option value="Cancelado">Cancelado</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="admClaimDesc" class="block text-[11px] font-bold text-soft-ink mb-1">Descrição / Regras do set (opcional)</label>
+            <textarea id="admClaimDesc" rows="2" placeholder="Informações adicionais sobre valores, prazos ou itens..." class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2 text-xs font-semibold text-soft-ink"></textarea>
+          </div>
+
+          <div class="space-y-2">
+            <label for="admClaimFotos" class="block text-[11px] font-bold text-soft-ink">Fotos do set (pode selecionar várias)</label>
+            <input type="file" id="admClaimFotos" accept="image/*" multiple class="w-full text-xs text-soft-muted">
+            <div id="admClaimFotosExistentes" class="hidden flex flex-wrap gap-2 pt-1"></div>
+          </div>
+
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="AdminClaims.limparFormSet()" class="adm-btn-ghost">Limpar</button>
+            <button type="submit" id="btnAdmClaimSalvarSet" class="adm-btn-primary">Criar Set de Claim</button>
+          </div>
+        </form>
+
+        <!-- Lista de Sets Cadastrados -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-display text-base font-semibold text-soft-ink">Sets cadastrados</h3>
+            <button type="button" onclick="AdminClaims.carregarSets()" class="adm-btn-ghost !py-1.5 !px-3 !text-[11px]">Atualizar</button>
+          </div>
+          <div id="admClaimsListaSets" class="space-y-3"></div>
+        </div>
+
+        <!-- Painel de Solicitações do Set Selecionado (Histórico vs. Consolidadas) -->
+        <div id="admClaimsSolicitacoesWrap" class="hidden adm-card space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-soft-divider">
+            <div>
+              <h3 id="admClaimsSolTitulo" class="font-display text-base font-semibold text-soft-ink">Solicitações</h3>
+              <p id="admClaimsSolSub" class="text-[11px] font-semibold text-soft-muted mt-0.5"></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="admClaimSub-historico" onclick="AdminClaims.trocarSubAba('historico')">Histórico de solicitações</button>
+              <button type="button" id="admClaimSub-consolidadas" onclick="AdminClaims.trocarSubAba('consolidadas')">Claims consolidadas</button>
+            </div>
+          </div>
+          <div id="admClaimsSolicitacoesCorpo"></div>
+        </div>
+      </div>
+
       <!-- ABA GERENCIAR SOBRAS DE CEGs -->
       <div id="adm-sec-sobras" class="hidden space-y-5">
         <div id="admSobraFormCard" class="bg-white rounded-3xl border border-soft-border p-5 shadow-card space-y-4">
@@ -1053,6 +1207,7 @@
               <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" value="inadimplencia" checked class="rounded border-soft-border text-soft-pink"><span>Inadimplência</span></label>
               <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" value="consultar" checked class="rounded border-soft-border text-soft-pink"><span>Consultar @</span></label>
               <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" value="masterlist" checked class="rounded border-soft-border text-soft-pink"><span>Masterlist</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" value="claims" checked class="rounded border-soft-border text-soft-pink"><span>Claims</span></label>
               <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" value="sobras" checked class="rounded border-soft-border text-soft-pink"><span>Sobras de CEGs</span></label>
               <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" value="repasses-joiners" checked class="rounded border-soft-border text-soft-pink"><span>Lojinha - Joiners</span></label>
               <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" value="repasses" checked class="rounded border-soft-border text-soft-pink"><span>Repasses</span></label>
@@ -3487,10 +3642,12 @@
   <script src="./js/lightbox.js" defer></script>
   <script src="./js/vendas.js?v=7" defer></script>
   <script src="./js/masterlist.js?v=3" defer></script>
-  <script src="./js/app.js?v=5" defer></script>
+  <script src="./js/claims.js?v=1" defer></script>
+  <script src="./js/app.js?v=6" defer></script>
   <script src="./js/perfil.js?v=12" defer></script>
   <script src="./js/inadimplencia.js?v=2" defer></script>
   <script src="./js/admin-masterlist.js?v=1" defer></script>
-  <script src="./js/admin.js?v=12" defer></script>
+  <script src="./js/admin-claims.js?v=1" defer></script>
+  <script src="./js/admin.js?v=13" defer></script>
 </body>
 </html>
