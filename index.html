@@ -1220,7 +1220,14 @@
             <input type="text" id="admUsrLogin" placeholder="Usuário de login (ex: seuuser)" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold">
             <input type="text" id="admUsrNome" placeholder="Nome exibido no histórico" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold">
             <input type="text" id="admUsrCargo" placeholder="Cargo (ex: Staff, GOM)" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold">
-            <input type="password" id="admUsrSenha" placeholder="Senha individual (deixe vazio ao editar)" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold">
+            <input type="password" id="admUsrSenha" placeholder="Senha individual (opcional se vincular conta abaixo)" class="rounded-2xl border border-soft-border bg-soft-bg px-3.5 py-2.5 text-xs font-semibold">
+          </div>
+
+          <div id="admUsrContaVinculadaWrap" class="hidden">
+            <label for="admUsrContaVinculada" class="block text-[11px] font-bold text-soft-ink mb-1">Vincular conta normal da staff (opcional — usa a própria senha dela)</label>
+            <select id="admUsrContaVinculada" class="w-full rounded-2xl border border-soft-lilac-border bg-soft-bg px-3.5 py-2.5 text-xs font-bold text-soft-ink">
+              <option value="">Não vincular agora (usar senha separada)</option>
+            </select>
           </div>
 
           <div class="bg-soft-bg/75 border border-soft-border rounded-2xl p-3.5 space-y-2.5">
@@ -3724,7 +3731,7 @@
   <script src="./js/inadimplencia.js?v=2" defer></script>
   <script src="./js/admin-masterlist.js?v=1" defer></script>
   <script src="./js/admin-claims.js?v=3" defer></script>
-  <script src="./js/admin.js?v=14" defer></script>
+  <script src="./js/admin.js?v=15" defer></script>
   <script src="./js/presenca.js?v=2" defer></script>
 </body>
 </html>
