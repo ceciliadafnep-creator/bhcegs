@@ -73,7 +73,8 @@ const AdminClaims = (() => {
           : "Número já solicitado anteriormente";
         return `<span title="${escaparHtml(tip)}" class="inline-flex items-center font-extrabold text-[#CE1614] bg-[#FFF0F0] border border-[#F3B8B7] px-1.5 py-0.5 rounded-lg">(${escaparHtml(it.numero)} ❌)</span>`;
       }
-      return `<strong class="text-soft-ink">${escaparHtml(it.numero)}</strong>`;
+      const vagaTag = (it.totalVagas && it.totalVagas > 1) ? `<sup class="text-[9px] font-bold text-soft-blue-deep ml-0.5">${it.vaga}/${it.totalVagas}</sup>` : ``;
+      return `<strong class="text-soft-ink">${escaparHtml(it.numero)}${vagaTag}</strong>`;
     });
     if (partes.length === 1) return partes[0];
     if (partes.length === 2) return `${partes[0]} e ${partes[1]}`;
@@ -180,6 +181,7 @@ const AdminClaims = (() => {
                 <span class="font-display text-sm font-semibold text-soft-ink">${escaparHtml(s.nome)}</span>
                 ${badgeStatus(s.statusEfetivo)}
                 ${badgeQtd}
+                ${s.vagasExtrasTexto ? `<span class="text-[10px] font-bold text-soft-mint-deep bg-soft-mint-soft border border-soft-mint-border px-2 py-0.5 rounded-full">Repetidos: ${escaparHtml(s.vagasExtrasTexto)}</span>` : ``}
                 <span class="text-[10px] font-bold text-soft-lilac-deep bg-soft-lilac-soft border border-soft-lilac-border px-2 py-0.5 rounded-full tabular-nums">${Number(s.totalSolicitacoes) || 0} solicitações</span>
               </div>
               <p class="text-[11px] font-semibold text-soft-muted">Abertura: <strong class="text-soft-ink">${escaparHtml(s.aberturaTexto)}</strong> (Brasília) • ID: ${escaparHtml(s.setId)}</p>
@@ -220,6 +222,8 @@ const AdminClaims = (() => {
     document.getElementById("admClaimSetId").value = "";
     document.getElementById("admClaimNome").value = "";
     document.getElementById("admClaimQtd").value = "";
+    const vEl = document.getElementById("admClaimVagasExtras");
+    if (vEl) vEl.value = "";
     document.getElementById("admClaimDesc").value = "";
     document.getElementById("admClaimData").value = "";
     document.getElementById("admClaimHora").value = "19:00";
@@ -241,6 +245,8 @@ const AdminClaims = (() => {
     document.getElementById("admClaimSetId").value = s.setId;
     document.getElementById("admClaimNome").value = s.nome || "";
     document.getElementById("admClaimQtd").value = s.quantidadeNumeros > 0 ? String(s.quantidadeNumeros) : "";
+    const vEl = document.getElementById("admClaimVagasExtras");
+    if (vEl) vEl.value = s.vagasExtrasTexto || "";
     document.getElementById("admClaimDesc").value = s.descricao || "";
     document.getElementById("admClaimStatus").value = s.statusManual || "Agendado";
     document.getElementById("admClaimFotos").value = "";
@@ -283,6 +289,7 @@ const AdminClaims = (() => {
     const setId = document.getElementById("admClaimSetId").value;
     const nome = (document.getElementById("admClaimNome").value || "").trim();
     const quantidadeNumeros = parseInt(document.getElementById("admClaimQtd").value, 10);
+    const vagasExtras = (document.getElementById("admClaimVagasExtras")?.value || "").trim();
     const descricao = (document.getElementById("admClaimDesc").value || "").trim();
     const dataAbertura = document.getElementById("admClaimData").value;
     const horaAbertura = document.getElementById("admClaimHora").value;
@@ -316,6 +323,7 @@ const AdminClaims = (() => {
         setId,
         nome,
         quantidadeNumeros,
+        vagasExtras,
         descricao,
         dataAbertura,
         horaAbertura,
