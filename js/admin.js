@@ -1925,11 +1925,6 @@ const AdminPanel = (() => {
           </div>
           <span class="text-[11px] text-soft-faint font-semibold shrink-0">${l.admin} • ${l.dataHora}</span>
         </div>`).join("");
-      if (isSuperAdmin()) {
-        carregarVinculosAdmin();
-      } else {
-        document.getElementById("admVinculosSuperBox")?.classList.add("hidden");
-      }
     } catch (err) {
       box.innerHTML = `<div class="p-6 text-center text-xs font-bold text-soft-pink-deep">Erro: ${err.message}</div>`;
     }
@@ -2083,6 +2078,8 @@ const AdminPanel = (() => {
     if (fNome) fNome.value = "";
     if (fCargo) fCargo.value = "";
     if (fSenha) fSenha.value = "";
+    const fVinc = document.getElementById("admUsrContaVinculada");
+    if (fVinc) fVinc.value = "";
     marcarTodasPermissoes(true);
   }
 
@@ -2093,6 +2090,8 @@ const AdminPanel = (() => {
     document.getElementById("admUsrNome").value = alvo.nome || "";
     document.getElementById("admUsrCargo").value = alvo.cargo || "Staff";
     document.getElementById("admUsrSenha").value = "";
+    const fVinc = document.getElementById("admUsrContaVinculada");
+    if (fVinc) fVinc.value = (alvo.vinculoAtivo && alvo.vinculadoUserId) ? alvo.vinculadoUserId : "";
 
     const perms = Array.isArray(alvo.permissoes) && alvo.permissoes.length ? alvo.permissoes : ["*"];
     const tudo = perms.includes("*");
@@ -2109,6 +2108,25 @@ const AdminPanel = (() => {
     box.innerHTML = `<div class="p-6 text-center text-xs text-soft-muted">Carregando acessos...</div>`;
     try {
       const res = await postApi(API_URL_INTER, { action: "adminListarUsuarios", token: getTokenInter() });
+      if (typeof res.souSuperAdmin === "boolean") {
+        sessionStorage.setItem(KEY_ADMIN_SUPER, res.souSuperAdmin ? "1" : "0");
+      }
+
+      const vincWrap = document.getElementById("admUsrContaVinculadaWrap");
+      const vincSel = document.getElementById("admUsrContaVinculada");
+      if (vincWrap && vincSel) {
+        if (isSuperAdmin()) {
+          vincWrap.classList.remove("hidden");
+          const contas = Array.isArray(res.contasNormais) ? res.contasNormais : [];
+          const valAtual = vincSel.value;
+          vincSel.innerHTML = `<option value="">Não vincular agora (usar senha separada)</option>` +
+            contas.map(c => `<option value="${escaparHtml(c.userId)}">${escaparHtml(c.nome)} (@${escaparHtml(c.handleOficial)}) — ${escaparHtml(c.userId)}</option>`).join("");
+          if (valAtual) vincSel.value = valAtual;
+        } else {
+          vincWrap.classList.add("hidden");
+        }
+      }
+
       const lista = res.usuarios || [];
       acessosStaffCache = lista;
       box.innerHTML = lista.map(u => {
@@ -2117,6 +2135,9 @@ const AdminPanel = (() => {
         const badgesPerms = tudo
           ? `<span class="text-[10px] font-bold text-soft-mint-deep bg-soft-mint-soft border border-soft-mint-border px-2 py-0.5 rounded-full">Acesso total</span>`
           : perms.map(p => `<span class="text-[10px] font-bold text-soft-lilac-deep bg-soft-lilac-soft border border-soft-lilac-border px-2 py-0.5 rounded-full">${escaparHtml((META_ABAS[p] && META_ABAS[p].titulo) || p)}</span>`).join(" ");
+        const badgeVinc = (u.vinculoAtivo && u.vinculadoUserId)
+          ? `<span class="text-[10px] font-bold text-soft-blue-deep bg-soft-blue-soft border border-soft-blue-border px-2 py-0.5 rounded-full">Conta vinculada: @${escaparHtml(u.vinculadoHandle || u.vinculadoUserId)}</span>`
+          : `<span class="text-[10px] font-bold text-soft-faint bg-soft-bg border border-soft-border px-2 py-0.5 rounded-full">Sem vínculo (login legado)</span>`;
         const uJs = escaparJs(u.usuario);
         return `
         <div class="bg-white rounded-2xl border border-soft-border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-card">
@@ -2124,6 +2145,7 @@ const AdminPanel = (() => {
             <div class="flex items-center gap-2 flex-wrap">
               <p class="font-display text-sm font-semibold text-soft-ink">${escaparHtml(u.nome)} <span class="text-xs font-normal text-soft-faint">(@${escaparHtml(u.usuario)})</span></p>
               <span class="text-[10px] font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border px-2 py-0.5 rounded-full">${escaparHtml(u.cargo)}</span>
+              ${badgeVinc}
             </div>
             <div class="flex flex-wrap gap-1">${badgesPerms}</div>
           </div>
@@ -2133,6 +2155,12 @@ const AdminPanel = (() => {
           </div>
         </div>`;
       }).join("");
+
+      if (isSuperAdmin()) {
+        carregarVinculosAdmin();
+      } else {
+        document.getElementById("admVinculosSuperBox")?.classList.add("hidden");
+      }
     } catch (err) {
       box.innerHTML = `<div class="p-6 text-center text-xs font-bold text-soft-pink-deep">Erro: ${err.message}</div>`;
     }
@@ -2143,6 +2171,7 @@ const AdminPanel = (() => {
     const nome = (document.getElementById("admUsrNome").value || "").trim();
     const cargo = (document.getElementById("admUsrCargo").value || "").trim() || "Staff";
     const senha = document.getElementById("admUsrSenha").value || "";
+    const vinculadoUserId = (document.getElementById("admUsrContaVinculada")?.value || "").trim();
     const btn = document.getElementById("btnAdmSalvarUsr");
 
     if (!usuario) { mostrarToast("Informe o usuário.", "aviso"); return; }
@@ -2160,7 +2189,7 @@ const AdminPanel = (() => {
       const res = await postApi(API_URL_INTER, {
         action: "adminSalvarUsuario",
         token: getTokenInter(),
-        usuario, nome: nome || usuario, cargo, senha, permissoes
+        usuario, nome: nome || usuario, cargo, senha, permissoes, vinculadoUserId
       });
       if (!res.sucesso) throw new Error(res.erro);
       limparFormUsuarioAdmin();
