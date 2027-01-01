@@ -473,7 +473,7 @@ async function abrirPaginaInterna(pagina) {
   const painelResumo = document.getElementById("painelResumo");
   const resultadosDiv = document.getElementById("resultados");
   const paginacaoContainer = document.getElementById("paginacaoContainer");
-  const views = ["vendas", "equipe", "feedbacks", "masterlist"];
+  const views = ["vendas", "claims", "equipe", "feedbacks", "masterlist"];
 
   if (painelAdmin && !painelAdmin.classList.contains("hidden")) {
     painelAdmin.classList.add("hidden");
@@ -530,6 +530,7 @@ async function abrirPaginaInterna(pagina) {
   if (pagina === "equipe") carregarEquipePublica();
   if (pagina === "feedbacks") carregarFeedbacksPublicos();
   if (pagina === "masterlist" && typeof MasterlistPublico !== "undefined") MasterlistPublico.inicializar();
+  if (pagina === "claims" && typeof ClaimsPublico !== "undefined") ClaimsPublico.inicializar();
 
   window.scrollTo({ top: 0, behavior: prefereMovimentoReduzido() ? "auto" : "smooth" });
 }
