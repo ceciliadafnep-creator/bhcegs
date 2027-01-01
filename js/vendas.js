@@ -77,6 +77,19 @@ const VendasPublico = (() => {
     return `https://wa.me/${dig}${texto}`;
   }
 
+  function anexarMensagemWhatsappUrl(baseUrl, mensagem) {
+    const url = String(baseUrl || "").trim();
+    if (!/^https:\/\/wa\.me\/\d{10,15}$/.test(url)) return "";
+    return mensagem ? `${url}?text=${encodeURIComponent(mensagem)}` : url;
+  }
+
+  function obterIniciais(nome) {
+    const partes = String(nome || "BH").trim().split(/\s+/).filter(Boolean);
+    if (partes.length === 0) return "BH";
+    if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+    return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+  }
+
   function formatarWhatsappInput(input) {
     if (!input) return;
     let d = String(input.value || "").replace(/\D/g, "").slice(0, 11);
@@ -215,10 +228,19 @@ const VendasPublico = (() => {
     const filtrados = aplicarFiltrosLista(base);
     const listaLightbox = filtrados.map(it => ({
       url: it.fotoUrl,
-      nome: `${it.cegNome}${it.descricao || it.item ? " — " + (it.descricao || it.item) : ""} (${it.valor})`
+      nome: `${it.cegNome}${it.descricao || it.item ? " — " + (it.descricao || it.item) : ""}${it.valor ? " (" + it.valor + ")" : ""}`
     }));
     if (typeof abrirLightbox === "function" && listaLightbox[idx]) {
       abrirLightbox(listaLightbox, idx, imgEl);
+    }
+  }
+
+  function abrirPerfilAnunciante(idx) {
+    const filtrados = aplicarFiltrosLista(repassesCache);
+    const anuncio = filtrados[idx];
+    if (!anuncio || !anuncio.temPerfilPublico) return;
+    if (typeof PerfilUsuario !== "undefined" && typeof PerfilUsuario.abrirPerfilPublico === "function") {
+      PerfilUsuario.abrirPerfilPublico(anuncio.userId, anuncio.anuncianteHandle, anuncio);
     }
   }
 
@@ -227,7 +249,7 @@ const VendasPublico = (() => {
     return lista.filter(item => {
       if (filtroTipoVitrine !== "todos" && item.cegTipo !== filtroTipoVitrine) return false;
       if (termo) {
-        const textoAlvo = limparTextoBusca(`${item.cegNome} ${item.descricao || ""} ${item.item || ""} ${item.valor || ""}`);
+        const textoAlvo = limparTextoBusca(`${item.cegNome} ${item.descricao || ""} ${item.item || ""} ${item.valor || ""} ${item.anuncianteNome || ""} ${item.anuncianteHandle || ""}`);
         if (!textoAlvo.includes(termo)) return false;
       }
       return true;
@@ -239,6 +261,10 @@ const VendasPublico = (() => {
     if (!container) return;
 
     const ehSobras = abaAtual === "sobras";
+    container.className = ehSobras
+      ? "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4"
+      : "grid grid-cols-1 md:grid-cols-2 gap-4";
+
     const base = ehSobras ? sobrasCache : repassesCache;
     const filtrados = aplicarFiltrosLista(base);
 
@@ -268,85 +294,174 @@ const VendasPublico = (() => {
       return;
     }
 
+    if (ehSobras) {
+      container.innerHTML = filtrados.map((anuncio, idx) => {
+        const ehInter = anuncio.cegTipo === "inter";
+        const badgeTipo = ehInter
+          ? `<span class="text-[9px] sm:text-[10px] font-bold text-soft-lilac-deep bg-soft-lilac-soft border border-soft-lilac-border px-2 sm:px-2.5 py-0.5 rounded-full shrink-0">Inter</span>`
+          : `<span class="text-[9px] sm:text-[10px] font-bold text-soft-blue-deep bg-soft-blue-soft border border-soft-blue-border px-2 sm:px-2.5 py-0.5 rounded-full shrink-0">Nacional</span>`;
+
+        const badgeCategoria = `<span class="text-[9px] sm:text-[10px] font-bold text-soft-lilac-deep bg-white/90 border border-soft-lilac-border px-2 sm:px-2.5 py-0.5 rounded-full shadow-2xs truncate max-w-full">Sobra BigHug</span>`;
+        const subtitulo = anuncio.descricao || "";
+        const msgWpp = `Olá! Tenho interesse na sobra da CEG "${anuncio.cegNome}"${subtitulo ? ` (${subtitulo})` : ""} no valor de ${anuncio.valor} anunciada na lojinha da BigHug!`;
+        const linkWpp = gerarLinkWhatsapp(anuncio.whatsapp, msgWpp);
+        const atraso = Math.min(idx * 55, 330);
+
+        return `
+          <article class="vendas-card ceg-card-enter bg-white rounded-2xl sm:rounded-[26px] border border-soft-border shadow-card overflow-hidden flex flex-col min-w-0" style="--delay: ${atraso}ms;">
+            <div class="relative aspect-[3/4] sm:aspect-[2/3] w-full bg-soft-bg/80 p-1.5 sm:p-2.5 overflow-hidden group flex items-center justify-center">
+              <button
+                type="button"
+                onclick="VendasPublico.abrirFotoCard('sobras', ${idx}, this.querySelector('img'))"
+                aria-label="Ampliar foto do item"
+                class="w-full h-full flex items-center justify-center cursor-zoom-in">
+                <img
+                  src="${escaparHtml(anuncio.fotoUrl)}"
+                  alt="${escaparHtml(subtitulo || anuncio.cegNome)}"
+                  loading="lazy"
+                  class="max-w-full max-h-full w-auto h-auto object-contain rounded-xl sm:rounded-2xl shadow-xs transition-transform duration-500 group-hover:scale-[1.03]">
+              </button>
+              <div class="absolute top-2 left-2 sm:top-3 sm:left-3 max-w-[calc(100%-1rem)] flex items-center gap-1.5 pointer-events-none">
+                ${badgeCategoria}
+              </div>
+              <div class="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 max-w-[calc(100%-1rem)] pointer-events-none">
+                <span class="vendas-price-pill inline-block max-w-full truncate font-display text-xs sm:text-base font-semibold text-soft-ink bg-white/95 border border-soft-pink-border px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full shadow-card tabular-nums">
+                  ${escaparHtml(anuncio.valor)}
+                </span>
+              </div>
+            </div>
+
+            <div class="p-2.5 sm:p-5 flex-1 flex flex-col justify-between gap-2.5 sm:gap-3.5 min-w-0">
+              <div class="space-y-1.5 sm:space-y-2 min-w-0">
+                <div class="flex items-center justify-between gap-1 sm:gap-2 flex-wrap">
+                  ${badgeTipo}
+                  <span class="text-[10px] sm:text-[11px] font-bold text-soft-pink-deep font-display tabular-nums truncate">${escaparHtml(anuncio.valor)}</span>
+                </div>
+
+                <div class="min-w-0">
+                  <p class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-soft-faint">CEG</p>
+                  <h3 class="font-display text-[13px] sm:text-base font-semibold text-soft-ink leading-tight sm:leading-snug line-clamp-2 break-words" title="${escaparHtml(anuncio.cegNome)}">
+                    ${escaparHtml(anuncio.cegNome)}
+                  </h3>
+                </div>
+
+                ${subtitulo ? `
+                  <div class="bg-soft-bg border border-soft-divider rounded-xl sm:rounded-2xl px-2 sm:px-3 py-1.5 sm:py-2 min-w-0">
+                    <p class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-soft-faint">Item / Descrição</p>
+                    <p class="text-[11px] sm:text-xs font-bold text-soft-ink leading-snug sm:leading-relaxed mt-0.5 break-words">${escaparHtml(subtitulo)}</p>
+                  </div>` : ``}
+              </div>
+
+              <div class="pt-1.5 sm:pt-2 border-t border-soft-divider">
+                <a
+                  href="${linkWpp}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-ripple
+                  onclick="SoundFX.play('click')"
+                  class="btn-interactive btn-sheen w-full inline-flex items-center justify-center gap-1.5 sm:gap-2 bg-soft-mint hover:bg-soft-mint-deep text-white font-display font-medium text-[11px] sm:text-sm leading-tight text-center py-2 sm:py-2.5 px-2 sm:px-4 rounded-xl sm:rounded-2xl shadow-[0_6px_16px_-6px_rgba(66,186,143,0.5)]">
+                  <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+                    <path d="M19.5 11.5C19.5 15.4 16.1 18.6 12 18.6C10.8 18.6 9.6 18.3 8.6 17.8L4.5 19L5.6 15.4C4.9 14.3 4.5 12.9 4.5 11.5C4.5 7.6 7.9 4.4 12 4.4C16.1 4.4 19.5 7.6 19.5 11.5Z" fill="#FFFFFF" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                    <circle cx="9.5" cy="11.5" r="0.9" fill="currentColor"/>
+                    <circle cx="12" cy="11.5" r="0.9" fill="currentColor"/>
+                    <circle cx="14.5" cy="11.5" r="0.9" fill="currentColor"/>
+                  </svg>
+                  <span>Chamar no WhatsApp</span>
+                </a>
+              </div>
+            </div>
+          </article>`;
+      }).join("");
+      return;
+    }
+
+    /* ==========================================
+       VITRINE UPGRADE: REPASSES DE JOINERS (CARDS HORIZONTAIS + VER PERFIL)
+       ========================================== */
     container.innerHTML = filtrados.map((anuncio, idx) => {
       const ehInter = anuncio.cegTipo === "inter";
       const badgeTipo = ehInter
-        ? `<span class="text-[9px] sm:text-[10px] font-bold text-soft-lilac-deep bg-soft-lilac-soft border border-soft-lilac-border px-2 sm:px-2.5 py-0.5 rounded-full shrink-0">Inter</span>`
-        : `<span class="text-[9px] sm:text-[10px] font-bold text-soft-blue-deep bg-soft-blue-soft border border-soft-blue-border px-2 sm:px-2.5 py-0.5 rounded-full shrink-0">Nacional</span>`;
+        ? `<span class="text-[10px] font-bold text-soft-lilac-deep bg-soft-lilac-soft border border-soft-lilac-border px-2.5 py-0.5 rounded-full shrink-0">Inter</span>`
+        : `<span class="text-[10px] font-bold text-soft-blue-deep bg-soft-blue-soft border border-soft-blue-border px-2.5 py-0.5 rounded-full shrink-0">Nacional</span>`;
 
-      const badgeCategoria = ehSobras
-        ? `<span class="text-[9px] sm:text-[10px] font-bold text-soft-lilac-deep bg-white/90 border border-soft-lilac-border px-2 sm:px-2.5 py-0.5 rounded-full shadow-2xs truncate max-w-full">Sobra BigHug</span>`
-        : `<span class="text-[9px] sm:text-[10px] font-bold text-soft-pink-deep bg-white/90 border border-soft-pink-border px-2 sm:px-2.5 py-0.5 rounded-full shadow-2xs truncate max-w-full">Repasse de Joiner</span>`;
+      const avatarHtml = anuncio.anuncianteAvatarUrl
+        ? `<img src="${escaparHtml(anuncio.anuncianteAvatarUrl)}" alt="${escaparHtml(anuncio.anuncianteNome)}" class="w-8 h-8 rounded-full object-cover border border-soft-pink-border shrink-0">`
+        : `<span class="w-8 h-8 rounded-full bg-soft-pink-soft border border-soft-pink-border text-soft-pink-deep font-display text-[11px] font-semibold inline-flex items-center justify-center shrink-0">${escaparHtml(obterIniciais(anuncio.anuncianteNome))}</span>`;
 
-      const subtitulo = ehSobras ? (anuncio.descricao || "") : (anuncio.item || "");
-      const msgWpp = ehSobras
-        ? `Olá! Tenho interesse na sobra da CEG "${anuncio.cegNome}"${subtitulo ? ` (${subtitulo})` : ""} no valor de ${anuncio.valor} anunciada na lojinha da BigHug!`
-        : `Olá! Tenho interesse no repasse do item "${subtitulo}" da CEG "${anuncio.cegNome}" no valor de ${anuncio.valor} anunciado na lojinha da BigHug!`;
-
-      const linkWpp = gerarLinkWhatsapp(anuncio.whatsapp, msgWpp);
       const atraso = Math.min(idx * 55, 330);
+      const msgFallback = `Olá! Tenho interesse no repasse do item "${anuncio.item}" da CEG "${anuncio.cegNome}"${anuncio.valor ? ` (${anuncio.valor})` : ""} anunciado na lojinha da BigHug!`;
+      const linkFallback = !anuncio.temPerfilPublico ? anexarMensagemWhatsappUrl(anuncio.contatoWhatsappUrl, msgFallback) : "";
+
+      const botaoAcao = anuncio.temPerfilPublico
+        ? `<button
+            type="button"
+            data-ripple
+            onclick="VendasPublico.abrirPerfilAnunciante(${idx})"
+            class="btn-interactive btn-sheen w-full sm:w-auto inline-flex items-center justify-center gap-1.5 bg-soft-pink hover:bg-soft-pink-hover text-white font-display font-medium text-xs px-4 py-2 rounded-full shadow-soft-btn cursor-pointer shrink-0">
+            <span>Ver perfil</span>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="none"><path d="M5 10H15M15 10L10.5 5.5M15 10L10.5 14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>`
+        : (linkFallback
+          ? `<a
+              href="${linkFallback}"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-ripple
+              onclick="SoundFX.play('click')"
+              class="btn-interactive w-full sm:w-auto inline-flex items-center justify-center gap-1.5 bg-soft-mint hover:bg-soft-mint-deep text-white font-display font-medium text-xs px-4 py-2 rounded-full shrink-0">
+              <span>Contato</span>
+            </a>`
+          : `<span class="text-[11px] font-semibold text-soft-faint">Perfil indisponível</span>`);
 
       return `
-        <article class="vendas-card ceg-card-enter bg-white rounded-2xl sm:rounded-[26px] border border-soft-border shadow-card overflow-hidden flex flex-col min-w-0" style="--delay: ${atraso}ms;">
-          <div class="relative aspect-[3/4] sm:aspect-[2/3] w-full bg-soft-bg/80 p-1.5 sm:p-2.5 overflow-hidden group flex items-center justify-center">
-            <button
-              type="button"
-              onclick="VendasPublico.abrirFotoCard('${abaAtual}', ${idx}, this.querySelector('img'))"
-              aria-label="Ampliar foto do item"
-              class="w-full h-full flex items-center justify-center cursor-zoom-in">
-              <img
-                src="${escaparHtml(anuncio.fotoUrl)}"
-                alt="${escaparHtml(subtitulo || anuncio.cegNome)}"
-                loading="lazy"
-                class="max-w-full max-h-full w-auto h-auto object-contain rounded-xl sm:rounded-2xl shadow-xs transition-transform duration-500 group-hover:scale-[1.03]">
-            </button>
-            <div class="absolute top-2 left-2 sm:top-3 sm:left-3 max-w-[calc(100%-1rem)] flex items-center gap-1.5 pointer-events-none">
-              ${badgeCategoria}
-            </div>
-            <div class="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 max-w-[calc(100%-1rem)] pointer-events-none">
-              <span class="vendas-price-pill inline-block max-w-full truncate font-display text-xs sm:text-base font-semibold text-soft-ink bg-white/95 border border-soft-pink-border px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full shadow-card tabular-nums">
-                ${escaparHtml(anuncio.valor)}
-              </span>
-            </div>
+        <article class="rj-modern-card ceg-card-enter bg-white rounded-[26px] border border-soft-border shadow-card overflow-hidden flex flex-col sm:flex-row min-w-0" style="--delay: ${atraso}ms;">
+          <!-- Foto do item -->
+          <div class="relative sm:w-40 md:w-44 shrink-0 bg-soft-bg/80 p-2.5 flex items-center justify-center group">
+            ${anuncio.fotoUrl ? `
+              <button
+                type="button"
+                onclick="VendasPublico.abrirFotoCard('repasses', ${idx}, this.querySelector('img'))"
+                aria-label="Ampliar foto do item"
+                class="w-full h-44 sm:h-full min-h-[150px] flex items-center justify-center cursor-zoom-in overflow-hidden rounded-2xl">
+                <img
+                  src="${escaparHtml(anuncio.fotoUrl)}"
+                  alt="${escaparHtml(anuncio.item || anuncio.cegNome)}"
+                  loading="lazy"
+                  class="max-w-full max-h-full w-auto h-auto object-contain rounded-2xl transition-transform duration-500 group-hover:scale-[1.04]">
+              </button>` : `
+              <div class="w-full h-36 sm:h-full min-h-[140px] rounded-2xl bg-soft-pink-soft/60 border border-soft-pink-border flex items-center justify-center text-xs font-bold text-soft-pink-deep">
+                Sem foto
+              </div>`}
           </div>
 
-          <div class="p-2.5 sm:p-5 flex-1 flex flex-col justify-between gap-2.5 sm:gap-3.5 min-w-0">
-            <div class="space-y-1.5 sm:space-y-2 min-w-0">
-              <div class="flex items-center justify-between gap-1 sm:gap-2 flex-wrap">
+          <!-- Conteúdo do anúncio -->
+          <div class="p-4 flex-1 flex flex-col justify-between gap-3 min-w-0">
+            <div class="space-y-2 min-w-0">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
                 ${badgeTipo}
-                <span class="text-[10px] sm:text-[11px] font-bold text-soft-pink-deep font-display tabular-nums truncate">${escaparHtml(anuncio.valor)}</span>
+                ${anuncio.valor ? `<span class="font-display text-base font-semibold text-soft-pink-deep tabular-nums">${escaparHtml(anuncio.valor)}</span>` : ``}
               </div>
 
               <div class="min-w-0">
-                <p class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-soft-faint">CEG</p>
-                <h3 class="font-display text-[13px] sm:text-base font-semibold text-soft-ink leading-tight sm:leading-snug line-clamp-2 break-words" title="${escaparHtml(anuncio.cegNome)}">
-                  ${escaparHtml(anuncio.cegNome)}
+                <h3 class="font-display text-[15px] font-semibold text-soft-ink leading-snug break-words">
+                  ${escaparHtml(anuncio.item || "Item anunciado")}
                 </h3>
+                <p class="text-xs font-semibold text-soft-muted mt-0.5 truncate" title="${escaparHtml(anuncio.cegNome)}">
+                  CEG: <span class="text-soft-ink">${escaparHtml(anuncio.cegNome)}</span>
+                </p>
               </div>
-
-              ${subtitulo ? `
-                <div class="bg-soft-bg border border-soft-divider rounded-xl sm:rounded-2xl px-2 sm:px-3 py-1.5 sm:py-2 min-w-0">
-                  <p class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-soft-faint">${ehSobras ? "Item / Descrição" : "Item"}</p>
-                  <p class="text-[11px] sm:text-xs font-bold text-soft-ink leading-snug sm:leading-relaxed mt-0.5 break-words">${escaparHtml(subtitulo)}</p>
-                </div>` : ``}
             </div>
 
-            <div class="pt-1.5 sm:pt-2 border-t border-soft-divider">
-              <a
-                href="${linkWpp}"
-                target="_blank"
-                rel="noopener noreferrer"
-                data-ripple
-                onclick="SoundFX.play('click')"
-                class="btn-interactive btn-sheen w-full inline-flex items-center justify-center gap-1.5 sm:gap-2 bg-soft-mint hover:bg-soft-mint-deep text-white font-display font-medium text-[11px] sm:text-sm leading-tight text-center py-2 sm:py-2.5 px-2 sm:px-4 rounded-xl sm:rounded-2xl shadow-[0_6px_16px_-6px_rgba(66,186,143,0.5)]">
-                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" viewBox="0 0 24 24" fill="none">
-                  <path d="M19.5 11.5C19.5 15.4 16.1 18.6 12 18.6C10.8 18.6 9.6 18.3 8.6 17.8L4.5 19L5.6 15.4C4.9 14.3 4.5 12.9 4.5 11.5C4.5 7.6 7.9 4.4 12 4.4C16.1 4.4 19.5 7.6 19.5 11.5Z" fill="#FFFFFF" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                  <circle cx="9.5" cy="11.5" r="0.9" fill="currentColor"/>
-                  <circle cx="12" cy="11.5" r="0.9" fill="currentColor"/>
-                  <circle cx="14.5" cy="11.5" r="0.9" fill="currentColor"/>
-                </svg>
-                <span>Chamar no WhatsApp</span>
-              </a>
+            <!-- Anunciante + Botão Ver perfil -->
+            <div class="pt-3 border-t border-soft-divider flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${avatarHtml}
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-soft-ink truncate leading-tight">${escaparHtml(anuncio.anuncianteNome || "Minihug")}</p>
+                  ${anuncio.anuncianteHandle ? `<p class="text-[11px] font-semibold text-soft-pink-deep truncate">@${escaparHtml(anuncio.anuncianteHandle)}</p>` : ``}
+                </div>
+              </div>
+              ${botaoAcao}
             </div>
           </div>
         </article>`;
@@ -354,11 +469,18 @@ const VendasPublico = (() => {
   }
 
   /* ==========================================
-     MODAL: ANUNCIAR REPASSE DE JOINER
+     MODAL: ANUNCIAR REPASSE DE JOINER (AUTENTICADO)
      ========================================== */
   async function abrirModalAnunciar() {
     SoundFX.play("click");
+    if (typeof BigHugAuth === "undefined" || !BigHugAuth.isLogado()) {
+      mostrarToast("Faça login na sua conta para anunciar um item.", "aviso");
+      BigHugAuth?.abrirModalLogin();
+      return;
+    }
+
     resetarFormularioAnuncio();
+    preencherIdentidadeLogadaModal();
     abrirModalSuave("modalAnunciarRepasse");
 
     if (!cegsCarregadas) {
@@ -366,6 +488,14 @@ const VendasPublico = (() => {
     } else {
       renderizarGridCegsModal();
     }
+  }
+
+  function preencherIdentidadeLogadaModal() {
+    const conta = typeof BigHugAuth !== "undefined" ? BigHugAuth.getConta() : null;
+    const nomeEl = document.getElementById("rjContaNome");
+    const handleEl = document.getElementById("rjContaHandle");
+    if (nomeEl) nomeEl.textContent = conta?.nome || "Minihug";
+    if (handleEl) handleEl.textContent = conta?.handleOficial ? `@${conta.handleOficial}` : "";
   }
 
   function fecharModalAnunciar() {
@@ -393,6 +523,7 @@ const VendasPublico = (() => {
     if (alerta) alerta.classList.add("hidden");
     if (buscaEl) buscaEl.value = "";
 
+    preencherIdentidadeLogadaModal();
     atualizarFiltrosCegModalUI();
     atualizarBadgeCegModal();
     renderizarListaItensModal();
@@ -530,25 +661,18 @@ const VendasPublico = (() => {
     atualizarBadgeCegModal();
     renderizarGridCegsModal();
     esconderAlertaErro();
-
-    const nomeJoiner = (document.getElementById("rjJoinerNome")?.value || "").trim();
-    if (extrairHandle(nomeJoiner).length >= 2) {
-      await buscarItensNaPlanilha();
-    } else {
-      renderizarListaItensModal("Informe seu Nome + @ acima e clique em <strong>Carregar meus itens</strong>.");
-    }
+    await buscarItensNaPlanilha();
   }
 
   async function buscarItensNaPlanilha() {
     esconderAlertaErro();
-    const nomeJoiner = (document.getElementById("rjJoinerNome")?.value || "").trim();
-    const handle = extrairHandle(nomeJoiner);
+    const conta = typeof BigHugAuth !== "undefined" ? BigHugAuth.getConta() : null;
+    const handle = extrairHandle(conta?.handleOficial || "");
     const box = document.getElementById("rjListaItensPlanilha");
 
     if (!handle || handle.length < 2) {
       SoundFX.play("error");
-      mostrarToast("Informe seu Nome + @ primeiro para buscar seus itens.", "aviso");
-      document.getElementById("rjJoinerNome")?.focus();
+      mostrarToast("Faça login para carregar seus itens.", "aviso");
       return;
     }
 
@@ -577,7 +701,7 @@ const VendasPublico = (() => {
 
       itensEncontrados = Array.isArray(res.itens) ? res.itens : [];
       if (itensEncontrados.length === 0) {
-        renderizarListaItensModal(`Nenhum item encontrado para <strong>@${escaparHtml(handle)}</strong> na CEG <strong>${escaparHtml(cegSelecionada.nome)}</strong>. Confira se o seu @ está idêntico ao da planilha.`);
+        renderizarListaItensModal(`Nenhum item encontrado para <strong>@${escaparHtml(handle)}</strong> na CEG <strong>${escaparHtml(cegSelecionada.nome)}</strong>.`);
         return;
       }
 
@@ -619,7 +743,7 @@ const VendasPublico = (() => {
     }
 
     if (itensEncontrados.length === 0) {
-      box.innerHTML = `<div class="py-4 px-3 text-center text-xs text-soft-faint">Selecione a CEG e clique em <strong>Carregar meus itens</strong> para escolher um ou mais itens desta CEG.</div>`;
+      box.innerHTML = `<div class="py-4 px-3 text-center text-xs text-soft-faint">Selecione a CEG acima para carregar automaticamente seus itens desta CEG.</div>`;
       return;
     }
 
@@ -716,15 +840,14 @@ const VendasPublico = (() => {
     if (enviando) return;
     esconderAlertaErro();
 
-    const joinerNome = (document.getElementById("rjJoinerNome")?.value || "").trim();
-    const joinerWhatsapp = (document.getElementById("rjJoinerWhatsapp")?.value || "").trim();
-    const btn = document.getElementById("btnRjEnviar");
-
-    if (!joinerNome || !joinerWhatsapp) {
+    if (typeof BigHugAuth === "undefined" || !BigHugAuth.isLogado()) {
       SoundFX.play("error");
-      mostrarAlertaErro("Preencha seu Nome + @ e seu número de WhatsApp.");
+      mostrarAlertaErro("Sua sessão expirou. Faça login novamente para anunciar.");
       return;
     }
+
+    const conta = BigHugAuth.getConta();
+    const btn = document.getElementById("btnRjEnviar");
 
     if (!cegSelecionada) {
       SoundFX.play("error");
@@ -734,7 +857,7 @@ const VendasPublico = (() => {
 
     if (itensSelecionados.length === 0) {
       SoundFX.play("error");
-      mostrarAlertaErro("Carregue e selecione pelo menos um item real da planilha antes de enviar.");
+      mostrarAlertaErro("Selecione pelo menos um item real da planilha antes de enviar.");
       return;
     }
 
@@ -751,8 +874,7 @@ const VendasPublico = (() => {
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
           action: "registrarRepasseJoiner",
-          joinerNome,
-          joinerWhatsapp,
+          userToken: BigHugAuth.getToken(),
           cegTipo: cegSelecionada.tipo,
           cegNome: cegSelecionada.nome,
           itens: payloadItens,
@@ -785,7 +907,7 @@ const VendasPublico = (() => {
       if (prot) prot.textContent = `Protocolo: ${res.id}`;
       if (resu) {
         resu.innerHTML = `
-          <p><strong class="text-soft-ink">Anunciante:</strong> ${escaparHtml(joinerNome)}</p>
+          <p><strong class="text-soft-ink">Anunciante:</strong> ${escaparHtml(conta?.nome || "")} @${escaparHtml(conta?.handleOficial || "")}</p>
           <p><strong class="text-soft-ink">CEG:</strong> ${escaparHtml(res.cegNome || cegSelecionada.nome)}</p>
           <p><strong class="text-soft-ink">Itens do lote:</strong> ${escaparHtml(res.item || payloadItens.map(x => x.item).join(", "))}</p>
           <p><strong class="text-soft-mint-deep">Pagamento:</strong> Todos os itens confirmados como quitados na planilha</p>`;
@@ -812,6 +934,7 @@ const VendasPublico = (() => {
     filtrarTipo,
     atualizarBusca,
     abrirFotoCard,
+    abrirPerfilAnunciante,
     abrirModalAnunciar,
     fecharModalAnunciar,
     resetarFormularioAnuncio,
