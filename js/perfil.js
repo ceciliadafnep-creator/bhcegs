@@ -132,6 +132,7 @@ const PerfilUsuario = (() => {
 
     alternarModoEdicao(false);
     renderizarCabecalhoPerfil();
+    if (typeof AdminPanel !== "undefined" && typeof AdminPanel.verificarAcessoVinculadoUI === "function") AdminPanel.verificarAcessoVinculadoUI();
     preencherFormularioConfig();
     trocarAba("calendario", true);
 
