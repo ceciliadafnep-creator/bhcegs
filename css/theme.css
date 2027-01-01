@@ -709,3 +709,131 @@ html[data-site-theme="dark"] #view-perfil-publico[data-theme="yellow"] {
   --pf-border-strong: #735C38;
   --pf-banner-bg: #30271B;
 }
+
+
+/* ==========================================
+   PESSOAS ONLINE (BARRA COMPACTA + MODAL)
+   ========================================== */
+.pres-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.65rem 0.3rem 0.55rem;
+  border-radius: 9999px;
+  border: 1px solid #F1E2E8;
+  background: #FFFFFF;
+  color: #432D3A;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.18s ease;
+  cursor: pointer;
+}
+.pres-pill-btn:hover {
+  border-color: #F27BA0;
+  background: #FFF6F9;
+}
+.pres-dot-live {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #36C285;
+  box-shadow: 0 0 0 3px rgba(54, 194, 133, 0.22);
+  flex-shrink: 0;
+}
+.pres-avatars-stack {
+  display: inline-flex;
+  align-items: center;
+}
+.pres-avatar-mini {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  border: 2px solid #FFFFFF;
+  background: #FFF2F6;
+  color: #C94A74;
+  font-size: 9px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-left: -6px;
+}
+.pres-avatar-mini:first-child { margin-left: 0; }
+.pres-avatar-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pres-avatar-extra {
+  height: 22px;
+  min-width: 22px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  border: 2px solid #FFFFFF;
+  background: #F6F2FF;
+  color: #6F4EC2;
+  font-size: 9px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: -6px;
+}
+.pres-count-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: #432D3A;
+  white-space: nowrap;
+}
+.pres-user-row {
+  border: 1px solid transparent;
+  background: transparent;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+.pres-user-row:hover {
+  background: #FFF6F9;
+  border-color: #F7D2DF;
+}
+.pres-avatar-row {
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  border: 2px solid #F7D2DF;
+  background: #FFF2F6;
+  color: #C94A74;
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.pres-avatar-row img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pres-dot-badge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background: #36C285;
+  border: 2px solid #FFFFFF;
+}
+
+/* MODO ESCURO — PESSOAS ONLINE */
+html[data-site-theme="dark"] .pres-pill-btn {
+  background: #241D26;
+  border-color: #3C3140;
+  color: #F4ECF3;
+}
+html[data-site-theme="dark"] .pres-pill-btn:hover {
+  background: #2D2430;
+  border-color: #F27BA0;
+}
+html[data-site-theme="dark"] .pres-count-label {
+  color: #F4ECF3;
+}
+html[data-site-theme="dark"] .pres-avatar-mini,
+html[data-site-theme="dark"] .pres-avatar-extra,
+html[data-site-theme="dark"] .pres-dot-badge {
+  border-color: #241D26;
+}
+html[data-site-theme="dark"] .pres-user-row:hover {
+  background: #2C2330;
+  border-color: #46374B;
+}
