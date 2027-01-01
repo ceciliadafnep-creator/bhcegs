@@ -9,7 +9,8 @@
    - Clique em qualquer usuário abre o perfil público existente (PerfilUsuario.abrirPerfilPublico)
    ========================================== */
 const PresencaOnline = (() => {
-  const INTERVALO_MS = 45000;
+  const INTERVALO_NORMAL_MS = 15000; // 15s em tempo real contínuo
+  const INTERVALO_MODAL_MS = 8000;   // 8s enquanto o painel "ONLINE AGORA" estiver aberto
   let timerId = null;
   let usuariosOnline = [];
   let emExecucao = false;
@@ -157,6 +158,7 @@ const PresencaOnline = (() => {
     renderizarModalLista();
     abrirModalSuave("modalPessoasOnline");
     sincronizar(true);
+    agendarProximoCiclo();
   }
 
   function abrirPerfil(userId, handleOficial) {
@@ -166,17 +168,37 @@ const PresencaOnline = (() => {
     }
   }
 
+  function agendarProximoCiclo() {
+    if (timerId) clearTimeout(timerId);
+    const modalEl = document.getElementById("modalPessoasOnline");
+    const modalAberto = Boolean(modalEl && !modalEl.classList.contains("hidden"));
+    const espera = modalAberto ? INTERVALO_MODAL_MS : INTERVALO_NORMAL_MS;
+
+    timerId = setTimeout(async () => {
+      await sincronizar(false);
+      agendarProximoCiclo();
+    }, espera);
+  }
+
   function iniciar() {
     if (iniciado) return;
     iniciado = true;
 
-    // Aguarda 1.5s após o carregamento inicial para não competir com a carga principal
-    setTimeout(() => sincronizar(true), 1500);
-
-    timerId = setInterval(() => sincronizar(false), INTERVALO_MS);
+    // Carga inicial rápida (800ms) e loop contínuo em todo o site
+    setTimeout(async () => {
+      await sincronizar(true);
+      agendarProximoCiclo();
+    }, 800);
 
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) sincronizar(false);
+      if (!document.hidden) {
+        sincronizar(false);
+        agendarProximoCiclo();
+      }
+    });
+
+    window.addEventListener("focus", () => {
+      sincronizar(false);
     });
   }
 
