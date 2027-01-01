@@ -1600,10 +1600,8 @@ const PerfilUsuario = (() => {
       }
     }
 
-    // Seção "Repasses anunciados": filtra fora o anúncio de origem para não repetir
-    const origemId = pubEstado.anuncioOrigem ? String(pubEstado.anuncioOrigem.id || "") : "";
-    const ativos = Array.isArray(p.repassesAtivos) ? p.repassesAtivos : [];
-    const outros = origemId ? ativos.filter(a => String(a.id || "") !== origemId) : ativos;
+    // Seção "Repasses anunciados": exibe todos os anúncios ativos do joiner
+    const outros = Array.isArray(p.repassesAtivos) ? p.repassesAtivos : [];
     pubEstado.outrosAnuncios = outros;
 
     const countEl = document.getElementById("pfPubRepassesCount");
@@ -1614,8 +1612,8 @@ const PerfilUsuario = (() => {
     if (outros.length === 0) {
       gridEl.innerHTML = `
         <div class="col-span-full pf-card text-center py-8 space-y-1.5">
-          <p class="font-display text-base font-semibold text-soft-ink">Nenhum outro repasse disponível</p>
-          <p class="text-xs text-soft-muted">No momento não existem outros repasses ativos anunciados por ${escaparHtml(p.nome || "este perfil")}.</p>
+          <p class="font-display text-base font-semibold text-soft-ink">Nenhum repasse disponível</p>
+          <p class="text-xs text-soft-muted">No momento não existem repasses ativos anunciados por ${escaparHtml(p.nome || "este perfil")}.</p>
         </div>`;
       return;
     }
