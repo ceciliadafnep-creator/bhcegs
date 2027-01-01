@@ -1146,6 +1146,8 @@ const AdminPanel = (() => {
 
     document.getElementById("admRjValor").value = an.valor || "";
     document.getElementById("admRjWhatsapp").value = an.whatsappPublico || an.joinerWhatsapp || "";
+    const descInp = document.getElementById("admRjDescricao");
+    if (descInp) descInp.value = an.descricao || "";
     document.getElementById("admRjObs").value = an.observacoesAdmin || "";
     document.getElementById("admRjFoto").value = "";
     document.getElementById("admRjFotoHint").textContent = an.fotoUrl
@@ -1165,6 +1167,7 @@ const AdminPanel = (() => {
     if (evt) evt.preventDefault();
     const valor = (document.getElementById("admRjValor")?.value || "").trim();
     const whatsappPublico = (document.getElementById("admRjWhatsapp")?.value || "").trim();
+    const descricao = (document.getElementById("admRjDescricao")?.value || "").trim();
     const observacoesAdmin = (document.getElementById("admRjObs")?.value || "").trim();
     const fotoInput = document.getElementById("admRjFoto");
     const errEl = document.getElementById("admRjModalErro");
@@ -1199,6 +1202,7 @@ const AdminPanel = (() => {
         id: rjModalAnuncioId,
         valor,
         whatsappPublico,
+        descricao,
         observacoesAdmin
       };
 
