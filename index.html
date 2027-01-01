@@ -255,6 +255,14 @@
                 </button>
                 <button
                   type="button"
+                  id="heroBtnPainelAdmin"
+                  data-ripple
+                  onclick="AdminPanel.abrir()"
+                  class="hidden btn-interactive inline-flex items-center justify-center gap-1.5 bg-soft-lilac-soft hover:bg-soft-lilac-pastel/70 text-soft-lilac-deep border border-soft-lilac-border font-display font-medium text-xs px-3.5 py-2.5 rounded-2xl cursor-pointer whitespace-nowrap">
+                  <span>Painel Admin</span>
+                </button>
+                <button
+                  type="button"
                   onclick="BigHugAuth.sair()"
                   title="Sair da conta"
                   class="btn-interactive text-xs font-bold text-soft-muted hover:text-soft-pink-deep bg-white border border-soft-border hover:border-soft-pink-border px-3 py-2.5 rounded-2xl cursor-pointer">
@@ -736,6 +744,7 @@
               <p id="admSecaoSub" class="text-[11.5px] font-semibold text-soft-muted mt-0.5">Aprove ou rejeite comprovantes enviados pelas joiners</p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="btnAdmMeuPerfil" onclick="AdminPanel.irParaMeuPerfil()" class="hidden adm-btn-ghost">Meu perfil</button>
               <button type="button" onclick="AdminPanel.verSite()" class="adm-btn-ghost">Ver site</button>
               <button type="button" onclick="AdminPanel.sair()" class="adm-btn-ghost">Sair</button>
             </div>
@@ -1245,6 +1254,34 @@
           <p class="text-[11px] text-soft-faint">Dica: clique em <strong>Editar</strong> em qualquer integrante abaixo para ajustar as abas permitidas sem precisar trocar a senha.</p>
         </div>
         <div id="admListaUsuarios" class="space-y-2.5"></div>
+
+        <!-- VINCULAÇÃO DE CONTAS (EXCLUSIVO SUPERADMIN) -->
+        <div id="admVinculosSuperBox" class="hidden bg-white rounded-3xl border border-soft-lilac-border p-5 shadow-card space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display text-base font-semibold text-soft-ink">Vinculação de Contas (SuperAdmin)</h3>
+              <p class="text-[11px] text-soft-muted">Vincule explicitamente cada conta administrativa ao UserId da conta normal correspondente.</p>
+            </div>
+            <button type="button" onclick="AdminPanel.carregarVinculosAdmin()" class="adm-btn-ghost !py-1.5 !px-3 !text-[11px]">Atualizar</button>
+          </div>
+
+          <form onsubmit="AdminPanel.salvarVinculoAdmin(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+            <div>
+              <label for="admVincSelectAdmin" class="block text-[11px] font-bold text-soft-ink mb-1">Conta administrativa *</label>
+              <select id="admVincSelectAdmin" required class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-bold text-soft-ink"></select>
+            </div>
+            <div>
+              <label for="admVincSelectConta" class="block text-[11px] font-bold text-soft-ink mb-1">Conta normal (UserId) *</label>
+              <select id="admVincSelectConta" required class="w-full rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-bold text-soft-ink"></select>
+            </div>
+            <div class="flex gap-2">
+              <input type="text" id="admVincMotivo" placeholder="Motivo (opcional)" class="flex-1 min-w-0 rounded-2xl border border-soft-border bg-soft-bg px-3 py-2 text-xs font-semibold text-soft-ink">
+              <button type="submit" id="btnAdmVincSalvar" class="adm-btn-primary shrink-0">Salvar vínculo</button>
+            </div>
+          </form>
+
+          <div id="admVinculosLista" class="space-y-2"></div>
+        </div>
       </div>
         </div>
       </div>
@@ -1266,6 +1303,9 @@
           </button>
 
           <div class="flex items-center gap-2">
+            <button type="button" id="pfBtnPainelAdmin" onclick="AdminPanel.abrir()" class="hidden pf-btn-ghost !text-soft-lilac-deep !border-soft-lilac-border !bg-soft-lilac-soft">
+              <span>Painel Administrativo</span>
+            </button>
             <button type="button" onclick="PerfilUsuario.carregarMinhasClaims()" class="pf-btn-ghost">
               <span>Atualizar</span>
             </button>
@@ -3680,11 +3720,11 @@
   <script src="./js/masterlist.js?v=3" defer></script>
   <script src="./js/claims.js?v=5" defer></script>
   <script src="./js/app.js?v=6" defer></script>
-  <script src="./js/perfil.js?v=13" defer></script>
+  <script src="./js/perfil.js?v=14" defer></script>
   <script src="./js/inadimplencia.js?v=2" defer></script>
   <script src="./js/admin-masterlist.js?v=1" defer></script>
   <script src="./js/admin-claims.js?v=3" defer></script>
-  <script src="./js/admin.js?v=13" defer></script>
+  <script src="./js/admin.js?v=14" defer></script>
   <script src="./js/presenca.js?v=2" defer></script>
 </body>
 </html>
