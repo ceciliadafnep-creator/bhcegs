@@ -83,7 +83,7 @@
   <link rel="stylesheet" href="./css/styles.css?v=5">
   <link rel="stylesheet" href="./css/perfil.css?v=7">
   <link rel="stylesheet" href="./css/admin.css?v=4">
-  <link rel="stylesheet" href="./css/theme.css?v=5">
+  <link rel="stylesheet" href="./css/theme.css?v=6">
 </head>
 <body class="min-h-screen flex flex-col relative selection:bg-soft-pink-pastel/60 selection:text-soft-ink">
 
@@ -1363,6 +1363,91 @@
       </div>
     </section>
 
+
+    <!-- ========================================================= -->
+    <!-- PERFIL PÚBLICO DE ANUNCIANTE (ACESSO LIVRE PELA LOJINHA)  -->
+    <!-- ========================================================= -->
+    <section id="view-perfil-publico" data-theme="pink" class="section-fade hidden space-y-5 mb-6">
+      <div class="pf-topbar">
+        <button type="button" onclick="PerfilUsuario.fecharPerfilPublico()" class="pf-btn-ghost">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 20 20" fill="none">
+            <path d="M15 10H5M5 10L9.5 5.5M5 10L9.5 14.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Voltar para a Lojinha</span>
+        </button>
+      </div>
+
+      <div id="pfPubLoading" class="pf-card text-center py-10 text-xs font-semibold text-soft-muted">
+        Carregando perfil público...
+      </div>
+
+      <div id="pfPubErro" class="hidden pf-card text-center py-8 text-xs font-bold text-soft-pink-deep"></div>
+
+      <div id="pfPubCorpo" class="hidden space-y-5">
+        <div class="pf-shell">
+          <div id="pfPubBannerBg" class="pf-banner"></div>
+
+          <div class="pf-header-body">
+            <div class="pf-identity-row">
+              <div class="pf-avatar-group">
+                <div class="relative shrink-0">
+                  <div id="pfPubAvatarBox" class="pf-avatar-wrap">
+                    <span class="font-display text-3xl font-semibold">BH</span>
+                  </div>
+                </div>
+
+                <div class="min-w-0 pb-0.5">
+                  <h2 id="pfPubNome" class="font-display text-xl sm:text-2xl font-semibold text-soft-ink truncate leading-tight">Minihug</h2>
+                  <div class="flex items-center gap-2 flex-wrap mt-1">
+                    <span id="pfPubHandle" class="pf-handle-pill">@user</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <a
+                  id="pfPubBtnWhatsapp"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-ripple
+                  onclick="SoundFX.play('click')"
+                  class="btn-interactive btn-sheen inline-flex items-center justify-center gap-2 bg-soft-mint hover:bg-soft-mint-deep text-white font-display font-medium text-xs sm:text-sm px-5 py-2.5 rounded-full shadow-[0_6px_16px_-6px_rgba(66,186,143,0.5)] whitespace-nowrap">
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+                    <path d="M19.5 11.5C19.5 15.4 16.1 18.6 12 18.6C10.8 18.6 9.6 18.3 8.6 17.8L4.5 19L5.6 15.4C4.9 14.3 4.5 12.9 4.5 11.5C4.5 7.6 7.9 4.4 12 4.4C16.1 4.4 19.5 7.6 19.5 11.5Z" fill="#FFFFFF" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                    <circle cx="9.5" cy="11.5" r="0.9" fill="currentColor"/>
+                    <circle cx="12" cy="11.5" r="0.9" fill="currentColor"/>
+                    <circle cx="14.5" cy="11.5" r="0.9" fill="currentColor"/>
+                  </svg>
+                  <span>Chamar no WhatsApp</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="pf-bio-block">
+              <p id="pfPubBio" class="pf-bio"></p>
+              <p id="pfPubSinceWrap" class="hidden pf-member-since">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 20 20" fill="none">
+                  <rect x="3" y="4.5" width="14" height="12.5" rx="2.5" stroke="currentColor" stroke-width="1.5"/>
+                  <path d="M6.5 2.8V5.5M13.5 2.8V5.5M3 8.5H17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <span id="pfPubSinceTexto">Na BigHug desde</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Seção: Repasses anunciados -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2 px-1">
+            <h3 class="font-display text-lg font-semibold text-soft-ink">Repasses anunciados</h3>
+            <span id="pfPubRepassesCount" class="text-[11px] font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border px-2.5 py-0.5 rounded-full tabular-nums">0</span>
+          </div>
+          <div id="pfPubListaRepasses" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- ESTADO DE CARREGAMENTO PERSONALIZADO -->
     <section id="loading" class="section-fade hidden space-y-4">
       <div class="bg-white rounded-3xl border border-soft-border shadow-card px-6 py-5 flex flex-col sm:flex-row items-center justify-center gap-4 text-center sm:text-left">
@@ -2312,18 +2397,15 @@
 
       <div class="p-5 md:p-6 overflow-y-auto custom-scroll flex-1 bg-soft-bg/60">
         <form id="rjFormAnuncio" onsubmit="VendasPublico.enviarFormularioAnuncio(event)" class="space-y-4">
-          <!-- 1. Dados de quem anuncia -->
-          <div class="bg-white rounded-2xl border border-soft-border p-4 space-y-3">
-            <p class="text-xs font-bold text-soft-ink">1. Dados de quem está anunciando</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label for="rjJoinerNome" class="block text-[11px] font-bold text-soft-muted mb-1">Nome + @ *</label>
-                <input type="text" id="rjJoinerNome" required placeholder="Ex: Nome @seuuser" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
+          <!-- 1. Identidade automática da conta autenticada -->
+          <div class="bg-white rounded-2xl border border-soft-border p-4 space-y-2">
+            <p class="text-xs font-bold text-soft-ink">1. Anunciante (identificado pela sua conta)</p>
+            <div class="bg-soft-bg border border-soft-divider rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p id="rjContaNome" class="text-xs font-bold text-soft-ink truncate">Minihug</p>
+                <p id="rjContaHandle" class="text-[11px] font-bold text-soft-pink-deep truncate">@seuuser</p>
               </div>
-              <div>
-                <label for="rjJoinerWhatsapp" class="block text-[11px] font-bold text-soft-muted mb-1">WhatsApp para contato *</label>
-                <input type="tel" id="rjJoinerWhatsapp" required inputmode="numeric" oninput="VendasPublico.formatarWhatsappInput(this)" placeholder="(11) 99999-9999" class="w-full rounded-2xl border border-soft-border bg-soft-bg focus:bg-white focus:border-soft-pink focus:outline-none px-3.5 py-2.5 text-xs font-semibold text-soft-ink">
-              </div>
+              <span class="text-[10px] font-bold text-soft-mint-deep bg-soft-mint-soft border border-soft-mint-border px-2.5 py-0.5 rounded-full shrink-0">Conta verificada</span>
             </div>
           </div>
 
@@ -3398,10 +3480,10 @@
   <script src="./js/ui.js" defer></script>
   <script src="./js/auth.js?v=2" defer></script>
   <script src="./js/lightbox.js" defer></script>
-  <script src="./js/vendas.js?v=4" defer></script>
+  <script src="./js/vendas.js?v=5" defer></script>
   <script src="./js/masterlist.js?v=3" defer></script>
   <script src="./js/app.js?v=5" defer></script>
-  <script src="./js/perfil.js?v=8" defer></script>
+  <script src="./js/perfil.js?v=9" defer></script>
   <script src="./js/inadimplencia.js?v=2" defer></script>
   <script src="./js/admin-masterlist.js?v=1" defer></script>
   <script src="./js/admin.js?v=11" defer></script>
