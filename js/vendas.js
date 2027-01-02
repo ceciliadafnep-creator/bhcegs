@@ -18,6 +18,11 @@ const VendasPublico = (() => {
   let requestIdAtual = "";
   let enviando = false;
 
+  /* Estado do gerenciamento de anúncios próprios na Lojinha */
+  let menuVendedorAbertoId = "";
+  let acaoVendedorPendente = null; // { id, acao: 'vendido'|'remover', cegNome, item, valor }
+  let executandoAcaoVendedor = false;
+
   const KEY_CACHE_CEGS = "bh_vendas_cegs_cache_v1";
 
   function escaparHtml(str) {
@@ -140,9 +145,18 @@ const VendasPublico = (() => {
         fetch(`${API_URL_INTER}?action=listarSobrasPublicas&t=${Date.now()}`)
           .then(r => r.json())
           .catch(() => ({ sobras: [] })),
-        fetch(`${API_URL_INTER}?action=listarRepassesJoinersPublicos&t=${Date.now()}`)
-          .then(r => r.json())
-          .catch(() => ({ anuncios: [] }))
+        (typeof BigHugAuth !== "undefined" && BigHugAuth.isLogado() && BigHugAuth.getToken()
+          ? fetch(API_URL_INTER, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                action: "listarRepassesJoinersPublicos",
+                userToken: BigHugAuth.getToken()
+              })
+            }).then(r => r.json()).catch(() => ({ anuncios: [] }))
+          : fetch(`${API_URL_INTER}?action=listarRepassesJoinersPublicos&t=${Date.now()}`)
+              .then(r => r.json())
+              .catch(() => ({ anuncios: [] })))
       ]);
 
       sobrasCache = Array.isArray(resSobras?.sobras) ? resSobras.sobras : [];
@@ -437,9 +451,51 @@ const VendasPublico = (() => {
           <!-- Conteúdo do anúncio -->
           <div class="p-4 flex-1 flex flex-col justify-between gap-3 min-w-0">
             <div class="space-y-2 min-w-0">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                ${badgeTipo}
-                ${anuncio.valor ? `<span class="font-display text-base font-semibold text-soft-pink-deep tabular-nums">${escaparHtml(anuncio.valor)}</span>` : ``}
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                  ${badgeTipo}
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${anuncio.valor ? `<span class="font-display text-base font-semibold text-soft-pink-deep tabular-nums">${escaparHtml(anuncio.valor)}</span>` : ``}
+                  ${anuncio.ehMeuAnuncio ? `
+                    <div class="relative rj-vendedor-menu-wrap">
+                      <button
+                        type="button"
+                        onclick="VendasPublico.alternarMenuVendedor('${escaparHtml(anuncio.id)}', event)"
+                        aria-label="Gerenciar meu anúncio"
+                        aria-haspopup="menu"
+                        aria-expanded="${menuVendedorAbertoId === anuncio.id ? "true" : "false"}"
+                        title="Gerenciar meu anúncio"
+                        class="w-7 h-7 rounded-full bg-soft-bg hover:bg-soft-pink-soft text-soft-muted hover:text-soft-pink-deep border border-soft-border hover:border-soft-pink-border inline-flex items-center justify-center cursor-pointer transition-colors">
+                        <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                          <circle cx="10" cy="4.5" r="1.5"/>
+                          <circle cx="10" cy="10" r="1.5"/>
+                          <circle cx="10" cy="15.5" r="1.5"/>
+                        </svg>
+                      </button>
+                      <div
+                        data-rj-menu-id="${escaparHtml(anuncio.id)}"
+                        role="menu"
+                        class="${menuVendedorAbertoId === anuncio.id ? "" : "hidden"} absolute right-0 top-8 z-30 w-44 bg-white rounded-2xl border border-soft-border shadow-modal p-1.5 space-y-1">
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onclick="VendasPublico.abrirConfirmacaoVendedor('${escaparHtml(anuncio.id)}', 'vendido', event)"
+                          class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-soft-mint-deep hover:bg-soft-mint-soft flex items-center gap-2 cursor-pointer transition-colors">
+                          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M7 10.2L9.2 12.4L13.4 7.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                          <span>Marcar como vendido</span>
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onclick="VendasPublico.abrirConfirmacaoVendedor('${escaparHtml(anuncio.id)}', 'remover', event)"
+                          class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-soft-pink-deep hover:bg-soft-pink-soft flex items-center gap-2 cursor-pointer transition-colors">
+                          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 20 20" fill="none"><path d="M4.5 6H15.5M8 6V4.5C8 4 8.4 3.5 9 3.5H11C11.6 3.5 12 4 12 4.5V6M6 6L6.7 15.2C6.8 16 7.4 16.5 8.2 16.5H11.8C12.6 16.5 13.2 16 13.3 15.2L14 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                          <span>Remover anúncio</span>
+                        </button>
+                      </div>
+                    </div>` : ``}
+                </div>
               </div>
 
               <div class="min-w-0 space-y-1">
@@ -926,9 +982,188 @@ const VendasPublico = (() => {
     }
   }
 
+  /* ==========================================
+     GERENCIAMENTO DO PRÓPRIO ANÚNCIO NA LOJINHA
+     ========================================== */
+  function fecharMenusVendedor() {
+    menuVendedorAbertoId = "";
+    document.querySelectorAll("[data-rj-menu-id]").forEach(el => el.classList.add("hidden"));
+    document.querySelectorAll(".rj-vendedor-menu-wrap button[aria-expanded]").forEach(b => b.setAttribute("aria-expanded", "false"));
+  }
+
+  function alternarMenuVendedor(anuncioId, evt) {
+    if (evt) evt.stopPropagation();
+    SoundFX.play("click");
+    const jaAberto = menuVendedorAbertoId === anuncioId;
+    fecharMenusVendedor();
+    if (!jaAberto) {
+      menuVendedorAbertoId = anuncioId;
+      const menu = document.querySelector(`[data-rj-menu-id="${anuncioId}"]`);
+      if (menu) menu.classList.remove("hidden");
+      const btn = menu?.parentElement?.querySelector("button[aria-expanded]");
+      if (btn) btn.setAttribute("aria-expanded", "true");
+    }
+  }
+
+  function abrirConfirmacaoVendedor(anuncioId, acao, evt) {
+    if (evt) evt.stopPropagation();
+    fecharMenusVendedor();
+
+    if (typeof BigHugAuth === "undefined" || !BigHugAuth.isLogado()) {
+      mostrarToast("Faça login na sua conta para gerenciar seu anúncio.", "aviso");
+      BigHugAuth?.abrirModalLogin();
+      return;
+    }
+
+    const anuncio = repassesCache.find(x => x.id === anuncioId);
+    if (!anuncio || !anuncio.ehMeuAnuncio) return;
+
+    SoundFX.play("click");
+    acaoVendedorPendente = {
+      id: anuncio.id,
+      acao: acao === "vendido" ? "vendido" : "remover",
+      cegNome: anuncio.cegNome || "",
+      item: anuncio.item || "",
+      valor: anuncio.valor || ""
+    };
+
+    const ehVendido = acaoVendedorPendente.acao === "vendido";
+    const tit = document.getElementById("rjVendConfTitulo");
+    const msg = document.getElementById("rjVendConfMsg");
+    const res = document.getElementById("rjVendConfResumo");
+    const err = document.getElementById("rjVendConfErro");
+    const btn = document.getElementById("btnRjVendConfExecutar");
+
+    if (tit) tit.textContent = ehVendido ? "Marcar anúncio como vendido?" : "Remover anúncio da Lojinha?";
+    if (msg) {
+      msg.textContent = ehVendido
+        ? "O item será marcado como vendido e retirado imediatamente da vitrine pública. O registro permanece salvo no histórico administrativo."
+        : "O anúncio será retirado imediatamente da Lojinha BigHug e não ficará mais visível para outros visitantes. O histórico permanece preservado para consulta administrativa.";
+    }
+    if (res) {
+      res.innerHTML = `
+        <p class="font-display text-sm font-semibold text-soft-ink">${escaparHtml(anuncio.cegNome || "CEG")}</p>
+        ${anuncio.item ? `<p class="text-xs text-soft-muted">Item: <strong class="text-soft-ink">${escaparHtml(anuncio.item)}</strong></p>` : ``}
+        ${anuncio.valor ? `<p class="text-xs font-bold text-soft-pink-deep">${escaparHtml(anuncio.valor)}</p>` : ``}`;
+    }
+    if (err) { err.textContent = ""; err.classList.add("hidden"); }
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = ehVendido ? "Confirmar venda" : "Remover anúncio";
+      btn.className = ehVendido
+        ? "btn-interactive btn-sheen bg-soft-mint hover:bg-soft-mint-deep text-white font-display text-sm py-2.5 rounded-2xl cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+        : "btn-interactive bg-soft-pink-deep hover:bg-rose-700 text-white font-display text-sm py-2.5 rounded-2xl cursor-pointer disabled:opacity-60 disabled:cursor-wait";
+    }
+
+    abrirModalSuave("modalConfirmarAcaoVendedorRepasse");
+  }
+
+  function fecharConfirmacaoVendedor() {
+    if (executandoAcaoVendedor) return;
+    acaoVendedorPendente = null;
+    fecharModalSuave("modalConfirmarAcaoVendedorRepasse");
+  }
+
+  async function executarAcaoVendedor() {
+    if (!acaoVendedorPendente || executandoAcaoVendedor) return;
+    if (typeof BigHugAuth === "undefined" || !BigHugAuth.isLogado()) {
+      mostrarToast("Sua sessão expirou. Faça login novamente.", "aviso");
+      fecharConfirmacaoVendedor();
+      BigHugAuth?.abrirModalLogin();
+      return;
+    }
+
+    const { id, acao } = acaoVendedorPendente;
+    const ehVendido = acao === "vendido";
+    const btn = document.getElementById("btnRjVendConfExecutar");
+    const err = document.getElementById("rjVendConfErro");
+
+    executandoAcaoVendedor = true;
+    if (err) err.classList.add("hidden");
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = ehVendido ? "Marcando como vendido..." : "Removendo...";
+    }
+
+    try {
+      const resp = await fetch(API_URL_INTER, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "vendedorAlterarStatusRepasseJoiner",
+          userToken: BigHugAuth.getToken(),
+          id,
+          acao
+        })
+      });
+      const res = JSON.parse(await resp.text());
+
+      if (!res || !res.sucesso) {
+        SoundFX.play("error");
+        if (res && res.userAuthError) {
+          executandoAcaoVendedor = false;
+          fecharConfirmacaoVendedor();
+          mostrarToast(res.erro || "Sua sessão expirou. Faça login novamente.", "aviso");
+          BigHugAuth?.abrirModalLogin();
+          return;
+        }
+        if (err) {
+          err.textContent = (res && res.erro) ? res.erro : "Não foi possível concluir a ação.";
+          err.classList.remove("hidden");
+        }
+        return;
+      }
+
+      // Retira imediatamente da vitrine local e atualiza contadores
+      repassesCache = repassesCache.filter(x => x.id !== id);
+      atualizarContadoresAbas();
+      renderizarVitrine();
+
+      executandoAcaoVendedor = false;
+      acaoVendedorPendente = null;
+      fecharModalSuave("modalConfirmarAcaoVendedorRepasse");
+      SoundFX.play("success");
+      mostrarToast(
+        ehVendido
+          ? "Anúncio marcado como vendido e retirado da Lojinha!"
+          : "Anúncio removido da Lojinha com sucesso!",
+        "sucesso"
+      );
+    } catch (e) {
+      SoundFX.play("error");
+      if (err) {
+        err.textContent = "Erro de conexão ao atualizar anúncio. Tente novamente.";
+        err.classList.remove("hidden");
+      }
+    } finally {
+      executandoAcaoVendedor = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = ehVendido ? "Confirmar venda" : "Remover anúncio";
+      }
+    }
+  }
+
+  document.addEventListener("click", (evt) => {
+    if (!menuVendedorAbertoId) return;
+    if (!evt.target.closest(".rj-vendedor-menu-wrap")) {
+      fecharMenusVendedor();
+    }
+  });
+
+  document.addEventListener("keydown", (evt) => {
+    if (evt.key === "Escape" && menuVendedorAbertoId) {
+      fecharMenusVendedor();
+    }
+  });
+
   return {
     inicializar,
     carregarVitrine,
+    alternarMenuVendedor,
+    abrirConfirmacaoVendedor,
+    fecharConfirmacaoVendedor,
+    executarAcaoVendedor,
     trocarAba,
     filtrarTipo,
     atualizarBusca,
