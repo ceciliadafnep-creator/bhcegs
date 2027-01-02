@@ -1424,7 +1424,9 @@
 
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="PerfilUsuario.dispararUploadImagem('avatar')" class="pf-btn-ghost">Alterar foto de perfil</button>
+              <button type="button" id="btnPfRemoverAvatar" onclick="PerfilUsuario.removerImagemPerfil('avatar')" class="hidden pf-btn-ghost text-soft-pink-deep">Remover foto</button>
               <button type="button" onclick="PerfilUsuario.dispararUploadImagem('banner')" class="pf-btn-ghost">Alterar banner</button>
+              <button type="button" id="btnPfRemoverBanner" onclick="PerfilUsuario.removerImagemPerfil('banner')" class="hidden pf-btn-ghost text-soft-pink-deep">Remover banner</button>
             </div>
 
             <div class="bg-[#FAF7F8] border border-[#EFE4E8] rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
@@ -3712,7 +3714,7 @@
   <script src="./js/masterlist.js?v=3" defer></script>
   <script src="./js/claims.js?v=5" defer></script>
   <script src="./js/app.js?v=6" defer></script>
-  <script src="./js/perfil.js?v=14" defer></script>
+  <script src="./js/perfil.js?v=15" defer></script>
   <script src="./js/inadimplencia.js?v=2" defer></script>
   <script src="./js/admin-masterlist.js?v=1" defer></script>
   <script src="./js/admin-claims.js?v=3" defer></script>
