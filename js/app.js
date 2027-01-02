@@ -9,6 +9,15 @@ let transicaoGradeTimer = null;
 let previewComprovanteDataUrl = null;
 let paginaInternaAtual = null;
 let feedbacksPublicosCache = [];
+let contextoRenderClaims = "publico"; // "perfil" | "admin" | "publico"
+
+function definirContextoRenderClaims(ctx) {
+  contextoRenderClaims = (ctx === "perfil" || ctx === "admin") ? ctx : "publico";
+}
+
+function obterContextoRenderClaims() {
+  return contextoRenderClaims;
+}
 
 /* ==========================================
    ETAPA 3: ACOMPANHAMENTO DE ENVIOS (SOMENTE LEITURA)
@@ -465,6 +474,11 @@ document.addEventListener("keydown", (e) => {
 async function abrirPaginaInterna(pagina) {
   SoundFX.play("click");
 
+  document.body.classList.remove("admin-mode", "perfil-mode");
+  if (typeof AdminPanel !== "undefined" && typeof AdminPanel.restaurarResultadosParaHome === "function") {
+    AdminPanel.restaurarResultadosParaHome();
+  }
+
   const hero = document.getElementById("heroSection");
   const estadoInicial = document.getElementById("estadoInicial");
   const paginaInterna = document.getElementById("paginaInterna");
@@ -549,6 +563,11 @@ async function voltarParaInicio() {
   const resultadosDiv = document.getElementById("resultados");
   const paginacaoContainer = document.getElementById("paginacaoContainer");
   const inputEl = document.getElementById("userInput");
+
+  document.body.classList.remove("admin-mode", "perfil-mode");
+  if (typeof AdminPanel !== "undefined" && typeof AdminPanel.restaurarResultadosParaHome === "function") {
+    AdminPanel.restaurarResultadosParaHome();
+  }
 
   const jaNoInicio =
     hero && !hero.classList.contains("hidden") &&
@@ -773,6 +792,7 @@ async function buscarItens() {
   }
 
   SoundFX.play("click");
+  definirContextoRenderClaims("publico");
 
   if (painelAdmin && !painelAdmin.classList.contains("hidden")) {
     painelAdmin.classList.add("hidden");
@@ -1337,6 +1357,13 @@ function renderizarCards(lista, atrasoBase = 0) {
     return;
   }
 
+  const podeExibirBotaoRepassar =
+    (contextoRenderClaims === "perfil" ||
+      (!document.body.classList.contains("admin-mode") && typeof PerfilUsuario !== "undefined" && PerfilUsuario.isAberto())) &&
+    typeof BigHugAuth !== "undefined" &&
+    BigHugAuth.isLogado() &&
+    typeof PerfilUsuario !== "undefined";
+
   lista.forEach((item, index) => {
     const isTudoPago = item.resumoPago === "Pago";
     const temVencida = item.parcelas && item.parcelas.some(p => (p.vencida || p.temMulta) && !p.pago);
@@ -1530,7 +1557,7 @@ function renderizarCards(lista, atrasoBase = 0) {
                 </span>
 
                 <div class="flex items-center gap-1.5 shrink-0">
-                  ${(!document.body.classList.contains("admin-mode") && typeof BigHugAuth !== "undefined" && BigHugAuth.isLogado() && typeof PerfilUsuario !== "undefined") ? `
+                  ${podeExibirBotaoRepassar ? `
                   <button
                     type="button"
                     data-ripple
@@ -1961,9 +1988,18 @@ async function carregarFeedbacksPublicos() {
 
 /* ==========================================
    ETAPA 4: RENDERIZAÇÃO DE CLAIMS AUTENTICADAS (PERFIL & ADMIN)
-   - Reaproveita 100% da lógica de agrupamento, multas, extensões, envios, filtros e modal de pagamento
+- Reaproveita 100% da lógica de agrupamento, multas, extensões, envios, filtros e modal de pagamento
    ========================================== */
 function aplicarPacoteClaimsAutenticado(pacote, opcoes = {}) {
+  if (opcoes && opcoes.modoPerfil) {
+    definirContextoRenderClaims("perfil");
+    document.body.classList.remove("admin-mode");
+  } else if (opcoes && opcoes.modoAdmin) {
+    definirContextoRenderClaims("admin");
+  } else {
+    definirContextoRenderClaims("publico");
+  }
+
   const nacionais = Array.isArray(pacote && pacote.nacionais)
     ? pacote.nacionais.map(item => ({ ...item, tipo: "nacional" }))
     : [];
