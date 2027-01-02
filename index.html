@@ -1154,6 +1154,7 @@
             <button type="button" data-ripple id="adm-rj-st-aprovado" onclick="AdminPanel.filtrarRepassesJoinersAdmin('Aprovado')">Aprovado</button>
             <button type="button" data-ripple id="adm-rj-st-rejeitado" onclick="AdminPanel.filtrarRepassesJoinersAdmin('Rejeitado')">Rejeitado</button>
             <button type="button" data-ripple id="adm-rj-st-vendido" onclick="AdminPanel.filtrarRepassesJoinersAdmin('Vendido')">Vendido</button>
+            <button type="button" data-ripple id="adm-rj-st-removido" onclick="AdminPanel.filtrarRepassesJoinersAdmin('Removido')">Removido</button>
             <button type="button" data-ripple id="adm-rj-st-arquivado" onclick="AdminPanel.filtrarRepassesJoinersAdmin('Arquivado')">Arquivado</button>
           </div>
           <button type="button" data-ripple onclick="AdminPanel.carregarRepassesJoinersAdmin()" class="btn-interactive text-xs font-bold text-soft-blue-deep bg-soft-blue-soft border border-soft-blue-border px-3 py-1.5 rounded-full cursor-pointer">
@@ -2671,6 +2672,29 @@
   </div>
 
   <!-- ========================================================= -->
+  <!-- MODAL 5B: CONFIRMAR AÇÃO DO VENDEDOR NA LOJINHA           -->
+  <div id="modalConfirmarAcaoVendedorRepasse" onclick="if(event.target === this) VendasPublico.fecharConfirmacaoVendedor()" class="modal-backdrop hidden fixed inset-0 bg-[#432D3A]/45 z-[75] flex items-center justify-center p-4">
+    <div class="modal-panel bg-white rounded-[28px] max-w-md w-full border border-soft-border shadow-modal overflow-hidden">
+      <div class="px-5 py-4 bg-soft-bg border-b border-soft-divider flex items-center justify-between gap-3">
+        <h3 id="rjVendConfTitulo" class="font-display text-base font-semibold text-soft-ink">Confirmar ação</h3>
+        <button type="button" onclick="VendasPublico.fecharConfirmacaoVendedor()" aria-label="Fechar" class="w-8 h-8 rounded-xl bg-white border border-soft-border text-soft-muted cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-3.5">
+        <p id="rjVendConfMsg" class="text-xs text-soft-muted leading-relaxed"></p>
+        <div id="rjVendConfResumo" class="bg-soft-blush/65 border border-soft-pink-border rounded-2xl p-3.5 space-y-1"></div>
+        <p id="rjVendConfErro" class="hidden text-xs font-bold text-soft-pink-deep bg-soft-pink-soft border border-soft-pink-border rounded-xl px-3.5 py-2"></p>
+      </div>
+      <div class="px-5 py-4 bg-white border-t border-soft-divider grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="VendasPublico.fecharConfirmacaoVendedor()" class="btn-interactive bg-soft-bg text-soft-ink border border-soft-border font-display text-sm py-2.5 rounded-2xl cursor-pointer">
+          Cancelar
+        </button>
+        <button type="button" id="btnRjVendConfExecutar" onclick="VendasPublico.executarAcaoVendedor()" class="btn-interactive btn-sheen bg-soft-pink text-white font-display text-sm py-2.5 rounded-2xl cursor-pointer">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL 6: APROVAR / EDITAR REPASSE DE JOINER (ADMIN)       -->
   <!-- ========================================================= -->
   <div id="modalAdminAprovarRepasse" onclick="if(event.target === this) fecharModalSuave('modalAdminAprovarRepasse')" class="modal-backdrop hidden fixed inset-0 bg-[#432D3A]/50 z-[60] flex items-center justify-center p-3 sm:p-5">
@@ -3684,7 +3708,7 @@
   <script src="./js/ui.js" defer></script>
   <script src="./js/auth.js?v=2" defer></script>
   <script src="./js/lightbox.js" defer></script>
-  <script src="./js/vendas.js?v=7" defer></script>
+  <script src="./js/vendas.js?v=8" defer></script>
   <script src="./js/masterlist.js?v=3" defer></script>
   <script src="./js/claims.js?v=5" defer></script>
   <script src="./js/app.js?v=6" defer></script>
@@ -3692,7 +3716,7 @@
   <script src="./js/inadimplencia.js?v=2" defer></script>
   <script src="./js/admin-masterlist.js?v=1" defer></script>
   <script src="./js/admin-claims.js?v=3" defer></script>
-  <script src="./js/admin.js?v=16" defer></script>
+  <script src="./js/admin.js?v=17" defer></script>
   <script src="./js/presenca.js?v=2" defer></script>
 </body>
 </html>
