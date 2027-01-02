@@ -1073,11 +1073,13 @@ const AdminPanel = (() => {
   function alterarStatusSobra(id, novoStatus) {
     const s = sobrasCache.find(x => x.id === id);
     if (!s) return;
-    const acaoTxt = novoStatus === "Vendido" ? "marcar como vendido" : (novoStatus === "Arquivado" ? "arquivar" : "reativar na vitrine");
+    const acaoTxt = novoStatus === "Vendido" ? "marcar como vendido e remover do painel" : (novoStatus === "Arquivado" ? "remover do painel" : "reativar na vitrine");
     pedirConfirmacao({
-      titulo: `${novoStatus === "Ativo" ? "Reativar" : "Remover da vitrine"}?`,
-      mensagem: `Deseja ${acaoTxt} o anúncio "${s.cegNome}" (${s.valor})? O registro permanecerá salvo no histórico.`,
-      textoBotao: novoStatus === "Ativo" ? "Sim, reativar" : `Marcar como ${novoStatus}`,
+      titulo: `${novoStatus === "Ativo" ? "Reativar" : (novoStatus === "Vendido" ? "Marcar como vendido?" : "Remover anúncio?")}`,
+      mensagem: novoStatus === "Ativo"
+        ? `Deseja reativar o anúncio "${s.cegNome}" (${s.valor}) na vitrine?`
+        : `Deseja ${acaoTxt} o anúncio "${s.cegNome}" (${s.valor})? A foto será movida para a lixeira do Drive e a ação ficará registrada no Histórico.`,
+      textoBotao: novoStatus === "Ativo" ? "Sim, reativar" : (novoStatus === "Vendido" ? "Marcar como Vendido" : "Remover anúncio"),
       perigoso: novoStatus !== "Ativo",
       onConfirm: async () => {
         try {
@@ -1126,7 +1128,7 @@ const AdminPanel = (() => {
     listaEl.innerHTML = filtradas.map(s => `
       <div class="bg-white rounded-3xl border border-soft-border p-4 shadow-card flex flex-col gap-3">
         <div class="relative aspect-[2/3] w-full rounded-2xl overflow-hidden bg-soft-bg border border-soft-divider p-2 flex items-center justify-center">
-          <img src="${escaparHtml(s.fotoUrl)}" alt="${escaparHtml(s.cegNome)}" class="max-w-full max-h-full object-contain rounded-xl">
+          ${s.fotoUrl ? `<img src="${escaparHtml(s.fotoUrl)}" alt="${escaparHtml(s.cegNome)}" class="max-w-full max-h-full object-contain rounded-xl">` : `<span class="text-[11px] font-bold text-soft-faint">Sem foto ativa</span>`}
           <div class="absolute top-2 left-2 flex gap-1.5">
             ${badgeSt(s.status)}
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/90 text-soft-ink border border-soft-border">${s.cegTipo === "inter" ? "Inter" : "Nacional"}</span>
@@ -1146,7 +1148,7 @@ const AdminPanel = (() => {
           <button type="button" onclick="AdminPanel.prepararEdicaoSobra('${s.id}')" class="flex-1 text-[11px] font-bold bg-soft-blue-soft text-soft-blue-deep py-1.5 px-2.5 rounded-xl cursor-pointer">Editar</button>
           ${s.status === "Ativo" ? `
             <button type="button" onclick="AdminPanel.alterarStatusSobra('${s.id}', 'Vendido')" class="flex-1 text-[11px] font-bold bg-soft-pink-soft text-soft-pink-deep py-1.5 px-2.5 rounded-xl cursor-pointer">Vendido</button>
-            <button type="button" onclick="AdminPanel.alterarStatusSobra('${s.id}', 'Arquivado')" class="text-[11px] font-bold bg-soft-bg text-soft-muted border border-soft-border py-1.5 px-2.5 rounded-xl cursor-pointer">Arquivar</button>
+            <button type="button" onclick="AdminPanel.alterarStatusSobra('${s.id}', 'Arquivado')" class="text-[11px] font-bold bg-soft-bg text-soft-muted border border-soft-border py-1.5 px-2.5 rounded-xl cursor-pointer">Remover</button>
           ` : `
             <button type="button" onclick="AdminPanel.alterarStatusSobra('${s.id}', 'Ativo')" class="flex-1 text-[11px] font-bold bg-soft-mint-soft text-soft-mint-deep py-1.5 px-2.5 rounded-xl cursor-pointer">Reativar</button>
           `}
@@ -1326,9 +1328,9 @@ const AdminPanel = (() => {
     const an = repassesJoinersCache.find(x => x.id === id);
     if (!an) return;
     pedirConfirmacao({
-      titulo: `Alterar status para ${novoStatus}?`,
-      mensagem: `O anúncio "${an.item}" (${an.cegNome}) de ${an.joinerNome} será marcado como ${novoStatus} e não aparecerá na vitrine pública (o histórico será mantido).`,
-      textoBotao: `Confirmar (${novoStatus})`,
+      titulo: `${novoStatus === "Vendido" ? "Marcar como vendido?" : (novoStatus === "Rejeitado" ? "Rejeitar solicitação?" : "Remover anúncio?")}`,
+      mensagem: `O anúncio "${an.item}" (${an.cegNome}) de ${an.joinerNome} será removido da vitrine e do painel (a foto irá para a lixeira do Drive e o registro ficará salvo no Histórico).`,
+      textoBotao: novoStatus === "Arquivado" ? "Confirmar remoção" : `Confirmar (${novoStatus})`,
       perigoso: true,
       onConfirm: async () => {
         try {
@@ -1341,7 +1343,7 @@ const AdminPanel = (() => {
           if (!res.sucesso) throw new Error(res.erro);
           repassesJoinersCache = res.anuncios || [];
           SoundFX.play("click");
-          mostrarToast(`Anúncio marcado como ${novoStatus}.`, "aviso");
+          mostrarToast(`Anúncio marcado como ${novoStatus} e removido do painel.`, "sucesso");
           atualizarBotoesFiltroRepassesJoiners();
           renderizarRepassesJoinersAdmin();
         } catch (err) {
@@ -1439,8 +1441,8 @@ const AdminPanel = (() => {
               <button type="button" data-ripple onclick="AdminPanel.alterarStatusRepasseJoiner('${an.id}', 'Vendido')" class="btn-interactive bg-soft-pink text-white text-xs font-bold px-4 py-2 rounded-full cursor-pointer">
                 Marcar como Vendido
               </button>
-              <button type="button" data-ripple onclick="AdminPanel.alterarStatusRepasseJoiner('${an.id}', 'Arquivado')" class="btn-interactive bg-soft-bg text-soft-muted border border-soft-border text-xs font-bold px-4 py-2 rounded-full cursor-pointer">
-                Arquivar
+              <button type="button" data-ripple onclick="AdminPanel.alterarStatusRepasseJoiner('${an.id}', 'Removido')" class="btn-interactive bg-soft-bg text-soft-muted border border-soft-border text-xs font-bold px-4 py-2 rounded-full cursor-pointer">
+                Remover
               </button>
             ` : ``}
           </div>
