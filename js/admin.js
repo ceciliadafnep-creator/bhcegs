@@ -273,7 +273,7 @@ const AdminPanel = (() => {
 
   function irParaMeuPerfil() {
     SoundFX.play("click");
-    if (typeof desmontarResultadosDoAdmin === "function") desmontarResultadosDoAdmin();
+    restaurarResultadosParaHome();
     document.body.classList.remove("admin-mode");
     document.getElementById("painelAdmin")?.classList.add("hidden");
     if (typeof BigHugAuth !== "undefined" && typeof BigHugAuth.acessarPerfil === "function") {
@@ -2669,6 +2669,7 @@ const AdminPanel = (() => {
     carregarUsuariosAdmin, salvarUsuarioAdmin, excluirUsuarioAdmin,
     prepararEdicaoUsuarioAdmin, limparFormUsuarioAdmin, marcarTodasPermissoes,
     verificarAcessoVinculadoUI, irParaMeuPerfil, isSuperAdmin,
+    restaurarResultadosParaHome,
     aoSelecionarContaStaff, revogarVinculoAdmin
   };
 })();
