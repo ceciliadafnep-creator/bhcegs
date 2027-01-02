@@ -686,44 +686,127 @@ body.perfil-mode #paginacaoContainer {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
-  font-weight: 700;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
   color: #5C4652;
   background: #FAF7F8;
-  border: 1px solid #E6D8DE;
+  border: 1.5px solid #E6D8DE;
   padding: 11px 16px;
   border-radius: 14px;
   cursor: pointer;
-  transition: background-color 0.16s ease;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
 }
 
-.pf-crop-btn-cancel:hover {
+.pf-crop-btn-cancel:hover:not(:disabled) {
   background: #F3E9ED;
+  border-color: #DFC5D0;
+}
+
+.pf-crop-btn-cancel:focus-visible {
+  outline: 2px solid #F27BA0;
+  outline-offset: 2px;
+}
+
+.pf-crop-btn-cancel:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.pf-crop-btn-cancel:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .pf-crop-btn-save {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
-  font-weight: 700;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
   color: #FFFFFF;
-  background: var(--crop-accent);
-  border: 1px solid var(--crop-accent);
+  background: var(--crop-accent, #F27BA0);
+  border: 1.5px solid var(--crop-accent, #F27BA0);
   padding: 11px 16px;
   border-radius: 14px;
+  box-shadow: 0 6px 16px -6px rgba(242, 123, 160, 0.55);
   cursor: pointer;
-  transition: background-color 0.16s ease;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease, box-shadow 150ms ease, opacity 150ms ease;
 }
 
-.pf-crop-btn-save:hover {
-  background: var(--crop-accent-hover);
-  border-color: var(--crop-accent-hover);
+.pf-crop-btn-save:hover:not(:disabled) {
+  background: var(--crop-accent-hover, #E5668E);
+  border-color: var(--crop-accent-hover, #E5668E);
+  box-shadow: 0 8px 20px -6px rgba(229, 102, 142, 0.65);
+  transform: translateY(-1px);
+}
+
+.pf-crop-btn-save:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(242, 123, 160, 0.45);
+}
+
+.pf-crop-btn-save:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
 }
 
 .pf-crop-btn-save:disabled {
-  opacity: 0.65;
+  opacity: 0.58;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.pf-crop-btn-save[aria-busy="true"]:disabled {
   cursor: wait;
+}
+
+/* Tema escuro explícito para botões de confirmação/cancelamento dos modais */
+html[data-site-theme="dark"] .pf-crop-btn-save {
+  color: #FFFFFF;
+  background: var(--crop-accent, #F27BA0);
+  border-color: var(--crop-accent, #F27BA0);
+  box-shadow: 0 8px 20px -8px rgba(242, 123, 160, 0.6);
+}
+
+html[data-site-theme="dark"] .pf-crop-btn-save:hover:not(:disabled) {
+  background: var(--crop-accent-hover, #F68FB0);
+  border-color: var(--crop-accent-hover, #F68FB0);
+  box-shadow: 0 10px 24px -8px rgba(242, 123, 160, 0.72);
+}
+
+html[data-site-theme="dark"] .pf-crop-btn-save:focus-visible {
+  outline: 2px solid #FFC4CF;
+  outline-offset: 2px;
+}
+
+html[data-site-theme="dark"] .pf-crop-btn-cancel {
+  color: #F4EAF0;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+html[data-site-theme="dark"] .pf-crop-btn-cancel:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+@media (max-width: 480px) {
+  .pf-crop-btn-cancel,
+  .pf-crop-btn-save {
+    font-size: 13px;
+    padding: 11px 12px;
+    min-height: 44px;
+  }
 }
 
 /* ==========================================
