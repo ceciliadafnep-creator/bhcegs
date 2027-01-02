@@ -1188,6 +1188,7 @@ const AdminPanel = (() => {
       "Aprovado": "adm-rj-st-aprovado",
       "Rejeitado": "adm-rj-st-rejeitado",
       "Vendido": "adm-rj-st-vendido",
+      "Removido": "adm-rj-st-removido",
       "Arquivado": "adm-rj-st-arquivado"
     };
     Object.keys(mapa).forEach(st => {
@@ -1370,6 +1371,7 @@ const AdminPanel = (() => {
         "Aprovado": "bg-soft-mint-soft text-soft-mint-deep border-soft-mint-border",
         "Rejeitado": "bg-soft-pink-soft text-soft-pink-deep border-soft-pink-border",
         "Vendido": "bg-soft-lilac-soft text-soft-lilac-deep border-soft-lilac-border",
+        "Removido": "bg-soft-bg text-soft-muted border-soft-border",
         "Arquivado": "bg-soft-bg text-soft-muted border-soft-border"
       };
       return `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${m[st] || m["Arquivado"]}">${escaparHtml(st)}</span>`;
@@ -1389,6 +1391,7 @@ const AdminPanel = (() => {
                 ${badgeSt(an.status)}
               </div>
               <p class="text-[11px] text-soft-faint font-semibold">Solicitado em ${escaparHtml(an.dataHora)}${an.analisadoPor ? ` • Analisado por ${escaparHtml(an.analisadoPor)} (${escaparHtml(an.analisadoEm)})` : ""}</p>
+              ${an.encerradoEm ? `<p class="text-[11px] font-bold ${an.status === "Vendido" ? "text-soft-lilac-deep" : "text-soft-muted"}">${an.status === "Vendido" ? "Vendido" : "Removido"} em ${escaparHtml(an.encerradoEm)}${an.encerradoPor ? ` por ${escaparHtml(an.encerradoPor)}` : ""}</p>` : ``}
             </div>
             ${an.valor ? `<span class="font-display text-lg font-semibold text-soft-pink-deep">${escaparHtml(an.valor)}</span>` : ``}
           </div>
