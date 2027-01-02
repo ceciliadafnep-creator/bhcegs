@@ -123,12 +123,21 @@ const PerfilUsuario = (() => {
       if (el) el.classList.add("hidden");
     });
 
+    document.body.classList.remove("admin-mode");
+    if (typeof AdminPanel !== "undefined" && typeof AdminPanel.restaurarResultadosParaHome === "function") {
+      AdminPanel.restaurarResultadosParaHome();
+    }
     document.body.classList.add("perfil-mode");
     const secPerfil = document.getElementById("view-perfil");
     if (secPerfil) secPerfil.classList.remove("hidden", "is-leaving");
     aberto = true;
     editandoPerfil = false;
     abaAtual = "calendario"; // Calendário sempre selecionado por padrão
+
+    const veioDeOutroContexto = (typeof obterContextoRenderClaims === "function" && obterContextoRenderClaims() !== "perfil");
+    if (veioDeOutroContexto) {
+      claimsCarregadas = false;
+    }
 
     alternarModoEdicao(false);
     renderizarCabecalhoPerfil();
@@ -140,6 +149,8 @@ const PerfilUsuario = (() => {
 
     if (!claimsCarregadas || forcarRecarregar) {
       await carregarMinhasClaims();
+    } else if (typeof filtrarResultados === "function" && Array.isArray(cacheDados) && cacheDados.length > 0) {
+      filtrarResultados(filtroAtual || "todos", true, 0, true);
     }
   }
 
@@ -361,13 +372,30 @@ const PerfilUsuario = (() => {
     if (secCal) secCal.classList.toggle("hidden", abaAtual !== "calendario");
     if (secClaims) secClaims.classList.toggle("hidden", abaAtual !== "claims");
 
+    if (abaAtual === "claims") {
+      document.body.classList.remove("admin-mode");
+      if (typeof AdminPanel !== "undefined" && typeof AdminPanel.restaurarResultadosParaHome === "function") {
+        AdminPanel.restaurarResultadosParaHome();
+      }
+    }
+
     const mostrarClaimsDom = !editandoPerfil && (abaAtual === "claims") && claimsCarregadas && Array.isArray(cacheDados) && cacheDados.length > 0;
     if (painelResumo) painelResumo.classList.toggle("hidden", !mostrarClaimsDom);
     if (resultados) resultados.classList.toggle("hidden", editandoPerfil || abaAtual !== "claims");
     if (paginacao && (editandoPerfil || abaAtual !== "claims")) {
       paginacao.classList.add("hidden");
-    } else if (mostrarClaimsDom && typeof renderizarPaginacao === "function") {
-      renderizarPaginacao();
+    } else if (mostrarClaimsDom) {
+      const precisaSincronizarCards =
+        (typeof obterContextoRenderClaims === "function" && obterContextoRenderClaims() !== "perfil") ||
+        (resultados && resultados.querySelectorAll(".ceg-card").length === 0);
+      if (precisaSincronizarCards && typeof definirContextoRenderClaims === "function" && typeof filtrarResultados === "function") {
+        definirContextoRenderClaims("perfil");
+        filtrarResultados(filtroAtual || "todos", true, 0, true);
+      } else if (typeof renderizarPaginacao === "function") {
+        renderizarPaginacao();
+      }
+    } else if (!editandoPerfil && abaAtual === "claims" && !claimsCarregadas && !carregandoClaims) {
+      carregarMinhasClaims();
     }
 
     if (abaAtual === "calendario") renderizarCalendario();
@@ -1445,7 +1473,7 @@ const PerfilUsuario = (() => {
     const btn = document.getElementById("btnPfRepConfirmar");
 
     repEstado.enviando = true;
-    if (btn) { btn.disabled = true; btn.textContent = "Enviando solicitação..."; }
+    if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = "Enviando solicitação..."; }
 
     try {
       const res = await BigHugAuth.postHub({
@@ -1488,7 +1516,7 @@ const PerfilUsuario = (() => {
       repExibirErro("Erro de conexão: " + err.message);
     } finally {
       repEstado.enviando = false;
-      if (btn) { btn.disabled = false; btn.textContent = "Confirmar solicitação"; }
+      if (btn) { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = "Confirmar solicitação"; }
     }
   }
 
