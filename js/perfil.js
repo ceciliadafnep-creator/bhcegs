@@ -696,6 +696,17 @@ const PerfilUsuario = (() => {
     if (hBadge) hBadge.textContent = "@" + (conta.handleOficial || "");
     renderizarSeletorTemas((conta.perfil && conta.perfil.temaCor) || "pink");
     atualizarBotoesTemaSite(temaSiteAtual);
+    atualizarBotoesRemoverMidia(conta);
+  }
+
+  function atualizarBotoesRemoverMidia(contaParam) {
+    const conta = contaParam || BigHugAuth.getConta();
+    const temAvatar = Boolean(conta && conta.perfil && conta.perfil.avatarUrl);
+    const temBanner = Boolean(conta && conta.perfil && conta.perfil.bannerUrl);
+    const btnAv = document.getElementById("btnPfRemoverAvatar");
+    const btnBn = document.getElementById("btnPfRemoverBanner");
+    if (btnAv) btnAv.classList.toggle("hidden", !temAvatar);
+    if (btnBn) btnBn.classList.toggle("hidden", !temBanner);
   }
 
   async function salvarDadosPerfil(evt) {
@@ -1120,6 +1131,7 @@ const PerfilUsuario = (() => {
         BigHugAuth.atualizarContaLocal(conta, token);
       }
       renderizarCabecalhoPerfil();
+      atualizarBotoesRemoverMidia(conta);
       fecharModalSuave("modalPerfilRecorte");
       SoundFX.play("success");
       mostrarToast(`${tipo === "banner" ? "Banner" : "Foto de perfil"} atualizado com sucesso!`, "sucesso");
@@ -1128,6 +1140,57 @@ const PerfilUsuario = (() => {
       mostrarToast("Erro ao enviar imagem: " + err.message, "erro");
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = "Salvar recorte"; }
+    }
+  }
+
+  async function removerImagemPerfil(tipo) {
+    const ehBanner = tipo === "banner";
+    const label = ehBanner ? "banner do perfil" : "foto de perfil";
+    if (!window.confirm(`Deseja remover seu ${label}? O arquivo anterior será movido para a lixeira.`)) {
+      return;
+    }
+
+    const token = BigHugAuth.getToken();
+    if (!token) {
+      mostrarToast("Sua sessão expirou. Faça login novamente.", "aviso");
+      BigHugAuth?.abrirModalLogin();
+      return;
+    }
+
+    const btn = document.getElementById(ehBanner ? "btnPfRemoverBanner" : "btnPfRemoverAvatar");
+    const txtOriginal = btn ? btn.textContent : "";
+    if (btn) { btn.disabled = true; btn.textContent = "Removendo..."; }
+
+    try {
+      const res = await BigHugAuth.postHub({
+        action: "contaRemoverImagemPerfil",
+        userToken: token,
+        tipo: ehBanner ? "banner" : "avatar"
+      });
+
+      if (!res || !res.sucesso) {
+        SoundFX.play("error");
+        mostrarToast((res && res.erro) || `Não foi possível remover o ${label}.`, "erro");
+        return;
+      }
+
+      const contaAtualizada = res.conta || BigHugAuth.getConta();
+      if (contaAtualizada) {
+        contaAtualizada.perfil = contaAtualizada.perfil || {};
+        if (ehBanner) contaAtualizada.perfil.bannerUrl = "";
+        else contaAtualizada.perfil.avatarUrl = "";
+        BigHugAuth.atualizarContaLocal(contaAtualizada, token);
+      }
+
+      renderizarCabecalhoPerfil();
+      atualizarBotoesRemoverMidia(contaAtualizada);
+      SoundFX.play("success");
+      mostrarToast(`${ehBanner ? "Banner" : "Foto de perfil"} removido com sucesso!`, "sucesso");
+    } catch (err) {
+      SoundFX.play("error");
+      mostrarToast("Erro de conexão ao remover imagem: " + err.message, "erro");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = txtOriginal; }
     }
   }
 
@@ -1720,6 +1783,7 @@ const PerfilUsuario = (() => {
     alterarSenha,
     dispararUploadImagem,
     processarUploadImagem,
+    removerImagemPerfil,
     ajustarZoomRecorte,
     centralizarRecorte,
     confirmarRecorteEEnviar,
